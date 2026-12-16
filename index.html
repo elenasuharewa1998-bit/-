@@ -1103,6 +1103,216 @@
         font-size: 29px;
       }
     }
+  
+    /* ==================== KNOWLEDGE & INSIGHTS + BLOG MODULES ==================== */
+    .topic-chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .topic-chip-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      color: var(--brown-muted);
+      transition: all 0.15s ease;
+    }
+
+    .topic-chip-btn:hover {
+      border-color: var(--sage);
+      color: var(--brown);
+    }
+
+    .topic-chip-btn.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    .knowledge-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .knowledge-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .knowledge-preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      border: 1px solid var(--border-warm);
+      object-fit: cover;
+    }
+
+    .blog-platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .blog-platforms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .blog-platform-card {
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .blog-platform-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .blog-platform-name {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--brown);
+    }
+
+    .blog-formats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .blog-format-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-warm);
+      background: var(--bg-cream);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brown);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .blog-format-toggle.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--khaki-dark);
+    }
+
+    .tracker-30-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .tracker-30-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brown);
+    }
+
+    .tracker-30-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .tracker-cell-btn {
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+      background: #ffffff;
+      color: var(--brown-muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .tracker-cell-btn.done {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    .tracker-cell-btn.done-video {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #ffffff;
+    }
+
+    .subs-stats-box {
+      background: var(--card-sage);
+      border: 1px solid var(--border-sage);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .subs-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-top: 8px;
+    }
+
+    .growth-badge {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .growth-badge.pos {
+      background: #e3efe1;
+      color: #2f5e2b;
+    }
+
+    .growth-badge.neg {
+      background: var(--burgundy-soft);
+      color: var(--burgundy);
+    }
+
+    .growth-badge.flat {
+      background: var(--bg-cream);
+      color: var(--brown-muted);
+    }
+
   </style>
 </head>
 <body>
@@ -1124,7 +1334,9 @@
           <button type="button" class="nav-btn" data-tab="nutrition"><span class="nav-icon">🥗</span>Питание и Техника</button>
           <button type="button" class="nav-btn" data-tab="health"><span class="nav-icon">🌿</span>Здоровье и Уход</button>
           <button type="button" class="nav-btn" data-tab="fitness"><span class="nav-icon">🏋️</span>Фитнес</button>
-          <button type="button" class="nav-btn" data-tab="study"><span class="nav-icon">📚</span>Учёба, Книги и Блог</button>
+          <button type="button" class="nav-btn" data-tab="study"><span class="nav-icon">📚</span>Учёба и Книги</button>
+          <button type="button" class="nav-btn" data-tab="knowledge"><span class="nav-icon">💡</span>Инсайты и знания</button>
+          <button type="button" class="nav-btn" data-tab="blog"><span class="nav-icon">📝</span>Блог</button>
           <button type="button" class="nav-btn" data-tab="analytics"><span class="nav-icon">📊</span>Анализ жизни</button>
         </nav>
       </div>
@@ -1843,41 +2055,8 @@
         </div>
       </section>
 
-      <!-- ==================== 5. УЧЁБА, БИБЛИОТЕКА И БЛОГ ==================== -->
+      <!-- ==================== 5. УЧЁБА И КНИГИ ==================== -->
       <section id="tab-study" class="view-section">
-        <!-- Health Coaching Connection Cards -->
-        <div class="card" style="margin-bottom: 16px;">
-          <div class="card-header-row">
-            <div>
-              <div class="card-title">🧠 Учёба: Картотека связей (Хелс-коучинг)</div>
-              <div class="card-subtitle">Междисциплинарные связи: Сомнология, Кинезиология, Нутрициология, Фитнес, Анатомия, ММТ, МФР, Лимфодренаж</div>
-            </div>
-            <span class="pill sage" id="studyCardsCountPill">0 карточек</span>
-          </div>
-
-          <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
-            <input type="text" id="studySearchInput" class="input-field" style="flex: 1; min-width: 220px;" placeholder="Поиск по дисциплине, теме или заметке..." />
-          </div>
-
-          <form id="addStudyCardForm" style="display: grid; grid-template-columns: 180px 1fr; gap: 8px; background: var(--bg-cream); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-warm); margin-bottom: 14px;">
-            <select id="studyDisciplineSelect" class="select-field">
-              <option value="Сомнология">Сомнология</option>
-              <option value="Кинезиология">Кинезиология</option>
-              <option value="Нутрициология">Нутрициология</option>
-              <option value="Фитнес">Фитнес</option>
-              <option value="Анатомия и физиология">Анатомия и физиология</option>
-              <option value="ММТ">ММТ</option>
-              <option value="МФР">МФР</option>
-              <option value="Лимфодренаж">Лимфодренаж</option>
-            </select>
-            <input type="text" id="studyTopicInput" class="input-field" placeholder="Название связи (например: Сон + восстановление + МФР)..." required />
-            <textarea id="studyNotesInput" class="textarea-field" style="grid-column: 1 / -1;" placeholder="Суть связи и выводы для практики / папки А4..."></textarea>
-            <button type="submit" class="btn-sage" style="grid-column: 1 / -1;">+ Сохранить карточку связи</button>
-          </form>
-
-          <div id="studyLinksList" class="grid-2"></div>
-        </div>
-
         <div class="grid-2">
           <!-- Books Library -->
           <div class="card">
@@ -1902,7 +2081,7 @@
             <div id="booksList"></div>
           </div>
 
-          <!-- Films & Content/Blog Planner -->
+          <!-- Films & Quick Shortcut to Insights/Blog -->
           <div class="stack-col">
             <div class="card">
               <div class="card-header-row">
@@ -1918,21 +2097,107 @@
 
             <div class="card card-sage">
               <div class="card-header-row">
-                <div class="card-title">📝 Контент и Блог</div>
-                <span class="pill burgundy" id="blogCountPill">0</span>
+                <div class="card-title">💡 Материалы и контент</div>
               </div>
-              <form id="addBlogPostForm" style="display: grid; grid-template-columns: 130px 1fr auto; gap: 6px; margin-bottom: 12px;">
-                <select id="blogChannelSelect" class="select-field">
-                  <option value="Telegram">Telegram</option>
-                  <option value="Сторис">Сторис</option>
-                  <option value="Пост / Видео">Пост / Видео</option>
-                </select>
-                <input type="text" id="blogPostTitleInput" class="input-field" placeholder="Идея поста или сторис..." required />
-                <button type="submit" class="btn-sage">+</button>
-              </form>
-              <div id="blogPostsList"></div>
+              <div class="card-subtitle" style="margin-bottom: 12px;">
+                Картотека связей удалена. Конспекты, файлы и ссылки по темам теперь живут в разделе «Инсайты и знания», а трекеры по площадкам — в разделе «Блог».
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-sage" data-jump-tab="knowledge">Открыть Инсайты и знания</button>
+                <button type="button" class="btn-soft" data-jump-tab="blog">Перейти в Блог</button>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5B. ИНСАЙТЫ И ЗНАНИЯ ==================== -->
+      <section id="tab-knowledge" class="view-section">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">💡 Инсайты и знания</div>
+              <div class="card-subtitle">Выберите тему или блок, добавьте текст, ссылку, картинку или прикрепите файл</div>
+            </div>
+            <span class="pill sage" id="knowledgeCountPill">0 материалов</span>
+          </div>
+
+          <!-- Topic Filter Chips -->
+          <div class="topic-chips-bar" id="knowledgeTopicChips"></div>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+            <input type="text" id="knowledgeSearchInput" class="input-field" style="flex: 1; min-width: 220px;" placeholder="Поиск по теме, заголовку, заметке или ссылке..." />
+            <select id="knowledgeTypeFilter" class="select-field" style="width: 190px;">
+              <option value="all">Все форматы</option>
+              <option value="text">Текст / Инсайт</option>
+              <option value="link">Ссылка / Документ</option>
+              <option value="image">Картинка</option>
+              <option value="file">Файл</option>
+            </select>
+          </div>
+
+          <form id="addKnowledgeForm" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: var(--bg-cream); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-warm); margin-bottom: 16px;">
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Тема / Блок</label>
+              <select id="knowledgeTopicSelect" class="select-field" style="width: 100%;"></select>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Своя тема (если нужно)</label>
+              <input type="text" id="knowledgeCustomTopicInput" class="input-field" placeholder="Например: Гормоны или Режим дня" />
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Тип материала</label>
+              <select id="knowledgeKindSelect" class="select-field" style="width: 100%;">
+                <option value="text">Текст / Инсайт</option>
+                <option value="link">Ссылка на документ / ресурс</option>
+                <option value="image">Картинка</option>
+                <option value="file">Файл</option>
+              </select>
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Заголовок</label>
+              <input type="text" id="knowledgeTitleInput" class="input-field" placeholder="Например: Влияние фаз сна на тягу к сладкому" required />
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Инсайт / заметка / описание</label>
+              <textarea id="knowledgeNoteInput" class="textarea-field" placeholder="Запишите мысль, вывод или краткий конспект..."></textarea>
+            </div>
+
+            <div style="grid-column: span 2;">
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Ссылка на документ, таблицу, статью или картинку (URL)</label>
+              <input type="url" id="knowledgeUrlInput" class="input-field" placeholder="https://..." />
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Загрузить файл / картинку</label>
+              <input type="file" id="knowledgeFileInput" class="input-field" style="padding: 6px; font-size: 11.5px;" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md" />
+            </div>
+
+            <div id="knowledgeFilePreviewNote" style="grid-column: 1 / -1; font-size: 11.5px; color: var(--brown-muted); display: none;"></div>
+
+            <button type="submit" class="btn-sage" style="grid-column: 1 / -1;">+ Сохранить материал в выбранную тему</button>
+          </form>
+
+          <div id="knowledgeList" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5C. БЛОГ: ПЛОЩАДКИ, ТРЕКЕР 1-30 И СТАТИСТИКА ==================== -->
+      <section id="tab-blog" class="view-section">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">📝 Блог и площадки</div>
+              <div class="card-subtitle">Отдельные блоки по площадкам, форматы Сторис / Пост / Видео, трекер 1–30 видео и постов и прирост подписчиков</div>
+            </div>
+            <span class="pill burgundy" id="blogTotalGrowthPill">Прирост: 0</span>
+          </div>
+
+          <div class="blog-platforms-grid" id="blogPlatformsGrid"></div>
         </div>
       </section>
 
@@ -2266,18 +2531,42 @@
         { id: 'pr11', name: 'Вакуумный массажёр', done: false },
         { id: 'pr12', name: 'Фотоэпилятор', done: false }
       ],
-      studyLinks: [
+      knowledgeTopics: [
+        'Питание',
+        'Сомнология',
+        'Кинезиология',
+        'Нутрициология',
+        'Фитнес',
+        'Анатомия и физиология',
+        'ММТ',
+        'МФР',
+        'Лимфодренаж',
+        'Уход'
+      ],
+      knowledgeItems: [
         {
-          id: 'sl1',
-          discipline: 'Сомнология',
-          topic: 'Сон 7–8 часов + восстановление нервной системы',
-          notes: 'Связь с Нутрициологией и Анатомией: полноценный сон снижает уровень кортизола и стабилизирует аппетит.'
+          id: 'ki1',
+          topic: 'Сомнология',
+          kind: 'text',
+          title: 'Сон 7–8 часов + восстановление нервной системы',
+          note: 'Полноценный сон снижает кортизол и помогает стабильно держать уровень энергии и аппетита.',
+          url: '',
+          fileName: '',
+          fileMime: '',
+          fileDataUrl: '',
+          createdAt: '2026-12-16'
         },
         {
-          id: 'sl2',
-          discipline: 'МФР',
-          topic: 'МФР + Лимфодренаж + Кинезиология',
-          notes: 'Работа роллом МФР и малым массажным мячом улучшает скольжение фасций и лимфоотток без ударной нагрузки на колено.'
+          id: 'ki2',
+          topic: 'МФР',
+          kind: 'text',
+          title: 'МФР + Лимфодренаж + Кинезиология',
+          note: 'Мягкая работа с фасциями и лимфооттоком помогает восстановлению без лишней ударной нагрузки.',
+          url: '',
+          fileName: '',
+          fileMime: '',
+          fileDataUrl: '',
+          createdAt: '2026-12-16'
         }
       ],
       books: [
@@ -2293,9 +2582,58 @@
       movies: [
         { id: 'm1', title: 'Уютное кино на вечер', watched: false }
       ],
-      blogPosts: [
-        { id: 'bp1', channel: 'Telegram', title: 'Как я организовала свой личный кабинет «Моя жизнь»', published: false }
-      ],
+      blogPlatforms: {
+        vk: {
+          id: 'vk',
+          title: 'ВК',
+          formats: { story: false, post: false, video: false },
+          videos30: Array(30).fill(false),
+          posts30: Array(30).fill(false),
+          prevSubscribers: 0,
+          currSubscribers: 0,
+          updatedAt: ''
+        },
+        telegram: {
+          id: 'telegram',
+          title: 'Телеграм',
+          formats: { story: false, post: false, video: false },
+          videos30: Array(30).fill(false),
+          posts30: Array(30).fill(false),
+          prevSubscribers: 0,
+          currSubscribers: 0,
+          updatedAt: ''
+        },
+        instagram: {
+          id: 'instagram',
+          title: 'Инстаграм',
+          formats: { story: false, post: false, video: false },
+          videos30: Array(30).fill(false),
+          posts30: Array(30).fill(false),
+          prevSubscribers: 0,
+          currSubscribers: 0,
+          updatedAt: ''
+        },
+        tiktok: {
+          id: 'tiktok',
+          title: 'Тик-Ток',
+          formats: { story: false, post: false, video: false },
+          videos30: Array(30).fill(false),
+          posts30: Array(30).fill(false),
+          prevSubscribers: 0,
+          currSubscribers: 0,
+          updatedAt: ''
+        },
+        max: {
+          id: 'max',
+          title: 'Макс',
+          formats: { story: false, post: false, video: false },
+          videos30: Array(30).fill(false),
+          posts30: Array(30).fill(false),
+          prevSubscribers: 0,
+          currSubscribers: 0,
+          updatedAt: ''
+        }
+      },
       wishlist: [
         { id: 'w1', title: 'Ароматная свеча или новый травяной чай', cost: 20, claimed: false },
         { id: 'w2', title: 'Подарок из личного вишлиста', cost: 60, claimed: false }
@@ -2353,8 +2691,62 @@
       }
     }
 
+    function normalize30Array(arr) {
+      const base = Array(30).fill(false);
+      if (!Array.isArray(arr)) return base;
+      for (let i = 0; i < 30; i++) {
+        base[i] = Boolean(arr[i]);
+      }
+      return base;
+    }
+
     function mergeWithDefaults(parsed) {
-      return {
+      const mergedTopics = Array.isArray(parsed.knowledgeTopics) && parsed.knowledgeTopics.length
+        ? Array.from(new Set([...defaultState.knowledgeTopics, ...parsed.knowledgeTopics.filter(Boolean)]))
+        : structuredClone(defaultState.knowledgeTopics);
+
+      let mergedKnowledge = Array.isArray(parsed.knowledgeItems) ? parsed.knowledgeItems : null;
+      if (!mergedKnowledge) {
+        if (Array.isArray(parsed.studyLinks) && parsed.studyLinks.length) {
+          mergedKnowledge = parsed.studyLinks.map((s, idx) => ({
+            id: s.id || ('mig_' + idx + '_' + Date.now()),
+            topic: s.discipline || 'Питание',
+            kind: 'text',
+            title: s.topic || 'Заметка',
+            note: s.notes || '',
+            url: '',
+            fileName: '',
+            fileMime: '',
+            fileDataUrl: '',
+            createdAt: new Date().toISOString().slice(0, 10)
+          }));
+        } else {
+          mergedKnowledge = structuredClone(defaultState.knowledgeItems);
+        }
+      }
+
+      const platformKeys = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
+      const mergedPlatforms = {};
+      platformKeys.forEach(key => {
+        const defP = defaultState.blogPlatforms[key];
+        const rawP = (parsed.blogPlatforms && parsed.blogPlatforms[key]) || {};
+        mergedPlatforms[key] = {
+          id: key,
+          title: defP.title,
+          formats: {
+            story: Boolean(rawP.formats?.story),
+            post: Boolean(rawP.formats?.post),
+            video: Boolean(rawP.formats?.video)
+          },
+          videos30: normalize30Array(rawP.videos30),
+          posts30: normalize30Array(rawP.posts30),
+          prevSubscribers: Number.isFinite(Number(rawP.prevSubscribers)) ? Number(rawP.prevSubscribers) : 0,
+          currSubscribers: Number.isFinite(Number(rawP.currSubscribers)) ? Number(rawP.currSubscribers) : 0,
+          updatedAt: String(rawP.updatedAt || '')
+        };
+      });
+
+      const baseMerged = {
         ...structuredClone(defaultState),
         ...parsed,
         todayChecks: { ...defaultState.todayChecks, ...(parsed.todayChecks || {}) },
@@ -2371,8 +2763,14 @@
           : structuredClone(defaultState.fitnessEquipment),
         healthLogs: { ...defaultState.healthLogs, ...(parsed.healthLogs || {}) },
         fitnessLogs: Array.isArray(parsed.fitnessLogs) ? parsed.fitnessLogs : [],
-        fitnessDraft: (parsed.fitnessDraft && typeof parsed.fitnessDraft === 'object') ? parsed.fitnessDraft : {}
+        fitnessDraft: (parsed.fitnessDraft && typeof parsed.fitnessDraft === 'object') ? parsed.fitnessDraft : {},
+        knowledgeTopics: mergedTopics,
+        knowledgeItems: mergedKnowledge,
+        blogPlatforms: mergedPlatforms
       };
+      delete baseMerged.studyLinks;
+      delete baseMerged.blogPosts;
+      return baseMerged;
     }
 
     function saveState(skipCloudSchedule = false) {
@@ -3671,39 +4069,169 @@
       });
     }
 
-    /* ==================== STUDY, LIBRARY & BLOG ==================== */
-    function renderStudyView() {
-      const q = (document.getElementById('studySearchInput')?.value || '').trim().toLowerCase();
-      const filtered = state.studyLinks.filter(s => {
+    /* ==================== KNOWLEDGE, BOOKS, MOVIES & BLOG ==================== */
+    let selectedKnowledgeTopicFilter = 'Все';
+    let pendingKnowledgeAttachment = null;
+
+    function getAllKnowledgeTopics() {
+      const customFromItems = (state.knowledgeItems || []).map(i => i.topic).filter(Boolean);
+      return Array.from(new Set([...(state.knowledgeTopics || []), ...customFromItems]));
+    }
+
+    function renderKnowledgeTopicControls() {
+      const topics = getAllKnowledgeTopics();
+      const chipsWrap = document.getElementById('knowledgeTopicChips');
+      const selectEl = document.getElementById('knowledgeTopicSelect');
+
+      if (selectedKnowledgeTopicFilter !== 'Все' && !topics.includes(selectedKnowledgeTopicFilter)) {
+        selectedKnowledgeTopicFilter = 'Все';
+      }
+
+      if (chipsWrap) {
+        chipsWrap.innerHTML = '';
+        ['Все', ...topics].forEach(topic => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `topic-chip-btn ${selectedKnowledgeTopicFilter === topic ? 'active' : ''}`;
+          btn.textContent = topic;
+          btn.addEventListener('click', () => {
+            selectedKnowledgeTopicFilter = topic;
+            renderKnowledgeView();
+          });
+          chipsWrap.appendChild(btn);
+        });
+      }
+
+      if (selectEl) {
+        const prevVal = selectEl.value;
+        selectEl.innerHTML = '';
+        topics.forEach(topic => {
+          const opt = document.createElement('option');
+          opt.value = topic;
+          opt.textContent = topic;
+          selectEl.appendChild(opt);
+        });
+        if (prevVal && topics.includes(prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+    }
+
+    function formatKnowledgeKindBadge(kind) {
+      if (kind === 'link') return '🔗 Ссылка / Документ';
+      if (kind === 'image') return '🖼️ Картинка';
+      if (kind === 'file') return '📎 Файл';
+      return '✍️ Текст / Инсайт';
+    }
+
+    function renderKnowledgeView() {
+      renderKnowledgeTopicControls();
+      const q = (document.getElementById('knowledgeSearchInput')?.value || '').trim().toLowerCase();
+      const kindFilter = document.getElementById('knowledgeTypeFilter')?.value || 'all';
+      const items = Array.isArray(state.knowledgeItems) ? state.knowledgeItems : [];
+
+      const filtered = items.filter(item => {
+        if (selectedKnowledgeTopicFilter !== 'Все' && item.topic !== selectedKnowledgeTopicFilter) return false;
+        if (kindFilter !== 'all' && (item.kind || 'text') !== kindFilter) return false;
         if (!q) return true;
-        return [s.discipline, s.topic, s.notes].some(v => String(v || '').toLowerCase().includes(q));
+        return [item.topic, item.title, item.note, item.url, item.fileName]
+          .some(v => String(v || '').toLowerCase().includes(q));
       });
 
-      document.getElementById('studyCardsCountPill').textContent = `${filtered.length} из ${state.studyLinks.length}`;
-      const wrap = document.getElementById('studyLinksList');
+      const pill = document.getElementById('knowledgeCountPill');
+      if (pill) pill.textContent = `${filtered.length} из ${items.length}`;
+
+      const wrap = document.getElementById('knowledgeList');
+      if (!wrap) return;
       wrap.innerHTML = '';
 
-      filtered.forEach(s => {
+      if (!filtered.length) {
+        wrap.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted); grid-column: 1 / -1;">По выбранным условиям материалов пока нет.</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'task-item-row';
-        card.style.cssText = 'flex-direction: column; align-items: flex-start;';
-        card.innerHTML = `
-          <div style="display: flex; justify-content: space-between; width: 100%; gap: 8px; align-items: center;">
-            <span class="pill sage">${esc(s.discipline || 'Связь')}</span>
+        card.className = 'knowledge-item-card';
+
+        const meta = document.createElement('div');
+        meta.className = 'knowledge-item-meta';
+        meta.innerHTML = `
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <span class="pill sage">${esc(item.topic || 'Без темы')}</span>
+            <span class="pill">${esc(formatKnowledgeKindBadge(item.kind))}</span>
           </div>
-          <div style="font-weight: 800; margin-top: 6px;">${esc(s.topic)}</div>
-          ${s.notes ? `<div style="font-size: 12px; color: var(--brown-muted); margin-top: 4px;">${esc(s.notes)}</div>` : ''}
+          <span style="font-size: 11px; color: var(--brown-muted);">${esc(item.createdAt || '')}</span>
         `;
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.style.cssText = 'font-size: 12px; color: var(--brown-muted); align-self: flex-end; margin-top: 4px;';
-        del.textContent = 'Удалить';
-        del.addEventListener('click', () => {
-          state.studyLinks = state.studyLinks.filter(x => x.id !== s.id);
+
+        const titleEl = document.createElement('div');
+        titleEl.style.cssText = 'font-weight: 800; font-size: 14.5px; color: var(--brown);';
+        titleEl.textContent = item.title || 'Материал';
+
+        card.appendChild(meta);
+        card.appendChild(titleEl);
+
+        if (item.note) {
+          const noteEl = document.createElement('div');
+          noteEl.style.cssText = 'font-size: 12.5px; color: var(--brown); white-space: pre-line; line-height: 1.45;';
+          noteEl.textContent = item.note;
+          card.appendChild(noteEl);
+        }
+
+        const safeUrl = (item.url || '').trim();
+        const isSafeHttpUrl = /^https?:\/\//i.test(safeUrl);
+
+        if (item.kind === 'image' && (item.fileDataUrl || isSafeHttpUrl)) {
+          const img = document.createElement('img');
+          img.className = 'knowledge-preview-img';
+          img.src = item.fileDataUrl || safeUrl;
+          img.alt = item.title || 'Картинка';
+          card.appendChild(img);
+        }
+
+        if (isSafeHttpUrl) {
+          const linkRow = document.createElement('div');
+          const a = document.createElement('a');
+          a.href = safeUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'btn-soft';
+          a.textContent = '↗ Открыть ссылку / документ';
+          linkRow.appendChild(a);
+          card.appendChild(linkRow);
+        }
+
+        if (item.fileName && item.fileDataUrl) {
+          const fileRow = document.createElement('div');
+          const dl = document.createElement('a');
+          dl.href = item.fileDataUrl;
+          dl.download = item.fileName;
+          dl.className = 'btn-soft';
+          dl.textContent = `📎 Скачать файл: ${item.fileName}`;
+          fileRow.appendChild(dl);
+          card.appendChild(fileRow);
+        } else if (item.fileName) {
+          const fileInfo = document.createElement('div');
+          fileInfo.style.cssText = 'font-size: 11.5px; color: var(--brown-muted);';
+          fileInfo.textContent = `📎 Файл: ${item.fileName}`;
+          card.appendChild(fileInfo);
+        }
+
+        const footer = document.createElement('div');
+        footer.style.cssText = 'display: flex; justify-content: flex-end; margin-top: 2px;';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-soft';
+        delBtn.style.cssText = 'padding: 4px 10px; font-size: 11px;';
+        delBtn.textContent = 'Удалить';
+        delBtn.addEventListener('click', () => {
+          state.knowledgeItems = state.knowledgeItems.filter(x => x.id !== item.id);
           saveState();
-          renderStudyView();
+          renderKnowledgeView();
         });
-        card.appendChild(del);
+        footer.appendChild(delBtn);
+        card.appendChild(footer);
+
         wrap.appendChild(card);
       });
     }
@@ -3808,39 +4336,220 @@
       });
     }
 
+    function formatGrowthLabel(diff) {
+      if (diff > 0) return { text: `Прирост: +${diff}`, cls: 'pos' };
+      if (diff < 0) return { text: `Изменение: ${diff}`, cls: 'neg' };
+      return { text: 'Прирост: 0', cls: 'flat' };
+    }
+
     function renderBlogView() {
-      document.getElementById('blogCountPill').textContent = `${state.blogPosts.length}`;
-      const wrap = document.getElementById('blogPostsList');
-      wrap.innerHTML = '';
-      state.blogPosts.forEach(bp => {
-        const row = document.createElement('div');
-        row.className = `task-item-row ${bp.published ? 'completed' : ''}`;
-        const left = document.createElement('div');
-        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
-        left.innerHTML = `
-          <span class="check-circle ${bp.published ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${bp.published ? '✓' : ''}</span>
-          <span class="pill sage">${esc(bp.channel)}</span>
-          <span class="task-label">${esc(bp.title)}</span>
+      const order = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
+      const grid = document.getElementById('blogPlatformsGrid');
+      const totalPill = document.getElementById('blogTotalGrowthPill');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      let totalDiff = 0;
+
+      order.forEach(key => {
+        const p = state.blogPlatforms[key];
+        if (!p) return;
+
+        const prevSubs = Number(p.prevSubscribers) || 0;
+        const currSubs = Number(p.currSubscribers) || 0;
+        const diff = currSubs - prevSubs;
+        totalDiff += diff;
+        const growth = formatGrowthLabel(diff);
+
+        const videosDone = (p.videos30 || []).filter(Boolean).length;
+        const postsDone = (p.posts30 || []).filter(Boolean).length;
+
+        const card = document.createElement('div');
+        card.className = 'blog-platform-card';
+
+        const top = document.createElement('div');
+        top.className = 'blog-platform-top';
+        top.innerHTML = `
+          <div class="blog-platform-name">${esc(p.title)}</div>
+          <span class="growth-badge ${growth.cls}">${esc(growth.text)}</span>
         `;
-        left.addEventListener('click', () => {
-          bp.published = !bp.published;
-          if (bp.published) addPoints(1);
-          else saveState();
-          renderBlogView();
+        card.appendChild(top);
+
+        // Format checkboxes: Сторис, Пост, Видео
+        const formatsWrap = document.createElement('div');
+        formatsWrap.className = 'blog-formats-row';
+        const fmtDefs = [
+          { key: 'story', label: 'Сторис' },
+          { key: 'post', label: 'Пост' },
+          { key: 'video', label: 'Видео' }
+        ];
+        fmtDefs.forEach(f => {
+          const active = Boolean(p.formats?.[f.key]);
+          const lbl = document.createElement('label');
+          lbl.className = `blog-format-toggle ${active ? 'active' : ''}`;
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = active;
+          cb.style.accentColor = 'var(--sage)';
+          cb.addEventListener('change', () => {
+            p.formats[f.key] = cb.checked;
+            saveState();
+            renderBlogView();
+          });
+          const span = document.createElement('span');
+          span.textContent = f.label;
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          formatsWrap.appendChild(lbl);
         });
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
-        del.textContent = '✕';
-        del.addEventListener('click', () => {
-          state.blogPosts = state.blogPosts.filter(x => x.id !== bp.id);
+        card.appendChild(formatsWrap);
+
+        // 1..30 Videos Tracker
+        const vidBox = document.createElement('div');
+        vidBox.className = 'tracker-30-box';
+        const vidHeader = document.createElement('div');
+        vidHeader.className = 'tracker-30-header';
+        vidHeader.innerHTML = `<span>🎬 Видео (1–30): ${videosDone} / 30</span>`;
+        const vidReset = document.createElement('button');
+        vidReset.type = 'button';
+        vidReset.className = 'btn-soft';
+        vidReset.style.cssText = 'padding: 2px 8px; font-size: 10.5px;';
+        vidReset.textContent = 'Сбросить';
+        vidReset.addEventListener('click', () => {
+          p.videos30 = Array(30).fill(false);
           saveState();
           renderBlogView();
         });
-        row.appendChild(left);
-        row.appendChild(del);
-        wrap.appendChild(row);
+        vidHeader.appendChild(vidReset);
+        vidBox.appendChild(vidHeader);
+
+        const vidGrid = document.createElement('div');
+        vidGrid.className = 'tracker-30-grid';
+        for (let i = 0; i < 30; i++) {
+          const isChecked = Boolean(p.videos30?.[i]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tracker-cell-btn ${isChecked ? 'done-video' : ''}`;
+          btn.textContent = String(i + 1);
+          btn.title = `Видео №${i + 1} — ${p.title}`;
+          btn.addEventListener('click', () => {
+            const nextVal = !p.videos30[i];
+            p.videos30[i] = nextVal;
+            if (nextVal) addPoints(1, `(видео ${p.title})`);
+            else saveState();
+            renderBlogView();
+          });
+          vidGrid.appendChild(btn);
+        }
+        vidBox.appendChild(vidGrid);
+        card.appendChild(vidBox);
+
+        // 1..30 Posts Tracker
+        const postBox = document.createElement('div');
+        postBox.className = 'tracker-30-box';
+        const postHeader = document.createElement('div');
+        postHeader.className = 'tracker-30-header';
+        postHeader.innerHTML = `<span>✍️ Посты (1–30): ${postsDone} / 30</span>`;
+        const postReset = document.createElement('button');
+        postReset.type = 'button';
+        postReset.className = 'btn-soft';
+        postReset.style.cssText = 'padding: 2px 8px; font-size: 10.5px;';
+        postReset.textContent = 'Сбросить';
+        postReset.addEventListener('click', () => {
+          p.posts30 = Array(30).fill(false);
+          saveState();
+          renderBlogView();
+        });
+        postHeader.appendChild(postReset);
+        postBox.appendChild(postHeader);
+
+        const postGrid = document.createElement('div');
+        postGrid.className = 'tracker-30-grid';
+        for (let i = 0; i < 30; i++) {
+          const isChecked = Boolean(p.posts30?.[i]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tracker-cell-btn ${isChecked ? 'done' : ''}`;
+          btn.textContent = String(i + 1);
+          btn.title = `Пост №${i + 1} — ${p.title}`;
+          btn.addEventListener('click', () => {
+            const nextVal = !p.posts30[i];
+            p.posts30[i] = nextVal;
+            if (nextVal) addPoints(1, `(пост ${p.title})`);
+            else saveState();
+            renderBlogView();
+          });
+          postGrid.appendChild(btn);
+        }
+        postBox.appendChild(postGrid);
+        card.appendChild(postBox);
+
+        // Subscribers Statistics & Growth
+        const subsBox = document.createElement('div');
+        subsBox.className = 'subs-stats-box';
+        subsBox.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 12px; font-weight: 800; color: var(--brown);">👥 Подписчики и прирост</span>
+            <span class="growth-badge ${growth.cls}">${esc(growth.text)} (было ${prevSubs} → стало ${currSubs})</span>
+          </div>
+        `;
+
+        const subsForm = document.createElement('div');
+        subsForm.className = 'subs-inputs-row';
+
+        const prevWrap = document.createElement('div');
+        prevWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 700; color: var(--brown-muted); margin-bottom: 3px;">Было</label>`;
+        const prevInp = document.createElement('input');
+        prevInp.type = 'number';
+        prevInp.min = '0';
+        prevInp.className = 'input-field';
+        prevInp.value = String(prevSubs);
+
+        const currWrap = document.createElement('div');
+        currWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 700; color: var(--brown-muted); margin-bottom: 3px;">Сейчас</label>`;
+        const currInp = document.createElement('input');
+        currInp.type = 'number';
+        currInp.min = '0';
+        currInp.className = 'input-field';
+        currInp.value = String(currSubs);
+
+        const saveSubsBtn = document.createElement('button');
+        saveSubsBtn.type = 'button';
+        saveSubsBtn.className = 'btn-sage';
+        saveSubsBtn.textContent = 'Сохранить';
+        saveSubsBtn.addEventListener('click', () => {
+          const nextPrev = Math.max(0, parseInt(prevInp.value, 10) || 0);
+          const nextCurr = Math.max(0, parseInt(currInp.value, 10) || 0);
+          p.prevSubscribers = nextPrev;
+          p.currSubscribers = nextCurr;
+          p.updatedAt = new Date().toISOString().slice(0, 10);
+          saveState();
+          renderBlogView();
+          showToast(`Статистика «${p.title}» обновлена`);
+        });
+
+        prevWrap.appendChild(prevInp);
+        currWrap.appendChild(currInp);
+        subsForm.appendChild(prevWrap);
+        subsForm.appendChild(currWrap);
+        subsForm.appendChild(saveSubsBtn);
+        subsBox.appendChild(subsForm);
+
+        if (p.updatedAt) {
+          const updNote = document.createElement('div');
+          updNote.style.cssText = 'font-size: 10.5px; color: var(--brown-muted); margin-top: 6px;';
+          updNote.textContent = `Последний замер: ${p.updatedAt}`;
+          subsBox.appendChild(updNote);
+        }
+
+        card.appendChild(subsBox);
+        grid.appendChild(card);
       });
+
+      if (totalPill) {
+        const totalFmt = formatGrowthLabel(totalDiff);
+        totalPill.textContent = `Общий ${totalFmt.text.toLowerCase()}`;
+      }
     }
 
     /* ==================== LIFE ANALYSIS (PURE SVG CHARTS & INSIGHTS) ==================== */
@@ -4100,7 +4809,7 @@
       renderTasksViews();
       renderNutritionView();
       renderHealthView();
-      renderStudyView();
+      renderKnowledgeView();
       renderBooksList();
       renderMoviesList();
       renderBlogView();
@@ -4455,24 +5164,95 @@
         renderProceduresView();
       });
 
-      // Study, Library & Blog
-      document.getElementById('studySearchInput').addEventListener('input', renderStudyView);
-      document.getElementById('addStudyCardForm').addEventListener('submit', e => {
+      // Knowledge, Library, Movies & Blog
+      document.getElementById('knowledgeSearchInput').addEventListener('input', renderKnowledgeView);
+      document.getElementById('knowledgeTypeFilter').addEventListener('change', renderKnowledgeView);
+
+      document.getElementById('knowledgeFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        const previewNote = document.getElementById('knowledgeFilePreviewNote');
+        if (!file) {
+          pendingKnowledgeAttachment = null;
+          if (previewNote) {
+            previewNote.style.display = 'none';
+            previewNote.textContent = '';
+          }
+          return;
+        }
+        // Limit inline base64 size to keep localStorage and Supabase payload healthy (~700 KB)
+        if (file.size > 700 * 1024) {
+          e.target.value = '';
+          pendingKnowledgeAttachment = null;
+          if (previewNote) {
+            previewNote.style.display = 'block';
+            previewNote.textContent = 'Файл больше 700 КБ: лучше прикрепить ссылку на облако/документ в поле «Ссылка» выше.';
+          }
+          showToast('Файл больше 700 КБ — используйте ссылку или меньший файл');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingKnowledgeAttachment = {
+            fileName: file.name,
+            fileMime: file.type || 'application/octet-stream',
+            fileDataUrl: String(reader.result || '')
+          };
+          if (previewNote) {
+            previewNote.style.display = 'block';
+            previewNote.textContent = `Прикреплён файл: ${file.name} (${Math.round(file.size / 1024)} КБ)`;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('addKnowledgeForm').addEventListener('submit', e => {
         e.preventDefault();
-        const disc = document.getElementById('studyDisciplineSelect').value;
-        const topicEl = document.getElementById('studyTopicInput');
-        const notesEl = document.getElementById('studyNotesInput');
-        if (!topicEl.value.trim()) return;
-        state.studyLinks.unshift({
-          id: 'sl' + Date.now(),
-          discipline: disc,
-          topic: topicEl.value.trim(),
-          notes: notesEl.value.trim()
+        const selectedTopic = document.getElementById('knowledgeTopicSelect').value;
+        const customTopicEl = document.getElementById('knowledgeCustomTopicInput');
+        const kindEl = document.getElementById('knowledgeKindSelect');
+        const titleEl = document.getElementById('knowledgeTitleInput');
+        const noteEl = document.getElementById('knowledgeNoteInput');
+        const urlEl = document.getElementById('knowledgeUrlInput');
+        const fileInp = document.getElementById('knowledgeFileInput');
+        const previewNote = document.getElementById('knowledgeFilePreviewNote');
+
+        const titleVal = titleEl.value.trim();
+        if (!titleVal) return;
+
+        const customTopic = customTopicEl.value.trim();
+        const topicVal = customTopic || selectedTopic || 'Питание';
+        if (customTopic && !state.knowledgeTopics.includes(customTopic)) {
+          state.knowledgeTopics.push(customTopic);
+        }
+
+        const att = pendingKnowledgeAttachment;
+        state.knowledgeItems.unshift({
+          id: 'ki' + Date.now(),
+          topic: topicVal,
+          kind: kindEl.value || 'text',
+          title: titleVal,
+          note: noteEl.value.trim(),
+          url: urlEl.value.trim(),
+          fileName: att ? att.fileName : '',
+          fileMime: att ? att.fileMime : '',
+          fileDataUrl: att ? att.fileDataUrl : '',
+          createdAt: new Date().toISOString().slice(0, 10)
         });
-        topicEl.value = '';
-        notesEl.value = '';
+
+        customTopicEl.value = '';
+        titleEl.value = '';
+        noteEl.value = '';
+        urlEl.value = '';
+        fileInp.value = '';
+        pendingKnowledgeAttachment = null;
+        if (previewNote) {
+          previewNote.style.display = 'none';
+          previewNote.textContent = '';
+        }
+
         saveState();
-        renderStudyView();
+        renderKnowledgeView();
+        showToast('Материал сохранён в раздел «Инсайты и знания»');
       });
 
       document.getElementById('bookSearchInput').addEventListener('input', renderBooksList);
@@ -4512,17 +5292,6 @@
         inp.value = '';
         saveState();
         renderMoviesList();
-      });
-
-      document.getElementById('addBlogPostForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const ch = document.getElementById('blogChannelSelect').value;
-        const inp = document.getElementById('blogPostTitleInput');
-        if (!inp.value.trim()) return;
-        state.blogPosts.unshift({ id: 'bp' + Date.now(), channel: ch, title: inp.value.trim(), published: false });
-        inp.value = '';
-        saveState();
-        renderBlogView();
       });
 
       // Wishlist
