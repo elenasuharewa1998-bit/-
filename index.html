@@ -1818,6 +1818,19 @@
             </select>
             <span class="pill sage" id="fitnessSelectedCountPill">В тренировке: 0</span>
           </div>
+
+          <form id="addCustomExerciseForm" style="display: grid; grid-template-columns: 185px 1fr 220px auto; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-warm);">
+            <select id="customExerciseGroupSelect" class="select-field">
+              <option value="legs">Ноги</option>
+              <option value="glutes">Ягодицы</option>
+              <option value="arms">Руки и плечи</option>
+              <option value="core">Пресс и мышцы кора</option>
+              <option value="back">Спина</option>
+            </select>
+            <input type="text" id="customExerciseNameInput" class="input-field" placeholder="Своё упражнение..." required />
+            <input type="text" id="customExerciseEquipInput" class="input-field" placeholder="Инвентарь (необязательно)..." />
+            <button type="submit" class="btn-sage">+ В каталог</button>
+          </form>
         </div>
 
         <!-- 1. Каталог упражнений с кнопкой "+" -->
@@ -4631,6 +4644,7 @@
     function ensureFitnessState() {
       if (!Array.isArray(state.fitnessLogs)) state.fitnessLogs = [];
       if (!Array.isArray(state.activeWorkout)) state.activeWorkout = [];
+      if (!Array.isArray(state.customExercises)) state.customExercises = [];
       if (typeof state.fitnessComment !== 'string') state.fitnessComment = '';
       // Migrate legacy fitnessDraft selected items if activeWorkout is empty
       if (!state.activeWorkout.length && state.fitnessDraft && typeof state.fitnessDraft === 'object') {
@@ -4741,6 +4755,25 @@
       if (container) {
         const groups = FITNESS_CATALOG.filter(g => selectedGroup === 'all' || g.id === selectedGroup);
         container.innerHTML = groups.map(group => {
+          const customForGroup = state.customExercises.filter(c => c.groupId === group.id);
+          const customRowsHtml = customForGroup.map(c => {
+            const labelText = c.equipment ? `${c.name} (${c.equipment})` : c.name;
+            const addedCount = state.activeWorkout.filter(w => w.groupId === group.id && w.exercise === labelText).length;
+            return `
+              <div class="task-item-row" style="display: flex; justify-content: space-between; gap: 10px; align-items: center; background: var(--card-sage);">
+                <div style="font-size: 13px; line-height: 1.35; flex: 1;">
+                  <span class="pill sage" style="margin-right: 6px;">Своё</span>
+                  <strong>${esc(labelText)}</strong>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                  ${addedCount > 0 ? `<span class="pill sage">✓ ${addedCount}</span>` : ''}
+                  <button type="button" class="btn-sage fit-custom-plus" data-custom-id="${esc(c.id)}" title="Добавить в виджет тренировки" style="padding: 5px 12px; font-size: 14px; font-weight: 800;">+</button>
+                  <button type="button" class="btn-soft fit-custom-del" data-custom-id="${esc(c.id)}" title="Удалить своё упражнение" style="padding: 5px 9px; font-size: 12px;">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
           const rowsHtml = group.exercises.map((exText, idx) => {
             const addedCount = state.activeWorkout.filter(w => w.groupId === group.id && w.exercise === exText).length;
             return `
@@ -4760,6 +4793,7 @@
                 <div class="card-title" style="font-size: 16px;">${esc(group.title)}</div>
               </div>
               <div style="display: flex; flex-direction: column; gap: 6px;">
+                ${customRowsHtml}
                 ${rowsHtml}
               </div>
             </div>
@@ -4773,6 +4807,27 @@
             const grp = FITNESS_CATALOG.find(g => g.id === gId);
             if (!grp || !grp.exercises[exIdx]) return;
             addExerciseToWorkoutWidget(grp, grp.exercises[exIdx]);
+            renderFitnessView();
+          });
+        });
+
+        container.querySelectorAll('.fit-custom-plus').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cId = btn.dataset.customId;
+            const cObj = state.customExercises.find(x => String(x.id) === String(cId));
+            if (!cObj) return;
+            const grp = FITNESS_CATALOG.find(g => g.id === cObj.groupId) || { id: cObj.groupId, title: 'Своё упражнение' };
+            const labelText = cObj.equipment ? `${cObj.name} (${cObj.equipment})` : cObj.name;
+            addExerciseToWorkoutWidget(grp, labelText);
+            renderFitnessView();
+          });
+        });
+
+        container.querySelectorAll('.fit-custom-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cId = btn.dataset.customId;
+            state.customExercises = state.customExercises.filter(x => String(x.id) !== String(cId));
+            saveState();
             renderFitnessView();
           });
         });
@@ -4959,6 +5014,35 @@
       const filterSelect = document.getElementById('fitnessGroupFilter');
       if (filterSelect) {
         filterSelect.addEventListener('change', renderFitnessView);
+      }
+
+      const customForm = document.getElementById('addCustomExerciseForm');
+      if (customForm && !customForm.dataset.bound) {
+        customForm.dataset.bound = '1';
+        customForm.addEventListener('submit', e => {
+          e.preventDefault();
+          ensureFitnessState();
+          const grpEl = document.getElementById('customExerciseGroupSelect');
+          const nameEl = document.getElementById('customExerciseNameInput');
+          const eqEl = document.getElementById('customExerciseEquipInput');
+          const nameVal = (nameEl?.value || '').trim();
+          const eqVal = (eqEl?.value || '').trim();
+          const groupId = grpEl?.value || 'legs';
+          if (!nameVal) return;
+
+          state.customExercises.unshift({
+            id: 'cex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            groupId,
+            name: nameVal,
+            equipment: eqVal
+          });
+
+          if (nameEl) nameEl.value = '';
+          if (eqEl) eqEl.value = '';
+          saveState();
+          renderFitnessView();
+          showToast('Своё упражнение добавлено в каталог');
+        });
       }
     }
 
