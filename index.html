@@ -1249,7 +1249,100 @@
               <!-- Quick Daily Trackers -->
               <div class="chips-row" id="quickChipsContainer" aria-label="Ежедневные трекеры"></div>
             </div>
+<!-- ==================== ПЛАНЫ НА ПРИГОТОВЛЕНИЕ (ЗАВТРАК / ОБЕД / УЖИН) ==================== -->
+<div class="card card-sage" id="mealPrepCard" style="margin-top: 16px;">
+  <div class="card-header-row">
+    <div>
+      <div class="card-title">🍽️ Планы на приготовление</div>
+      <div class="card-subtitle">Что готовим на завтрак, обед и ужин</div>
+    </div>
+    <span class="pill sage" id="mealPrepSavedBadge">Сохранено локально</span>
+  </div>
 
+  <div class="grid-3" style="gap: 10px;">
+    <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 11px 12px;">
+      <label for="mealBreakfastInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 6px;">
+        ☀️ Завтрак
+      </label>
+      <input
+        type="text"
+        id="mealBreakfastInput"
+        class="input-field"
+        placeholder="Например: яйца со шпинатом и сыром"
+      />
+    </div>
+
+    <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 11px 12px;">
+      <label for="mealLunchInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 6px;">
+        🌤️ Обед
+      </label>
+      <input
+        type="text"
+        id="mealLunchInput"
+        class="input-field"
+        placeholder="Что на обед..."
+      />
+    </div>
+
+    <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 11px 12px;">
+      <label for="mealDinnerInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 6px;">
+        🌙 Ужин
+      </label>
+      <input
+        type="text"
+        id="mealDinnerInput"
+        class="input-field"
+        placeholder="Что на ужин..."
+      />
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "my_life_meals_plan_v1";
+  const fields = {
+    breakfast: document.getElementById("mealBreakfastInput"),
+    lunch: document.getElementById("mealLunchInput"),
+    dinner: document.getElementById("mealDinnerInput")
+  };
+  const badge = document.getElementById("mealPrepSavedBadge");
+
+  function loadMealsPlan() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      Object.keys(fields).forEach((key) => {
+        if (fields[key] && typeof data[key] === "string") {
+          fields[key].value = data[key];
+        }
+      });
+    } catch (_) {}
+  }
+
+  function saveMealsPlan() {
+    const payload = {
+      breakfast: fields.breakfast ? fields.breakfast.value : "",
+      lunch: fields.lunch ? fields.lunch.value : "",
+      dinner: fields.dinner ? fields.dinner.value : "",
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      if (badge) {
+        const hm = new Date().toTimeString().slice(0, 5);
+        badge.textContent = "Сохранено в " + hm;
+      }
+    } catch (_) {
+      if (badge) badge.textContent = "Ошибка сохранения";
+    }
+  }
+
+  loadMealsPlan();
+  Object.values(fields).forEach((input) => {
+    if (input) input.addEventListener("input", saveMealsPlan);
+  });
+})();
+</script>
             <!-- Focus Timer & Weekly Habit Matrix -->
             <div class="mid-row-grid">
               <div class="card">
