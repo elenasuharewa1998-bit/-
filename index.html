@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Моя жизнь — Кабинет v11 (Каскад задач и анализ тренировок)</title>
+  <title>Моя жизнь — Здоровье и Уход</title>
   <style>
     :root {
       --bg: #f6f2ea;
+      --sidebar-bg: #eef2ea;
       --card: #fffdf9;
-      --card-soft: #f2ece1;
+      --card-muted: #f4efe6;
       --text: #272522;
-      --muted: #6c665d;
+      --muted: #756f66;
       --accent: #3d6b52;
       --accent-soft: #e4efe8;
-      --border: #e3dcd0;
+      --border: #e4ddd0;
       --danger: #b84a39;
     }
 
@@ -29,1482 +30,841 @@
       line-height: 1.45;
     }
 
-    .app {
+    .layout {
       display: grid;
-      grid-template-columns: 240px 1fr 340px;
+      grid-template-columns: 230px 1fr;
       min-height: 100vh;
     }
 
     .sidebar {
-      background: #efe9dc;
+      background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 18px;
     }
 
-    .brand {
-      font-weight: 700;
-      font-size: 16px;
-      margin-bottom: 14px;
-      padding: 0 8px;
-    }
-
-    .nav-list {
+    .nav-stack {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .nav-item {
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      color: var(--text);
-      background: transparent;
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
       border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
       text-align: left;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .nav-item.active,
-    .nav-item:hover {
-      background: var(--card);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.65);
     }
 
-    .sync-box {
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .cloud-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
       font-size: 12px;
       color: var(--muted);
     }
 
-    .main {
-      padding: 24px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    .cloud-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
     }
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .cloud-status {
+      color: var(--accent);
+      font-size: 11.5px;
+      margin-bottom: 10px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 26px;
-    }
-
-    .date-pill {
+    /* Аккуратные компактные кнопки без переноса текста */
+    .btn-compact {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .btn {
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .btn:hover {
-      background: var(--card-soft);
+    .btn-compact:hover {
+      background: var(--card-muted);
     }
 
-    .btn-primary {
+    .btn-compact.primary {
       background: var(--accent);
-      color: #fff;
       border-color: var(--accent);
+      color: #fff;
     }
 
-    .btn-primary:hover {
-      opacity: 0.92;
+    .btn-compact.danger-outline {
+      border-color: #dec2bc;
+      color: var(--danger);
+      background: #fff8f6;
     }
 
-    .grid-2 {
+    .btn-compact.danger-outline:hover {
+      background: #fcebe7;
+    }
+
+    .cloud-box .btn-compact {
+      width: 100%;
+    }
+
+    .sidebar-quote {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #7c8c78;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+
+    .content {
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 1180px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .reset-toast {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid #b5d1c0;
+      color: #204430;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reset-toast.show {
+      display: flex;
+    }
+
+    .two-col {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 18px 20px;
     }
 
-    .card-title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .scale-row {
+    .card-header-row {
       display: flex;
-      gap: 8px;
-    }
-
-    .scale-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--card-soft);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .scale-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .goal-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .goal-input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 14px;
-      background: #fff;
-    }
-
-    .quick-card {
-      display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .quick-card.done {
-      background: var(--accent-soft);
-      border-color: #bdd5c6;
+    .card-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
     }
 
-    .check-circle {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      background: transparent;
-      cursor: pointer;
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .date-box {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #fff;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 6px 10px;
       font-size: 13px;
+      margin-bottom: 14px;
     }
 
-    .check-circle.checked {
-      background: var(--accent);
+    .group-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 12px 0 8px;
     }
 
-    .trackers-wrap {
+    .pills-wrap {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
 
-    .tracker-chip {
-      border: 1px solid var(--border);
-      background: var(--card-soft);
-      color: var(--text);
-      padding: 7px 12px;
+    .pill-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--text);
+      font-size: 12.5px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .tracker-chip.active {
+    .pill-check.checked {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
       font-weight: 600;
     }
 
-    .workout-log-form {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.8fr auto;
+    .inline-add {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-top: 12px;
     }
 
-    .field-input,
-    .field-select {
+    .input-field {
+      flex: 1;
+      height: 34px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 0 11px;
       font-size: 13px;
-      background: #fff;
+      background: var(--card);
       color: var(--text);
     }
 
-    .workout-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .btn-round-add {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #879882;
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .workout-row {
+    .btn-round-add:hover {
+      background: var(--accent);
+    }
+
+    .sleep-card {
+      margin-top: 14px;
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .sleep-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 12px;
+      margin-bottom: 10px;
       font-size: 13px;
-    }
-
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .history-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    .history-table th,
-    .history-table td {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 6px;
-      text-align: left;
-    }
-
-    .history-table th {
-      color: var(--muted);
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-
-    .right-panel {
-      background: #faf6ee;
-      border-left: 1px solid var(--border);
-      padding: 22px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .plan-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .plan-header h2 {
-      margin: 0;
-      font-size: 18px;
-    }
-
-    .counter-badge {
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
       font-weight: 600;
     }
 
-    .add-task-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    .add-task-input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-      background: #fff;
-    }
-
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .sleep-val {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 11px;
+      border-radius: 8px;
+      padding: 2px 10px;
       font-size: 13px;
     }
 
-    .task-item.done .task-title {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .task-left {
-      display: flex;
+    .slider-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 24px;
       align-items: center;
-      gap: 9px;
-      flex: 1;
-    }
-
-    .task-del {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 15px;
-      padding: 2px 6px;
-    }
-
-    .task-del:hover {
-      color: var(--danger);
-    }
-
-    .reset-banner {
-      display: none;
-      background: var(--accent-soft);
-      border: 1px solid #9ec4ad;
-      color: #214531;
-      padding: 10px 14px;
-      border-radius: 12px;
+      gap: 10px;
+      margin-top: 8px;
       font-size: 13px;
+    }
+
+    .slider-row input[type="range"] {
+      accent-color: #7c8c78;
+      cursor: pointer;
+    }
+
+    .gear-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .gear-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      background: var(--card);
+      font-size: 13px;
     }
 
-    .reset-banner.visible {
+    .gear-row.active-gear {
+      background: var(--accent-soft);
+      border-color: #b7d2c2;
+    }
+
+    .gear-left {
       display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      flex: 1;
     }
 
-    .section-view {
+    .circle-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #9d968c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .gear-row.active-gear .circle-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .icon-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .icon-del:hover {
+      color: var(--danger);
+    }
+
+    .tab-pane {
       display: none;
-      flex-direction: column;
-      gap: 16px;
     }
 
-    .section-view.active {
-      display: flex;
+    .tab-pane.active {
+      display: block;
     }
 
-    @media (max-width: 1024px) {
-      .app {
+    @media (max-width: 900px) {
+      .layout {
         grid-template-columns: 1fr;
       }
-      .sidebar,
-      .right-panel {
-        border: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .grid-3,
-      .workout-log-form {
+      .two-col {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="layout">
     <aside class="sidebar">
       <div>
-        <div class="brand">Все в одном окне</div>
-        <div class="nav-list" id="navList">
-          <button class="nav-item active" type="button" data-section="today">Главная / Сегодня</button>
-          <button class="nav-item" type="button" data-section="health">Здоровье и Уход</button>
-          <button class="nav-item" type="button" data-section="fitness">Фитнес</button>
-          <button class="nav-item" type="button" data-section="study">Учёба и Книги</button>
-          <button class="nav-item" type="button" data-section="insights">Инсайты и знания</button>
-          <button class="nav-item" type="button" data-section="blog">Блог</button>
-          <button class="nav-item" type="button" data-section="analysis">Анализ жизни</button>
-          <button class="nav-item" type="button" data-section="calendar-cascade">Месяц / Неделя / День</button>
+        <div class="nav-stack" id="navStack">
+          <button class="nav-btn active" type="button" data-tab="health">🌿 Здоровье и Уход</button>
+          <button class="nav-btn" type="button" data-tab="fitness">🏋️ Фитнес</button>
+          <button class="nav-btn" type="button" data-tab="study">📚 Учёба, Книги и Блог</button>
+          <button class="nav-btn" type="button" data-tab="analysis">📊 Анализ жизни</button>
+        </div>
+
+        <div class="cloud-box" style="margin-top: 18px;">
+          <div class="cloud-title">Supabase Cloud</div>
+          <div class="cloud-status" id="cloudSyncLabel">Синхронизировано (локально + автосброс)</div>
+          <button class="btn-compact" id="cloudSettingsBtn" type="button">Настройки облака</button>
         </div>
       </div>
-      <div class="sync-box">
-        <div><strong>Автосброс в 00:00:</strong> активен</div>
-        <div id="syncStatusText" style="margin-top: 4px;">Ключ дня: —</div>
-        <div id="lastResetText" style="margin-top: 4px;">Последний сброс: —</div>
-      </div>
+
+      <div class="sidebar-quote">В своём спокойном ритме ♡</div>
     </aside>
 
-    <main class="main">
-      <div class="topbar">
-        <div>
-          <h1 id="greetingTitle">Добрый вечер!</h1>
-          <div class="date-pill" id="formattedDateLabel">Загрузка даты...</div>
+    <main class="content">
+      <div class="top-bar">
+        <div class="top-meta">
+          <span id="todayKeyBadge">Дата: —</span>
+          <span id="midnightCountdownBadge">Автосброс в 00:00 активен</span>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="btn" id="openAnalysisBtn" type="button">Анализ жизни</button>
-          <button class="btn" id="forceResetBtn" type="button">Сбросить день сейчас</button>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-compact danger-outline" id="resetDayBtn" type="button">Обнулить день</button>
         </div>
       </div>
 
-      <div class="reset-banner" id="resetBanner">
-        <span id="resetBannerText">Наступил новый день — список дел и трекеры автоматически обновлены.</span>
-        <button class="btn" id="dismissBannerBtn" type="button">ОК</button>
+      <div class="reset-toast" id="resetToast">
+        <span id="resetToastText">День обновлён.</span>
+        <button class="btn-compact" id="closeToastBtn" type="button">ОК</button>
       </div>
 
-      <!-- РАЗДЕЛ: ГЛАВНАЯ / СЕГОДНЯ -->
-      <section class="section-view active" id="view-today">
-        <div class="grid-2">
+      <!-- ВКЛАДКА 1: ЗДОРОВЬЕ И УХОД -->
+      <section class="tab-pane active" id="pane-health">
+        <div class="two-col">
           <div class="card">
-            <div class="card-title">Энергия (1–5)</div>
-            <div class="scale-row" id="energyScale"></div>
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-heading">🍓 Добавки, сон и самочувствие</h2>
+                <p class="card-sub">Ежедневный дневник состояния по датам</p>
+              </div>
+            </div>
+
+            <div class="date-box">
+              <span id="diaryDateLabel">16.12.2026</span>
+              <span>📅</span>
+            </div>
+
+            <div class="group-label">Добавки, вода и настои:</div>
+            <div class="pills-wrap" id="supplementsPills"></div>
+
+            <div class="inline-add">
+              <input class="input-field" id="newSupplementInput" type="text" placeholder="Добавить витамин или напиток..." />
+              <button class="btn-round-add" id="addSupplementBtn" type="button" title="Добавить">+</button>
+            </div>
+
+            <div class="sleep-card">
+              <div class="sleep-top">
+                <span>🌙 Часы сна:</span>
+                <span class="sleep-val" id="sleepHoursVal">7,5</span>
+              </div>
+              <input type="range" id="sleepHoursRange" min="0" max="14" step="0.5" value="7.5" style="width: 100%; accent-color: #7c8c78;" />
+
+              <div id="wellbeingSliders"></div>
+            </div>
           </div>
+
           <div class="card">
-            <div class="card-title">Настроение (1–5)</div>
-            <div class="scale-row" id="moodScale"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">★ Главное дело дня</div>
-          <div class="goal-row">
-            <button class="check-circle" id="mainGoalCheck" type="button" aria-label="Отметить главное дело">✓</button>
-            <input class="goal-input" id="mainGoalInput" type="text" placeholder="Введите главное дело на сегодня..." />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card quick-card" id="fitnessCard">
-            <div>
-              <div style="font-weight: 600;">Фитнес — 30 минут</div>
-              <div style="font-size: 12px; color: var(--muted);">Таймер 30:00 · Учитывается в Анализе жизни</div>
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-heading">🏋️ Домашний фитнес и МФР</h2>
+                <p class="card-sub">Отмечайте инвентарь, который задействовали сегодня</p>
+              </div>
+              <span class="pill-check" id="gearCountBadge" style="cursor: default;">19 поз.</span>
             </div>
-            <button class="check-circle" id="fitnessCheck" type="button" aria-label="Отметить фитнес">✓</button>
-          </div>
 
-          <div class="card quick-card" id="studyCard">
-            <div>
-              <div style="font-weight: 600;">Учёба — 1 час</div>
-              <div style="font-size: 12px; color: var(--muted);">Таймер 60:00 · Хелс-коучинг</div>
+            <div class="inline-add" style="margin-top: 0;">
+              <input class="input-field" id="newGearInput" type="text" placeholder="Добавить тренажёр или инвентарь..." />
+              <button class="btn-round-add" id="addGearBtn" type="button" title="Добавить">+</button>
             </div>
-            <button class="check-circle" id="studyCheck" type="button" aria-label="Отметить учёбу">✓</button>
+
+            <div class="gear-list" id="gearList"></div>
           </div>
-
-          <div class="card quick-card" id="meal1Card">
-            <div>
-              <div style="font-weight: 600;">Приём пищи №1</div>
-              <div style="font-size: 12px; color: var(--muted);">Отдельная отметка за 1-й приём пищи</div>
-            </div>
-            <button class="check-circle" id="meal1Check" type="button" aria-label="Отметить приём пищи №1">✓</button>
-          </div>
-
-          <div class="card quick-card" id="meal2Card">
-            <div>
-              <div style="font-weight: 600;">Приём пищи №2</div>
-              <div style="font-size: 12px; color: var(--muted);">Отдельная отметка за 2-й приём пищи</div>
-            </div>
-            <button class="check-circle" id="meal2Check" type="button" aria-label="Отметить приём пищи №2">✓</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Трекеры дня</div>
-          <div class="trackers-wrap" id="trackersContainer"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Тренировки за сегодня (синхронизируются с Анализом жизни)</div>
-          <form class="workout-log-form" id="quickWorkoutForm">
-            <select class="field-select" id="quickWorkoutProgram">
-              <option value="Программа А: Колено + Ягодицы">Программа А: Колено + Ягодицы</option>
-              <option value="Программа Б: Спина + Холка + Кор">Программа Б: Спина + Холка + Кор</option>
-              <option value="Программа В: Силовая + Стабилизация">Программа В: Силовая + Стабилизация</option>
-              <option value="Кардио / Прогулка с собакой">Кардио / Прогулка с собакой</option>
-              <option value="МФР / Растяжка">МФР / Растяжка</option>
-            </select>
-            <input class="field-input" id="quickWorkoutNote" type="text" placeholder="Заметка (резинка, диск 3 кг...)" />
-            <input class="field-input" id="quickWorkoutMinutes" type="number" min="1" max="300" value="30" />
-            <button class="btn btn-primary" type="submit">Добавить</button>
-          </form>
-          <div class="workout-list" id="todayWorkoutList"></div>
         </div>
       </section>
 
-      <!-- РАЗДЕЛ: АНАЛИЗ ЖИЗНИ -->
-      <section class="section-view" id="view-analysis">
+      <!-- ВКЛАДКА 2: ФИТНЕС -->
+      <section class="tab-pane" id="pane-fitness">
         <div class="card">
-          <div class="card-title">Анализ жизни — сводка тренировок и активности</div>
-          <div class="grid-3" style="margin-top: 8px;">
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Тренировок сегодня</div>
-              <div class="kpi-value" id="kpiTodayWorkoutsCount">0</div>
-              <div class="kpi-sub" id="kpiTodayWorkoutsMinutes">0 мин</div>
-            </div>
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Тренировок за 7 дней</div>
-              <div class="kpi-value" id="kpiWeekWorkoutsCount">0</div>
-              <div class="kpi-sub" id="kpiWeekWorkoutsMinutes">0 мин</div>
-            </div>
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Прогулки и МФР / уход (7 дн.)</div>
-              <div class="kpi-value" id="kpiWalksCount">0</div>
-              <div class="kpi-sub" id="kpiMfrCount">МФР / уход: 0 дн.</div>
-            </div>
+          <h2 class="card-heading">Фитнес и программы</h2>
+          <p class="card-sub">Отмечайте задействованный инвентарь и фиксируйте тренировку дня.</p>
+          <div class="inline-add">
+            <input class="input-field" id="workoutNoteInput" type="text" placeholder="Какую программу или упражнение выполнили сегодня..." />
+            <button class="btn-compact primary" id="saveWorkoutBtn" type="button">Сохранить</button>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Журнал тренировок (сводка по дням)</div>
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th>Дата</th>
-                <th>Тренировки</th>
-                <th>Минуты</th>
-                <th>Отметка «Фитнес»</th>
-                <th>Прогулка / МФР</th>
-              </tr>
-            </thead>
-            <tbody id="analysisWorkoutsTableBody"></tbody>
-          </table>
+          <div id="workoutHistoryList" class="gear-list" style="margin-top: 14px;"></div>
         </div>
       </section>
 
-      
-      <!-- ДОПОЛНЕНИЯ V11: МЕСЯЦ / НЕДЕЛЯ / ДЕНЬ (КАСКАДНОЕ УДАЛЕНИЕ ЗАДАЧ) И АНАЛИЗ ТРЕНИРОВОК -->
-      <section class="section-view" id="view-calendar-cascade">
+      <!-- ВКЛАДКА 3: УЧЁБА, КНИГИ И БЛОГ -->
+      <section class="tab-pane" id="pane-study">
         <div class="card">
-          <div class="card-title">Каскадное управление задачами: Месяц → Неделя → День</div>
-          <p style="margin: 0 0 12px; font-size: 13px; color: var(--muted);">
-            При удалении задачи из <strong>Месяца</strong> она автоматически удаляется из <strong>Недели</strong> и из <strong>Дня</strong> (с сохранением связки по <code>id</code> / нормализованному названию).
-          </p>
-          <form class="add-task-form" id="cascadeAddTaskForm" style="margin-bottom: 14px;">
-            <input class="add-task-input" id="cascadeNewTaskInput" type="text" placeholder="Добавить задачу в Месяц, Неделю и День..." />
-            <button class="btn btn-primary" type="submit">Добавить во все уровни</button>
-          </form>
-          <div class="grid-3">
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Месяц (родительский уровень)</div>
-              <div class="task-list" id="monthTaskList"></div>
-            </div>
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Неделя</div>
-              <div class="task-list" id="weekTaskList"></div>
-            </div>
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">День (сегодня)</div>
-              <div class="task-list" id="dayCascadeTaskList"></div>
-            </div>
+          <h2 class="card-heading">Учёба, Книги и Блог</h2>
+          <p class="card-sub">Краткие заметки по обучению хелс-коучингу и идеям постов.</p>
+          <div class="inline-add">
+            <input class="input-field" id="studyNoteInput" type="text" placeholder="Новая мысль, тема занятия или идея поста..." />
+            <button class="btn-compact primary" id="saveStudyBtn" type="button">Добавить</button>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Аналитика тренировок — распределение по программам и регулярность</div>
-          <div class="grid-3" style="margin-bottom: 12px;">
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Средняя длительность</div>
-              <div class="kpi-value" id="kpiAvgWorkoutMinutes">0 мин</div>
-              <div class="kpi-sub" id="kpiActiveDaysCount">Активных дней за 7 дн.: 0</div>
-            </div>
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Топ-программа (7 дн.)</div>
-              <div class="kpi-value" style="font-size: 17px;" id="kpiTopProgramName">—</div>
-              <div class="kpi-sub" id="kpiTopProgramDetails">0 сессий · 0 мин</div>
-            </div>
-            <div class="card" style="background: var(--card-soft);">
-              <div class="card-title">Баланс нагрузки и МФР</div>
-              <div class="kpi-value" id="kpiBalanceScore">0%</div>
-              <div class="kpi-sub" id="kpiBalanceHint">Добавьте тренировки для анализа</div>
-            </div>
-          </div>
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th>Программа / формат тренировки</th>
-                <th>Сессий (7 дн.)</th>
-                <th>Всего минут</th>
-                <th>Доля объёма</th>
-              </tr>
-            </thead>
-            <tbody id="workoutProgramBreakdownBody"></tbody>
-          </table>
+          <div id="studyNotesContainer" class="gear-list" style="margin-top: 14px;"></div>
         </div>
       </section>
 
-      <!-- ПРОЧИЕ РАЗДЕЛЫ МЕНЮ -->
-      <section class="section-view" id="view-health">
+      <!-- ВКЛАДКА 4: АНАЛИЗ ЖИЗНИ -->
+      <section class="tab-pane" id="pane-analysis">
         <div class="card">
-          <div class="card-title">Здоровье и Уход</div>
-          <p style="margin: 0; font-size: 14px; color: var(--muted);">
-            Ежедневные маркеры ухода и восстановления (зелёный чай/травы, Ессентуки № 4/17, Витамин D + льняное масло, прогулка с собакой, МФР/уход) отмечаются на главной панели и автоматически попадают в «Анализ жизни».
-          </p>
-        </div>
-      </section>
-
-      <section class="section-view" id="view-fitness">
-        <div class="card">
-          <div class="card-title">Фитнес — программы и учёт сессий</div>
-          <p style="margin: 0 0 12px; font-size: 14px; color: var(--muted);">
-            Любая добавленная тренировка или отметка «Фитнес — 30 минут» сразу отображается в блоке тренировок на главной и в разделе «Анализ жизни».
-          </p>
-          <div class="workout-list" id="fitnessTabWorkoutList"></div>
-        </div>
-      </section>
-
-      <section class="section-view" id="view-study">
-        <div class="card">
-          <div class="card-title">Учёба и Книги</div>
-          <p style="margin: 0; font-size: 14px; color: var(--muted);">
-            Ежедневный блок учёбы по хелс-коучингу и конспекты сбрасываются по локальной дате в 00:00.
-          </p>
-        </div>
-      </section>
-
-      <section class="section-view" id="view-insights">
-        <div class="card">
-          <div class="card-title">Инсайты и знания</div>
-          <p style="margin: 0; font-size: 14px; color: var(--muted);">
-            Связи между сном, энергией, питанием, восстановлением и тренировочной нагрузкой.
-          </p>
-        </div>
-      </section>
-
-      <section class="section-view" id="view-blog">
-        <div class="card">
-          <div class="card-title">Блог</div>
-          <p style="margin: 0; font-size: 14px; color: var(--muted);">
-            Идеи заметок и материалов на основе дневного опыта и тренировок.
-          </p>
+          <h2 class="card-heading">Анализ жизни</h2>
+          <p class="card-sub">Сводка показателей за текущий день и история автоматических/ручных сбросов.</p>
+          <div id="analysisSummaryText" style="font-size: 13.5px; margin-top: 10px;"></div>
         </div>
       </section>
     </main>
-
-    <aside class="right-panel">
-      <div class="plan-header">
-        <h2>План на сегодня</h2>
-        <span class="counter-badge" id="tasksCounter">0/0</span>
-      </div>
-
-      <form class="add-task-form" id="addTaskForm">
-        <input class="add-task-input" id="newTaskInput" type="text" placeholder="Новое дело на сегодня..." />
-        <button class="btn btn-primary" type="submit">+</button>
-      </form>
-
-      <div class="task-list" id="taskList"></div>
-    </aside>
   </div>
 
   <script>
-    const STORAGE_KEY = 'moya_zhizn_daily_state_v10';
-    const HISTORY_PREFIX = 'moya_zhizn_daily_history_v10_';
-    const WORKOUT_LOG_KEY = 'moya_zhizn_workouts_log_v10';
-    const CHECK_INTERVAL_MS = 1000;
-
-    const TRACKER_DEFS = [
-      { key: 'greenTeaOrHerbs', label: 'Зелёный чай / травы' },
-      { key: 'essentuki', label: 'Ессентуки № 4 / № 17' },
-      { key: 'vitaminDAndFlaxOil', label: 'Витамин D + льняное масло' },
-      { key: 'dogWalk', label: 'Прогулка с собакой (10:00–11:00)' },
-      { key: 'mfrOrCare', label: 'МФР / уход' }
+    const STATE_KEY = 'moya_zhizn_v15_state';
+    const INITIAL_SUPPLEMENTS = [
+      { id: 's1', label: 'Витамин D', checked: false },
+      { id: 's2', label: 'Льняное масло', checked: false },
+      { id: 's3', label: 'Ессентуки № 4 / № 17', checked: false },
+      { id: 's4', label: 'Зелёный чай / травы', checked: false },
+      { id: 's5', label: 'Железо', checked: true }
     ];
 
-    const DEFAULT_TASKS = [
-      { id: 't-1', title: 'Приём пищи №1 (яйца со шпинатом и сыром)', done: false },
-      { id: 't-2', title: 'Прогулка с собакой (10:00–11:00)', done: false },
-      { id: 't-3', title: 'Фитнес — 30 минут по таймеру', done: false },
-      { id: 't-4', title: 'Учёба по хелс-коучингу — 1 час', done: false },
-      { id: 't-5', title: '23:00 СОН', done: false }
+    const INITIAL_WELLBEING = [
+      { id: 'w1', icon: '🦴', label: 'Колено', value: 2 },
+      { id: 'w2', icon: '⚡', label: 'Спина', value: 3 },
+      { id: 'w3', icon: '💧', label: 'Горло', value: 4 },
+      { id: 'w4', icon: '🔋', label: 'Усталость', value: 2 },
+      { id: 'w5', icon: '☀️', label: 'Пробуждение', value: 2 }
     ];
 
-    function getLocalDateKey(date = new Date()) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
+    const INITIAL_GEAR = [
+      'Набор гантелей-штанги 15 кг',
+      'Фитнес-резинки 3–18 кг',
+      'Поворотный степпер',
+      'Наколенники',
+      'Коврик для йоги',
+      'Степ-платформа',
+      'Ролик для пресса',
+      'Умная скакалка',
+      'Турник',
+      'Блин 3 кг',
+      'МФР-ролл',
+      'Массажный мячик',
+      'Аппликатор Кузнецова',
+      'Эспандер',
+      'Утяжелители',
+      'Балансировочная подушка',
+      'Массажный пистолет',
+      'Скакалка скоростная',
+      'Петли для растяжки'
+    ].map((name, idx) => ({ id: 'g-' + (idx + 1), name, active: false }));
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    function formatRussianDate(date = new Date()) {
-      const formatted = date.toLocaleDateString('ru-RU', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      });
-      return formatted.charAt(0).toUpperCase() + formatted.slice(1) + ' · Всё в одном окне';
+    function formatDotDate(d = new Date()) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
     }
 
-    function getGreetingByHour(hour) {
-      if (hour >= 5 && hour < 12) return 'Доброе утро!';
-      if (hour >= 12 && hour < 18) return 'Добрый день!';
-      if (hour >= 18 && hour < 23) return 'Добрый вечер!';
-      return 'Доброй ночи!';
-    }
-
-    function createFreshDayState(dateKey, previousState = null) {
-      const carryTasks = previousState && Array.isArray(previousState.tasks) && previousState.tasks.length > 0
-        ? previousState.tasks.map((task) => ({
-            id: task.id,
-            title: task.title,
-            done: false
-          }))
-        : DEFAULT_TASKS.map((t) => ({ ...t }));
-
+    function buildFreshDay(dateKey, prevState = null) {
       return {
-        date: dateKey,
-        lastResetAt: new Date().toLocaleTimeString('ru-RU'),
-        energy: null,
-        mood: null,
-        mainGoal: {
-          text: previousState?.mainGoal?.text || '',
-          done: false
-        },
-        quickChecks: {
-          fitness30: false,
-          study60: false,
-          meal1: false,
-          meal2: false
-        },
-        trackers: {
-          greenTeaOrHerbs: false,
-          essentuki: false,
-          vitaminDAndFlaxOil: false,
-          dogWalk: false,
-          mfrOrCare: false
-        },
-        tasks: carryTasks
+        dateKey,
+        lastResetInfo: `Автосброс (${dateKey})`,
+        supplements: (prevState?.supplements || INITIAL_SUPPLEMENTS).map((item) => ({
+          ...item,
+          checked: false
+        })),
+        sleepHours: 7.5,
+        wellbeing: INITIAL_WELLBEING.map((w) => ({ ...w })),
+        gear: (prevState?.gear || INITIAL_GEAR).map((g) => ({
+          ...g,
+          active: false
+        })),
+        workouts: prevState?.workouts || [],
+        studyNotes: prevState?.studyNotes || []
       };
     }
 
-    function loadRawState() {
+    function loadAppState() {
+      const todayKey = getLocalDateKey(new Date());
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) {
+          const fresh = buildFreshDay(todayKey, null);
+          saveAppState(fresh);
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed.dateKey !== todayKey) {
+          const resetState = buildFreshDay(todayKey, parsed);
+          resetState.lastResetInfo = `Автосброс в 00:00 (${todayKey})`;
+          saveAppState(resetState);
+          showToast(`Наступил новый день (${todayKey}) — дневник и отметки обнулены автоматически.`);
+          return resetState;
+        }
+        return parsed;
       } catch (e) {
-        console.error('Не удалось прочитать состояние из localStorage:', e);
-        return null;
+        const fallback = buildFreshDay(todayKey, null);
+        saveAppState(fallback);
+        return fallback;
       }
     }
 
-    function saveState(s) {
+    function saveAppState(st) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-      } catch (e) {
-        console.error('Не удалось сохранить состояние в localStorage:', e);
+        localStorage.setItem(STATE_KEY, JSON.stringify(st));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('resetToast');
+      const txt = document.getElementById('resetToastText');
+      if (el && txt) {
+        txt.textContent = msg;
+        el.classList.add('show');
       }
     }
 
-    function saveHistorySnapshot(oldState) {
-      if (!oldState || !oldState.date) return;
-      try {
-        localStorage.setItem(`${HISTORY_PREFIX}${oldState.date}`, JSON.stringify(oldState));
-      } catch (e) {
-        console.warn('Не удалось сохранить архив за день:', e);
-      }
+    let appState = loadAppState();
+    let activeTab = 'health';
+
+    function resetCurrentDay(reasonText) {
+      const todayKey = getLocalDateKey(new Date());
+      appState = buildFreshDay(todayKey, appState);
+      appState.lastResetInfo = reasonText;
+      saveAppState(appState);
+      render();
+      showToast(reasonText);
     }
 
-    function loadWorkoutLog() {
-      try {
-        const raw = localStorage.getItem(WORKOUT_LOG_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveWorkoutLog(entries) {
-      try {
-        localStorage.setItem(WORKOUT_LOG_KEY, JSON.stringify(entries));
-      } catch (e) {
-        console.warn('Не удалось сохранить журнал тренировок:', e);
-      }
-    }
-
-    let state = null;
-    let lastKnownDateKey = null;
-    let activeSection = 'today';
-
-    function switchSection(sectionId) {
-      activeSection = sectionId;
-      document.querySelectorAll('#navList .nav-item').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.section === sectionId);
-      });
-      document.querySelectorAll('.section-view').forEach((sec) => {
-        sec.classList.toggle('active', sec.id === `view-${sectionId}`);
-      });
-      renderLifeAnalysis();
-      renderWorkoutAnalyticsInAnalysis();
-      renderCascadeColumns();
-    }
-
-    function showResetNotice(message) {
-      const banner = document.getElementById('resetBanner');
-      const textEl = document.getElementById('resetBannerText');
-      if (banner && textEl) {
-        textEl.textContent = message;
-        banner.classList.add('visible');
-      }
-    }
-
-    function syncDayState(forceReset = false) {
+    function render() {
       const now = new Date();
       const todayKey = getLocalDateKey(now);
-      const existing = loadRawState();
+      document.getElementById('todayKeyBadge').textContent = `Дата: ${todayKey}`;
+      document.getElementById('diaryDateLabel').textContent = formatDotDate(now);
+      document.getElementById('midnightCountdownBadge').textContent = `Статус: ${appState.lastResetInfo || 'Автосброс в 00:00 активен'}`;
 
-      if (!existing) {
-        state = createFreshDayState(todayKey, null);
-        saveState(state);
-        lastKnownDateKey = todayKey;
-        renderAll();
-        return;
-      }
-
-      if (forceReset || existing.date !== todayKey) {
-        saveHistorySnapshot(existing);
-        const prevDate = existing.date;
-        state = createFreshDayState(todayKey, existing);
-        saveState(state);
-        lastKnownDateKey = todayKey;
-        renderAll();
-        showResetNotice(
-          forceReset
-            ? `Список дел и трекеры сброшены вручную за ${todayKey}.`
-            : `Наступил новый день (${prevDate} → ${todayKey}) — список дел и трекеры обновлены в 00:00.`
-        );
-        return;
-      }
-
-      state = existing;
-      lastKnownDateKey = todayKey;
-      renderAll();
-    }
-
-    function updateState(mutator) {
-      syncDayState(false);
-      mutator(state);
-      state.date = getLocalDateKey(new Date());
-      saveState(state);
-      renderAll();
-    }
-
-    function addWorkoutEntry(program, note, minutes) {
-      const todayKey = getLocalDateKey(new Date());
-      const cleanMin = Math.max(1, Number(minutes) || 30);
-      const entries = loadWorkoutLog();
-      entries.unshift({
-        id: `w-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        date: todayKey,
-        program: program || 'Тренировка',
-        note: (note || '').trim(),
-        minutes: cleanMin
-      });
-      saveWorkoutLog(entries);
-      renderAll();
-    }
-
-    function removeWorkoutEntry(id) {
-      const entries = loadWorkoutLog().filter((item) => item.id !== id);
-      saveWorkoutLog(entries);
-      renderAll();
-    }
-
-    function renderScale(containerId, currentValue, onSelect) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
-      for (let i = 1; i <= 5; i += 1) {
+      // Добавки
+      const pillsEl = document.getElementById('supplementsPills');
+      pillsEl.innerHTML = '';
+      appState.supplements.forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `scale-btn${currentValue === i ? ' active' : ''}`;
-        btn.textContent = String(i);
-        btn.addEventListener('click', () => onSelect(i));
-        container.appendChild(btn);
-      }
-    }
-
-    function renderQuickChecks() {
-      const map = [
-        { key: 'fitness30', cardId: 'fitnessCard', btnId: 'fitnessCheck' },
-        { key: 'study60', cardId: 'studyCard', btnId: 'studyCheck' },
-        { key: 'meal1', cardId: 'meal1Card', btnId: 'meal1Check' },
-        { key: 'meal2', cardId: 'meal2Card', btnId: 'meal2Check' }
-      ];
-
-      map.forEach(({ key, cardId, btnId }) => {
-        const checked = Boolean(state.quickChecks?.[key]);
-        const card = document.getElementById(cardId);
-        const btn = document.getElementById(btnId);
-        card.classList.toggle('done', checked);
-        btn.classList.toggle('checked', checked);
-        btn.onclick = () => {
-          updateState((s) => {
-            s.quickChecks[key] = !Boolean(s.quickChecks[key]);
-          });
-        };
-      });
-    }
-
-    function renderTrackers() {
-      const container = document.getElementById('trackersContainer');
-      container.innerHTML = '';
-      TRACKER_DEFS.forEach(({ key, label }) => {
-        const active = Boolean(state.trackers?.[key]);
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `tracker-chip${active ? ' active' : ''}`;
-        chip.textContent = `${active ? '✓ ' : ''}${label}`;
-        chip.addEventListener('click', () => {
-          updateState((s) => {
-            s.trackers[key] = !Boolean(s.trackers[key]);
-          });
-        });
-        container.appendChild(chip);
-      });
-    }
-
-    function renderTasks() {
-      const listEl = document.getElementById('taskList');
-      const counterEl = document.getElementById('tasksCounter');
-      const tasks = Array.isArray(state.tasks) ? state.tasks : [];
-      const doneCount = tasks.filter((t) => t.done).length;
-      counterEl.textContent = `${doneCount}/${tasks.length}`;
-
-      listEl.innerHTML = '';
-      tasks.forEach((task) => {
-        const item = document.createElement('div');
-        item.className = `task-item${task.done ? ' done' : ''}`;
-
-        const left = document.createElement('div');
-        left.className = 'task-left';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `check-circle${task.done ? ' checked' : ''}`;
-        btn.textContent = '✓';
+        btn.className = `pill-check${item.checked ? ' checked' : ''}`;
+        btn.textContent = `${item.checked ? '✓ ' : '○ '}${item.label}`;
         btn.addEventListener('click', () => {
-          updateState((s) => {
-            const target = s.tasks.find((t) => t.id === task.id);
-            if (target) target.done = !target.done;
-          });
+          item.checked = !item.checked;
+          saveAppState(appState);
+          render();
         });
-
-        const title = document.createElement('span');
-        title.className = 'task-title';
-        title.textContent = task.title;
-
-        left.appendChild(btn);
-        left.appendChild(title);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'task-del';
-        delBtn.title = 'Удалить дело';
-        delBtn.textContent = '×';
-        delBtn.addEventListener('click', () => {
-          updateState((s) => {
-            s.tasks = s.tasks.filter((t) => t.id !== task.id);
-          });
-        });
-
-        item.appendChild(left);
-        item.appendChild(delBtn);
-        listEl.appendChild(item);
+        pillsEl.appendChild(btn);
       });
-    }
 
-    function renderWorkoutLists() {
-      const todayKey = getLocalDateKey(new Date());
-      const allWorkouts = loadWorkoutLog();
-      const todayWorkouts = allWorkouts.filter((w) => w.date === todayKey);
+      // Сон и самочувствие
+      const sleepRange = document.getElementById('sleepHoursRange');
+      const sleepVal = document.getElementById('sleepHoursVal');
+      sleepRange.value = String(appState.sleepHours);
+      sleepVal.textContent = String(appState.sleepHours).replace('.', ',');
 
-      const renderInto = (containerId, list, emptyMsg) => {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        el.innerHTML = '';
-        if (list.length === 0) {
-          el.innerHTML = `<div style="font-size: 13px; color: var(--muted);">${emptyMsg}</div>`;
-          return;
-        }
-        list.forEach((w) => {
-          const row = document.createElement('div');
-          row.className = 'workout-row';
-          row.innerHTML = `
-            <div>
-              <strong>${w.program}</strong> · <span>${w.minutes} мин</span>
-              ${w.note ? `<div style="font-size: 12px; color: var(--muted);">${w.note}</div>` : ''}
-            </div>
-            <button class="task-del" type="button" title="Удалить запись">×</button>
-          `;
-          row.querySelector('button').addEventListener('click', () => removeWorkoutEntry(w.id));
-          el.appendChild(row);
-        });
-      };
-
-      renderInto('todayWorkoutList', todayWorkouts, 'Сегодня тренировок ещё не записано — добавьте выше или отметьте «Фитнес — 30 минут».');
-      renderInto('fitnessTabWorkoutList', allWorkouts, 'Записей о тренировках пока нет.');
-    }
-
-    function collectRecentDaySnapshots(daysCount = 7) {
-      const snapshots = [];
-      const now = new Date();
-      for (let i = 0; i < daysCount; i += 1) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - i);
-        const key = getLocalDateKey(d);
-        if (key === state.date) {
-          snapshots.push(state);
-        } else {
-          try {
-            const raw = localStorage.getItem(`${HISTORY_PREFIX}${key}`);
-            if (raw) {
-              snapshots.push(JSON.parse(raw));
-            }
-          } catch (e) {
-            // игнорируем повреждённые записи истории
-          }
-        }
-      }
-      return snapshots;
-    }
-
-    function renderLifeAnalysis() {
-      const todayKey = getLocalDateKey(new Date());
-      const allWorkouts = loadWorkoutLog();
-      const recentDays = collectRecentDaySnapshots(7);
-      const recentDateSet = new Set(recentDays.map((d) => d.date));
-
-      const todayLogged = allWorkouts.filter((w) => w.date === todayKey);
-      const todayQuickBonus = state.quickChecks?.fitness30 ? 1 : 0;
-      const todayCount = todayLogged.length + todayQuickBonus;
-      const todayMinutes =
-        todayLogged.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0) +
-        (state.quickChecks?.fitness30 && todayLogged.length === 0 ? 30 : 0);
-
-      const weekLogged = allWorkouts.filter((w) => recentDateSet.has(w.date));
-      const weekQuickBonus = recentDays.reduce((acc, d) => acc + (d.quickChecks?.fitness30 ? 1 : 0), 0);
-      const weekCount = weekLogged.length + weekQuickBonus;
-      const weekMinutes = weekLogged.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0);
-
-      const walksCount = recentDays.filter((d) => d.trackers?.dogWalk).length;
-      const mfrCount = recentDays.filter((d) => d.trackers?.mfrOrCare).length;
-
-      document.getElementById('kpiTodayWorkoutsCount').textContent = String(todayCount);
-      document.getElementById('kpiTodayWorkoutsMinutes').textContent = `${todayMinutes} мин`;
-      document.getElementById('kpiWeekWorkoutsCount').textContent = String(weekCount);
-      document.getElementById('kpiWeekWorkoutsMinutes').textContent = `${weekMinutes} мин`;
-      document.getElementById('kpiWalksCount').textContent = String(walksCount);
-      document.getElementById('kpiMfrCount').textContent = `МФР / уход: ${mfrCount} дн.`;
-
-      const tbody = document.getElementById('analysisWorkoutsTableBody');
-      tbody.innerHTML = '';
-
-      recentDays.forEach((daySnap) => {
-        const dayWorkouts = allWorkouts.filter((w) => w.date === daySnap.date);
-        const dayMins = dayWorkouts.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0);
-        const titles = dayWorkouts.map((w) => w.program).join(', ');
-        const quickDone = daySnap.quickChecks?.fitness30 ? '✓ Фитнес 30 мин' : '—';
-        const walkMfr = [
-          daySnap.trackers?.dogWalk ? 'Прогулка' : null,
-          daySnap.trackers?.mfrOrCare ? 'МФР/уход' : null
-        ].filter(Boolean).join(' · ') || '—';
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${daySnap.date}</strong></td>
-          <td>${titles || (daySnap.quickChecks?.fitness30 ? 'Отметка «Фитнес — 30 минут»' : 'Нет записей')}</td>
-          <td>${dayMins > 0 ? `${dayMins} мин` : (daySnap.quickChecks?.fitness30 ? '30 мин' : '0 мин')}</td>
-          <td>${quickDone}</td>
-          <td>${walkMfr}</td>
+      const wbEl = document.getElementById('wellbeingSliders');
+      wbEl.innerHTML = '';
+      appState.wellbeing.forEach((w) => {
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+        row.innerHTML = `
+          <span>${w.icon} ${w.label}</span>
+          <input type="range" min="1" max="5" step="1" value="${w.value}" />
+          <span style="text-align: right; font-weight: 600;">${w.value}</span>
         `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    
-    const CASCADE_KEY = 'moya_zhizn_cascade_tasks_v11';
-
-    function normalizeTaskTitle(title) {
-      return String(title || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    }
-
-    function loadCascadeTasks() {
-      try {
-        const raw = localStorage.getItem(CASCADE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-
-      const seed = (state?.tasks || []).map((t) => ({
-        id: t.id,
-        title: t.title,
-        doneMonth: false,
-        doneWeek: false,
-        doneDay: Boolean(t.done),
-        inMonth: true,
-        inWeek: true,
-        inDay: true
-      }));
-      saveCascadeTasks(seed);
-      return seed;
-    }
-
-    function saveCascadeTasks(items) {
-      try {
-        localStorage.setItem(CASCADE_KEY, JSON.stringify(items));
-      } catch (e) {}
-    }
-
-    function syncDayTasksFromCascade(cascadeItems) {
-      if (!state) return;
-      state.tasks = cascadeItems
-        .filter((item) => item.inDay)
-        .map((item) => ({
-          id: item.id,
-          title: item.title,
-          done: Boolean(item.doneDay)
-        }));
-      saveState(state);
-    }
-
-    function deleteTaskFromMonthCascade(targetId, targetTitle) {
-      const normTitle = normalizeTaskTitle(targetTitle);
-      const current = loadCascadeTasks();
-      const remaining = current.filter((item) => {
-        const sameId = targetId && item.id === targetId;
-        const sameTitle = normTitle && normalizeTaskTitle(item.title) === normTitle;
-        return !(sameId || sameTitle);
-      });
-      saveCascadeTasks(remaining);
-      syncDayTasksFromCascade(remaining);
-      renderAll();
-    }
-
-    function deleteTaskAtLevel(level, targetId, targetTitle) {
-      if (level === 'month') {
-        deleteTaskFromMonthCascade(targetId, targetTitle);
-        return;
-      }
-      const normTitle = normalizeTaskTitle(targetTitle);
-      const current = loadCascadeTasks().map((item) => {
-        const match = (targetId && item.id === targetId) || (normTitle && normalizeTaskTitle(item.title) === normTitle);
-        if (!match) return item;
-        if (level === 'week') return { ...item, inWeek: false };
-        if (level === 'day') return { ...item, inDay: false };
-        return item;
-      }).filter((item) => item.inMonth || item.inWeek || item.inDay);
-
-      saveCascadeTasks(current);
-      syncDayTasksFromCascade(current);
-      renderAll();
-    }
-
-    function addCascadeTask(title) {
-      const clean = String(title || '').trim();
-      if (!clean) return;
-      const current = loadCascadeTasks();
-      const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      current.push({
-        id,
-        title: clean,
-        doneMonth: false,
-        doneWeek: false,
-        doneDay: false,
-        inMonth: true,
-        inWeek: true,
-        inDay: true
-      });
-      saveCascadeTasks(current);
-      syncDayTasksFromCascade(current);
-      renderAll();
-    }
-
-    function renderCascadeColumns() {
-      const monthEl = document.getElementById('monthTaskList');
-      const weekEl = document.getElementById('weekTaskList');
-      const dayEl = document.getElementById('dayCascadeTaskList');
-      if (!monthEl || !weekEl || !dayEl) return;
-
-      const items = loadCascadeTasks();
-
-      const renderLevel = (container, level, predicate, doneField) => {
-        container.innerHTML = '';
-        const list = items.filter(predicate);
-        if (list.length === 0) {
-          container.innerHTML = '<div style="font-size: 12px; color: var(--muted);">Нет задач на этом уровне</div>';
-          return;
-        }
-        list.forEach((item) => {
-          const row = document.createElement('div');
-          row.className = `task-item${item[doneField] ? ' done' : ''}`;
-
-          const left = document.createElement('div');
-          left.className = 'task-left';
-
-          const chk = document.createElement('button');
-          chk.type = 'button';
-          chk.className = `check-circle${item[doneField] ? ' checked' : ''}`;
-          chk.textContent = '✓';
-          chk.addEventListener('click', () => {
-            const updated = loadCascadeTasks().map((it) =>
-              it.id === item.id ? { ...it, [doneField]: !it[doneField] } : it
-            );
-            saveCascadeTasks(updated);
-            if (doneField === 'doneDay') {
-              syncDayTasksFromCascade(updated);
-            }
-            renderAll();
-          });
-
-          const span = document.createElement('span');
-          span.className = 'task-title';
-          span.textContent = item.title;
-
-          left.appendChild(chk);
-          left.appendChild(span);
-
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'task-del';
-          del.title = level === 'month' ? 'Удалить из Месяца, Недели и Дня' : 'Удалить задачу';
-          del.textContent = '×';
-          del.addEventListener('click', () => deleteTaskAtLevel(level, item.id, item.title));
-
-          row.appendChild(left);
-          row.appendChild(del);
-          container.appendChild(row);
+        row.querySelector('input').addEventListener('input', (e) => {
+          w.value = Number(e.target.value);
+          saveAppState(appState);
+          render();
         });
-      };
+        wbEl.appendChild(row);
+      });
 
-      renderLevel(monthEl, 'month', (i) => i.inMonth, 'doneMonth');
-      renderLevel(weekEl, 'week', (i) => i.inWeek, 'doneWeek');
-      renderLevel(dayEl, 'day', (i) => i.inDay, 'doneDay');
+      // Инвентарь
+      document.getElementById('gearCountBadge').textContent = `${appState.gear.length} поз.`;
+      const gearListEl = document.getElementById('gearList');
+      gearListEl.innerHTML = '';
+      appState.gear.forEach((g) => {
+        const row = document.createElement('div');
+        row.className = `gear-row${g.active ? ' active-gear' : ''}`;
+        row.innerHTML = `
+          <div class="gear-left">
+            <span class="circle-dot">${g.active ? '✓' : ''}</span>
+            <span>${g.name}</span>
+          </div>
+          <button class="icon-del" type="button" title="Удалить">×</button>
+        `;
+        row.querySelector('.gear-left').addEventListener('click', () => {
+          g.active = !g.active;
+          saveAppState(appState);
+          render();
+        });
+        row.querySelector('.icon-del').addEventListener('click', () => {
+          appState.gear = appState.gear.filter((x) => x.id !== g.id);
+          saveAppState(appState);
+          render();
+        });
+        gearListEl.appendChild(row);
+      });
+
+      // Фитнес и учёба
+      const wList = document.getElementById('workoutHistoryList');
+      wList.innerHTML = appState.workouts.length
+        ? appState.workouts.map((x) => `<div class="gear-row"><span>${x}</span></div>`).join('')
+        : '<div style="font-size: 13px; color: var(--muted);">Записей о тренировках за сегодня пока нет.</div>';
+
+      const sList = document.getElementById('studyNotesContainer');
+      sList.innerHTML = appState.studyNotes.length
+        ? appState.studyNotes.map((x) => `<div class="gear-row"><span>${x}</span></div>`).join('')
+        : '<div style="font-size: 13px; color: var(--muted);">Заметок пока нет.</div>';
+
+      // Анализ жизни
+      const activeSupp = appState.supplements.filter((s) => s.checked).map((s) => s.label);
+      const activeGear = appState.gear.filter((g) => g.active).map((g) => g.name);
+      document.getElementById('analysisSummaryText').innerHTML = `
+        <div><strong>Дата:</strong> ${todayKey}</div>
+        <div><strong>Часы сна:</strong> ${String(appState.sleepHours).replace('.', ',')} ч</div>
+        <div><strong>Отмечено добавок/напитков:</strong> ${activeSupp.length ? activeSupp.join(', ') : 'пока нет'}</div>
+        <div><strong>Задействованный инвентарь:</strong> ${activeGear.length ? activeGear.join(', ') : 'пока нет'}</div>
+      `;
     }
 
-    function renderWorkoutAnalyticsInAnalysis() {
-      const breakdownBody = document.getElementById('workoutProgramBreakdownBody');
-      if (!breakdownBody) return;
-
-      const allWorkouts = loadWorkoutLog();
-      const recentDays = collectRecentDaySnapshots(7);
-      const recentDateSet = new Set(recentDays.map((d) => d.date));
-      const weekWorkouts = allWorkouts.filter((w) => recentDateSet.has(w.date));
-
-      const totalSessions = weekWorkouts.length + recentDays.reduce((acc, d) => acc + (d.quickChecks?.fitness30 ? 1 : 0), 0);
-      const totalMinutes =
-        weekWorkouts.reduce((acc, w) => acc + (Number(w.minutes) || 0), 0) +
-        recentDays.reduce((acc, d) => acc + (d.quickChecks?.fitness30 && !weekWorkouts.some((w) => w.date === d.date) ? 30 : 0), 0);
-
-      const activeDays = new Set([
-        ...weekWorkouts.map((w) => w.date),
-        ...recentDays.filter((d) => d.quickChecks?.fitness30 || d.trackers?.dogWalk || d.trackers?.mfrOrCare).map((d) => d.date)
-      ]).size;
-
-      const avgMinutes = totalSessions > 0 ? Math.round(totalMinutes / totalSessions) : 0;
-      document.getElementById('kpiAvgWorkoutMinutes').textContent = `${avgMinutes} мин`;
-      document.getElementById('kpiActiveDaysCount').textContent = `Активных дней за 7 дн.: ${activeDays}`;
-
-      const byProgram = new Map();
-      weekWorkouts.forEach((w) => {
-        const key = w.program || 'Тренировка';
-        const prev = byProgram.get(key) || { sessions: 0, minutes: 0 };
-        byProgram.set(key, {
-          sessions: prev.sessions + 1,
-          minutes: prev.minutes + (Number(w.minutes) || 0)
-        });
+    document.querySelectorAll('#navStack .nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('#navStack .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${activeTab}`));
       });
+    });
 
-      const sortedPrograms = Array.from(byProgram.entries()).sort((a, b) => b[1].minutes - a[1].minutes);
-      if (sortedPrograms.length > 0) {
-        const [topName, topStats] = sortedPrograms[0];
-        document.getElementById('kpiTopProgramName').textContent = topName;
-        document.getElementById('kpiTopProgramDetails').textContent = `${topStats.sessions} сессий · ${topStats.minutes} мин`;
-      } else {
-        document.getElementById('kpiTopProgramName').textContent = '—';
-        document.getElementById('kpiTopProgramDetails').textContent = '0 сессий · 0 мин';
+    document.getElementById('resetDayBtn').addEventListener('click', () => {
+      resetCurrentDay('День обнулён вручную.');
+    });
+
+    document.getElementById('closeToastBtn').addEventListener('click', () => {
+      document.getElementById('resetToast').classList.remove('show');
+    });
+
+    document.getElementById('sleepHoursRange').addEventListener('input', (e) => {
+      appState.sleepHours = Number(e.target.value);
+      saveAppState(appState);
+      render();
+    });
+
+    document.getElementById('addSupplementBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newSupplementInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      appState.supplements.push({ id: 's-' + Date.now(), label: val, checked: false });
+      inp.value = '';
+      saveAppState(appState);
+      render();
+    });
+
+    document.getElementById('addGearBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newGearInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      appState.gear.unshift({ id: 'g-' + Date.now(), name: val, active: false });
+      inp.value = '';
+      saveAppState(appState);
+      render();
+    });
+
+    document.getElementById('saveWorkoutBtn').addEventListener('click', () => {
+      const inp = document.getElementById('workoutNoteInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      appState.workouts.unshift(`${formatDotDate(new Date())} — ${val}`);
+      inp.value = '';
+      saveAppState(appState);
+      render();
+    });
+
+    document.getElementById('saveStudyBtn').addEventListener('click', () => {
+      const inp = document.getElementById('studyNoteInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      appState.studyNotes.unshift(`${formatDotDate(new Date())} — ${val}`);
+      inp.value = '';
+      saveAppState(appState);
+      render();
+    });
+
+    document.getElementById('cloudSettingsBtn').addEventListener('click', () => {
+      showToast('Облачная синхронизация активна, данные также сохраняются в браузере и сбрасываются при смене даты в 00:00.');
+    });
+
+    // Проверка смены даты в 00:00 каждую секунду + при возврате на вкладку
+    setInterval(() => {
+      const nowKey = getLocalDateKey(new Date());
+      if (nowKey !== appState.dateKey) {
+        resetCurrentDay(`Автосброс в 00:00 (${nowKey}).`);
       }
-
-      const mfrDays = recentDays.filter((d) => d.trackers?.mfrOrCare || /мфр|растяжк/i.test(
-        weekWorkouts.filter((w) => w.date === d.date).map((w) => w.program).join(' ')
-      )).length;
-      const balancePct = recentDays.length > 0 ? Math.min(100, Math.round((mfrDays / Math.max(1, activeDays)) * 100)) : 0;
-      document.getElementById('kpiBalanceScore').textContent = `${balancePct}%`;
-      document.getElementById('kpiBalanceHint').textContent = `Восстановление/МФР в ${mfrDays} из ${activeDays || 1} активных дн.`;
-
-      breakdownBody.innerHTML = '';
-      if (sortedPrograms.length === 0) {
-        breakdownBody.innerHTML = '<tr><td colspan="4" style="color: var(--muted);">Пока нет записанных тренировок за последние 7 дней.</td></tr>';
-      } else {
-        const denom = Math.max(1, totalMinutes);
-        sortedPrograms.forEach(([progName, stats]) => {
-          const share = Math.round((stats.minutes / denom) * 100);
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td><strong>${progName}</strong></td>
-            <td>${stats.sessions}</td>
-            <td>${stats.minutes} мин</td>
-            <td>${share}%</td>
-          `;
-          breakdownBody.appendChild(tr);
-        });
-      }
-    }
-
-    function renderAll() {
-      const now = new Date();
-      document.getElementById('greetingTitle').textContent = getGreetingByHour(now.getHours());
-      document.getElementById('formattedDateLabel').textContent = formatRussianDate(now);
-      document.getElementById('syncStatusText').textContent = `Ключ дня: ${state.date}`;
-      document.getElementById('lastResetText').textContent = `Последний сброс: ${state.lastResetAt || '—'}`;
-
-      renderScale('energyScale', state.energy, (val) => {
-        updateState((s) => {
-          s.energy = s.energy === val ? null : val;
-        });
-      });
-
-      renderScale('moodScale', state.mood, (val) => {
-        updateState((s) => {
-          s.mood = s.mood === val ? null : val;
-        });
-      });
-
-      const goalCheck = document.getElementById('mainGoalCheck');
-      const goalInput = document.getElementById('mainGoalInput');
-      const goalDone = Boolean(state.mainGoal?.done);
-      goalCheck.classList.toggle('checked', goalDone);
-      if (document.activeElement !== goalInput) {
-        goalInput.value = state.mainGoal?.text || '';
-      }
-
-      renderQuickChecks();
-      renderTrackers();
-      renderTasks();
-      renderWorkoutLists();
-      renderLifeAnalysis();
-      renderWorkoutAnalyticsInAnalysis();
-      renderCascadeColumns();
-    }
-
-    document.querySelectorAll('#navList .nav-item').forEach((btn) => {
-      btn.addEventListener('click', () => switchSection(btn.dataset.section));
-    });
-
-    document.getElementById('openAnalysisBtn').addEventListener('click', () => {
-      switchSection('analysis');
-    });
-
-    document.getElementById('quickWorkoutForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const prog = document.getElementById('quickWorkoutProgram').value;
-      const note = document.getElementById('quickWorkoutNote').value;
-      const mins = document.getElementById('quickWorkoutMinutes').value;
-      addWorkoutEntry(prog, note, mins);
-      document.getElementById('quickWorkoutNote').value = '';
-    });
-
-    document.getElementById('mainGoalCheck').addEventListener('click', () => {
-      updateState((s) => {
-        s.mainGoal.done = !Boolean(s.mainGoal.done);
-      });
-    });
-
-    document.getElementById('mainGoalInput').addEventListener('input', (e) => {
-      const val = e.target.value;
-      updateState((s) => {
-        s.mainGoal.text = val;
-      });
-    });
-
-    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('newTaskInput');
-      const text = input.value.trim();
-      if (!text) return;
-      updateState((s) => {
-        s.tasks.push({
-          id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          title: text,
-          done: false
-        });
-      });
-      input.value = '';
-    });
-
-    document.getElementById('cascadeAddTaskForm')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('cascadeNewTaskInput');
-      if (inp && inp.value.trim()) {
-        addCascadeTask(inp.value.trim());
-        inp.value = '';
-      }
-    });
-
-    document.getElementById('forceResetBtn').addEventListener('click', () => {
-      syncDayState(true);
-    });
-
-    document.getElementById('dismissBannerBtn').addEventListener('click', () => {
-      document.getElementById('resetBanner').classList.remove('visible');
-    });
-
-    syncDayState(false);
-
-    window.setInterval(() => {
-      const currentKey = getLocalDateKey(new Date());
-      if (currentKey !== lastKnownDateKey) {
-        syncDayState(false);
-      } else {
-        document.getElementById('greetingTitle').textContent = getGreetingByHour(new Date().getHours());
-      }
-    }, CHECK_INTERVAL_MS);
+    }, 1000);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        syncDayState(false);
+        const nowKey = getLocalDateKey(new Date());
+        if (nowKey !== appState.dateKey) {
+          resetCurrentDay(`Автосброс в 00:00 (${nowKey}).`);
+        }
       }
     });
 
-    window.addEventListener('focus', () => {
-      syncDayState(false);
-    });
+    render();
   </script>
 </body>
 </html>
