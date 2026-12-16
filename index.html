@@ -194,8 +194,6 @@
       z-index: 60;
       justify-content: space-around;
       align-items: center;
-      overflow-x: auto;
-      gap: 2px;
     }
 
     .mobile-nav-btn {
@@ -1360,7 +1358,6 @@
           <button type="button" class="nav-btn" data-tab="tasks"><span class="nav-icon">✅</span>Дела и Планы</button>
           <button type="button" class="nav-btn" data-tab="nutrition"><span class="nav-icon">🥗</span>Питание и Техника</button>
           <button type="button" class="nav-btn" data-tab="health"><span class="nav-icon">🌿</span>Здоровье и Уход</button>
-          <button type="button" class="nav-btn" data-tab="pets"><span class="nav-icon">🐾</span>Питомцы и Цветы</button>
           <button type="button" class="nav-btn" data-tab="fitness"><span class="nav-icon">🏋️</span>Фитнес</button>
           <button type="button" class="nav-btn" data-tab="study"><span class="nav-icon">📚</span>Учёба и Книги</button>
           <button type="button" class="nav-btn" data-tab="knowledge"><span class="nav-icon">💡</span>Инсайты и знания</button>
@@ -2012,25 +2009,6 @@
 
         </div>
 
-        <!-- Виджет комментариев по самочувствию (видит ИИ) -->
-        <div class="card card-sage" id="wellbeingCommentsWidget" style="margin-top: 16px;">
-          <div class="card-header-row">
-            <div>
-              <div class="card-title">💬 Мои комментарии по самочувствию</div>
-              <div class="card-subtitle">Заметки о состоянии, симптомах, реакциях тела и восстановлении — учитываются ИИ при ежедневном анализе</div>
-            </div>
-            <span class="pill sage" id="wellbeingCommentsCountPill">0 записей</span>
-          </div>
-
-          <form id="addWellbeingCommentForm" style="display: grid; grid-template-columns: 155px 1fr auto; gap: 8px; margin-bottom: 12px; align-items: start;">
-            <input type="date" id="wellbeingCommentDate" class="input-field" required />
-            <textarea id="wellbeingCommentText" class="textarea-field" style="min-height: 46px;" placeholder="Опишите самочувствие сегодня (сон, колено, спина, энергия, реакции на еду или нагрузку)..." required></textarea>
-            <button type="submit" class="btn-sage">+ Сохранить</button>
-          </form>
-
-          <div id="wellbeingCommentsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        </div>
-
         <!-- Monthly Home Care & Procedures Schedule with "+" & Planned Date Widget -->
         <div class="card" style="margin-top: 16px;">
           <div class="card-header-row">
@@ -2066,12 +2044,8 @@
           <div id="proceduresList" class="grid-2"></div>
         </div>
 
-        </section>
-
-      <!-- ==================== 4.2. ПИТОМЦЫ И ЦВЕТЫ ==================== -->
-      <section id="tab-pets" class="view-section">
         <!-- ==================== БЛОК ПИТОМЦЫ И ЦВЕТЫ ==================== -->
-        <div class="card card-sage" id="petsAndFlowersBlock">
+        <div class="card card-sage" id="petsAndFlowersBlock" style="margin-top: 16px;">
           <div class="card-header-row">
             <div>
               <div class="card-title">🐾 Питомцы и Цветы</div>
@@ -2314,14 +2288,12 @@
             </div>
           </div>
 
-          <form id="addCollegeSubjectForm" style="display: grid; grid-template-columns: 145px 115px 105px 105px 1fr 110px auto; gap: 8px; margin-bottom: 12px; background: var(--card-white); padding: 11px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-sage); align-items: center;">
+          <form id="addCollegeSubjectForm" style="display: grid; grid-template-columns: 150px 120px 1fr 125px auto; gap: 8px; margin-bottom: 12px; background: var(--card-white); padding: 11px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-sage); align-items: center;">
             <input type="date" id="collegeLessonDate" class="input-field" required />
             <select id="collegeDaySelect" class="select-field">
               <option value="Чт">Четверг (Чт)</option>
               <option value="Пт">Пятница (Пт)</option>
             </select>
-            <input type="time" id="collegeStartTimeInput" class="input-field" title="Начало учёбы" />
-            <input type="time" id="collegeEndTimeInput" class="input-field" title="Конец учёбы" />
             <input type="text" id="collegeSubjectInput" class="input-field" placeholder="Предмет / пара..." required />
             <input type="number" id="collegePairsCountInput" class="input-field" min="1" max="8" value="1" title="Количество пар (1 пара = 2 ак. часа)" />
             <button type="submit" class="btn-sage">+ Пара</button>
@@ -2478,24 +2450,6 @@
 
       <!-- ==================== 6. АНАЛИЗ ЖИЗНИ ==================== -->
       <section id="tab-analytics" class="view-section">
-        <!-- ==================== ВИДЖЕТ ИИ С ЕЖЕДНЕВНЫМ ОБНОВЛЕНИЕМ ==================== -->
-        <div class="card card-sage" id="aiLifeCoachWidget" style="margin-bottom: 16px; border: 1.5px solid var(--sage);">
-          <div class="card-header-row">
-            <div>
-              <div class="card-title">🤖 ИИ-навигатор по моей жизни</div>
-              <div class="card-subtitle" id="aiWidgetSubtitle">Ежедневное автоматическое обновление · Анализирует сон, самочувствие, комментарии, питание, фитнес, привычки, дела, колледж, блог и уход за питомцами</div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="pill sage" id="aiDailyDateBadge">Обновлено сегодня</span>
-              <button type="button" class="btn-sage" id="refreshAiInsightsBtn">↻ Обновить разбор ИИ</button>
-            </div>
-          </div>
-
-          <div id="aiLifeSummaryBanner" style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.55;"></div>
-
-          <div id="aiLifeInsightsGrid" class="grid-2" style="gap: 12px;"></div>
-        </div>
-
         <div class="grid-2" style="margin-bottom: 16px;">
           <div class="card card-sage">
             <div class="card-header-row">
@@ -2581,7 +2535,6 @@
     <button type="button" class="mobile-nav-btn" data-tab="tasks"><span>✅</span><span>Дела</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="nutrition"><span>🥗</span><span>Питание</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="health"><span>🌿</span><span>Здоровье</span></button>
-    <button type="button" class="mobile-nav-btn" data-tab="pets"><span>🐾</span><span>Питомцы</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="study"><span>📚</span><span>Учёба</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="analytics"><span>📊</span><span>Анализ</span></button>
   </nav>
@@ -3363,9 +3316,6 @@
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabId);
       });
-      if (tabId === 'pets') {
-        renderPetsAndFlowersView();
-      }
       if (tabId === 'fitness') {
         renderFitnessView();
       }
@@ -5281,240 +5231,110 @@
 
       grid.innerHTML = entries.map(e => `
         <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 0;">
-          <strong style="font-size: 13.5px; color: var(--brown);">${esc(e.title)}</strong>
-          <span style="font-size: 12px; color: var(--khaki-dark); font-weight: 700;">${esc(e.feed)}</span>
-          <span style="font-size: 11.5px; color: var(--brown-muted);">${esc(e.care)}</span>
+          <strong style="font-size: 13.5px;">${esc(e.title)}</strong>
+          <div style="font-size: 12px; color: var(--khaki-dark); font-weight: 700;">🥣 Расход корма: ${esc(e.feed)}</div>
+          <div style="font-size: 12px; color: var(--brown-muted);">📅 Уход: ${esc(e.care)}</div>
         </div>
       `).join('');
-    }
-
-    function appendBlogSummaryToAnalytics() {
-      const autoBox = document.getElementById('autoAnalysisBox');
-      if (!autoBox) return;
-      const prev = document.getElementById('blogAnalyticsSummaryCard');
-      if (prev) prev.remove();
-
-      const order = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
-      let totalGrowth = 0;
-      const parts = [];
-
-      order.forEach(key => {
-        const p = state.blogPlatforms[key];
-        if (!p) return;
-        const diff = (Number(p.currSubscribers) || 0) - (Number(p.prevSubscribers) || 0);
-        totalGrowth += diff;
-        const vCnt = (p.videos30 || []).filter(Boolean).length;
-        const pCnt = (p.posts30 || []).filter(Boolean).length;
-        const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
-        if (key === 'telegram' || key === 'max') {
-          parts.push(`${p.title}: посты ${pCnt}/30, прирост ${diffStr}`);
-        } else if (key === 'tiktok') {
-          parts.push(`${p.title}: видео ${vCnt}/30, прирост ${diffStr}`);
-        } else {
-          parts.push(`${p.title}: видео ${vCnt}/30, посты ${pCnt}/30, прирост ${diffStr}`);
-        }
-      });
-
-      const totalStr = totalGrowth > 0 ? `+${totalGrowth}` : `${totalGrowth}`;
-      const card = document.createElement('div');
-      card.id = 'blogAnalyticsSummaryCard';
-      card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 12px;';
-      card.innerHTML = `
-        <div style="font-weight: 800; color: var(--burgundy); margin-bottom: 4px;">📝 Блог и площадки (общий прирост: ${esc(totalStr)}):</div>
-        <div style="font-size: 12px; color: var(--brown); line-height: 1.5;">${esc(parts.join(' · '))}</div>
-      `;
-      autoBox.appendChild(card);
-
-      const blogGrid = document.getElementById('analyticsBlogPlatformsGrid');
-      const blogPill = document.getElementById('analyticsBlogGrowthPill');
-      if (blogPill) blogPill.textContent = `Общий прирост: ${totalStr}`;
-      if (blogGrid) {
-        blogGrid.innerHTML = order.map(key => {
-          const p = state.blogPlatforms[key];
-          if (!p) return '';
-          const prevSubs = Number(p.prevSubscribers) || 0;
-          const currSubs = Number(p.currSubscribers) || 0;
-          const diff = currSubs - prevSubs;
-          const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
-          const vCnt = (p.videos30 || []).filter(Boolean).length;
-          const pCnt = (p.posts30 || []).filter(Boolean).length;
-          const activeFormats = ['story', 'post', 'video']
-            .filter(f => p.formats?.[f])
-            .map(f => ({ story: 'Сторис', post: 'Пост', video: 'Видео' }[f]));
-
-          let trackerText = `Видео: ${vCnt}/30 · Посты: ${pCnt}/30`;
-          if (key === 'telegram' || key === 'max') trackerText = `Посты: ${pCnt}/30`;
-          if (key === 'tiktok') trackerText = `Видео: ${vCnt}/30`;
-
-          return `
-            <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                <strong style="font-size: 13.5px; color: var(--brown);">${esc(p.title)}</strong>
-                <span class="pill ${diff > 0 ? 'sage' : (diff < 0 ? 'burgundy' : '')}">${esc(diffStr)}</span>
-              </div>
-              <div style="font-size: 12px; font-weight: 700; color: var(--khaki-dark);">${esc(trackerText)}</div>
-              <div style="font-size: 11.5px; color: var(--brown-muted);">Подписчики: ${prevSubs} → ${currSubs}${activeFormats.length ? ` · Форматы: ${activeFormats.join(', ')}` : ''}</div>
-            </div>
-          `;
-        }).join('');
-      }
     }
 
     function renderSleepWellbeingSvg(entries) {
       const svg = document.getElementById('sleepWellbeingSvg');
       if (!entries.length) {
-        svg.innerHTML = '<text x="260" y="115" text-anchor="middle" fill="#7c6a5a" font-size="13">Недостаточно записей</text>';
+        svg.innerHTML = '<text x="20" y="45" fill="#7c6a5a" font-size="13">Пока нет записей сна и самочувствия</text>';
         return;
       }
-
-      const w = 520, h = 220, padL = 36, padR = 20, padT = 24, padB = 34;
+      const padL = 36, padR = 20, padT = 28, padB = 34;
+      const w = 520, h = 220;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
-      const stepX = entries.length > 1 ? plotW / (entries.length - 1) : 0;
+      const stepX = entries.length > 1 ? plotW / (entries.length - 1) : plotW / 2;
 
-      const sleepPts = entries.map(([, v], i) => {
-        const x = padL + i * stepX;
-        const val = Math.min(10, Math.max(0, Number(v.sleepHours) || 0));
-        const y = padT + plotH - (val / 10) * plotH;
-        return { x, y, label: `${val}ч` };
+      let gridHtml = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e4ddd0" stroke-width="1" />`;
+      }
+
+      const sleepPts = entries.map(([, v], idx) => {
+        const x = entries.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+        const norm = Math.min(1, Math.max(0, (Number(v.sleepHours) || 0) / 10));
+        const y = padT + plotH * (1 - norm);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
       });
 
-      const wellPts = entries.map(([, v], i) => {
-        const x = padL + i * stepX;
+      const wellPts = entries.map(([, v], idx) => {
+        const x = entries.length > 1 ? padL + idx * stepX : padL + plotW / 2;
         const avg = ((v.knee || 0) + (v.back || 0) + (v.throat || 0) + (v.wake || 0) + (6 - (v.fatigue || 3))) / 5;
-        const y = padT + plotH - (Math.min(5, Math.max(0, avg)) / 5) * plotH;
-        return { x, y, label: avg.toFixed(1) };
+        const norm = Math.min(1, Math.max(0, (avg - 1) / 4));
+        const y = padT + plotH * (1 - norm);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
       });
 
-      const gridLines = [0, 0.25, 0.5, 0.75, 1].map(r => {
-        const y = padT + plotH * (1 - r);
-        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#e4ddd0" stroke-dasharray="3,3" />`;
+      const labelsHtml = entries.map(([dateStr], idx) => {
+        const x = entries.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+        return `<text x="${x - 14}" y="${h - 10}" fill="#7c6a5a" font-size="11">${esc(dateStr.slice(5))}</text>`;
       }).join('');
 
-      const xLabels = entries.map(([d], i) => {
-        const x = padL + i * stepX;
-        return `<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#7c6a5a" font-size="10">${esc(d.slice(5))}</text>`;
+      const sleepDots = sleepPts.map(pt => {
+        const [cx, cy] = pt.split(',');
+        return `<circle cx="${cx}" cy="${cy}" r="4" fill="#6b7c59" />`;
       }).join('');
 
-      const sleepPoly = sleepPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const wellPoly = wellPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const wellDots = wellPts.map(pt => {
+        const [cx, cy] = pt.split(',');
+        return `<circle cx="${cx}" cy="${cy}" r="4" fill="#8b3a4a" />`;
+      }).join('');
 
       svg.innerHTML = `
-        ${gridLines}
-        <text x="${padL}" y="14" fill="#6b7c59" font-size="11" font-weight="700">— Сон (0–10ч)</text>
-        <text x="${padL + 115}" y="14" fill="#8b3a4a" font-size="11" font-weight="700">— Самочувствие (0–5)</text>
-        <polyline fill="none" stroke="#6b7c59" stroke-width="2.5" points="${sleepPoly}" />
-        <polyline fill="none" stroke="#8b3a4a" stroke-width="2.5" points="${wellPoly}" />
-        ${sleepPts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#6b7c59" />`).join('')}
-        ${wellPts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#8b3a4a" />`).join('')}
-        ${xLabels}
+        ${gridHtml}
+        <text x="${padL}" y="16" fill="#6b7c59" font-size="11" font-weight="700">● Сон (часы)</text>
+        <text x="${padL + 95}" y="16" fill="#8b3a4a" font-size="11" font-weight="700">● Самочувствие (1–5)</text>
+        <polyline fill="none" stroke="#6b7c59" stroke-width="2.5" points="${sleepPts.join(' ')}" />
+        <polyline fill="none" stroke="#8b3a4a" stroke-width="2.5" points="${wellPts.join(' ')}" />
+        ${sleepDots}
+        ${wellDots}
+        ${labelsHtml}
       `;
     }
 
     function renderHabitsEnergySvg() {
       const svg = document.getElementById('habitsEnergySvg');
       const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-      const w = 520, h = 220, padL = 36, padR = 20, padT = 26, padB = 34;
+      const padL = 28, padR = 16, padT = 26, padB = 32;
+      const w = 520, h = 220;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
-      const colW = plotW / 7;
+      const gap = plotW / days.length;
+      const barW = 32;
 
-      const bars = days.map((d, idx) => {
-        const done = state.habitRows.filter(r => r.days[idx]).length;
-        const total = Math.max(1, state.habitRows.length);
-        const ratio = done / total;
-        const barH = ratio * plotH;
-        const x = padL + idx * colW + colW * 0.22;
-        const bw = colW * 0.56;
+      const barsHtml = days.map((d, dIdx) => {
+        const doneCount = state.habitRows.filter(r => r.days[dIdx]).length;
+        const pct = Math.round((doneCount / Math.max(1, state.habitRows.length)) * 100);
+        const barH = (pct / 100) * plotH;
+        const x = padL + dIdx * gap + (gap - barW) / 2;
         const y = padT + plotH - barH;
         return `
-          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, barH).toFixed(1)}" rx="6" fill="#8da37e" opacity="0.85" />
-          <text x="${(x + bw / 2).toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#7c6a5a" font-size="11" font-weight="700">${d}</text>
+          <rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" rx="8" fill="#e6ede0" />
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="8" fill="${pct >= 60 ? '#6b7c59' : '#8da37e'}" />
+          <text x="${x + 4}" y="${Math.max(16, y - 5)}" fill="#4a3c31" font-size="10.5" font-weight="700">${pct}%</text>
+          <text x="${x + 9}" y="${h - 10}" fill="#7c6a5a" font-size="11">${d}</text>
         `;
       }).join('');
 
-      const baseLineY = padT + plotH - ((state.energy || 3) / 5) * plotH;
-      const moodLineY = padT + plotH - ((state.mood || 3) / 5) * plotH;
-
-      svg.innerHTML = `
-        <text x="${padL}" y="15" fill="#5c653a" font-size="11" font-weight="700">▮ Привычки дня</text>
-        <text x="${padL + 115}" y="15" fill="#4a3c31" font-size="11" font-weight="700">--- Энергия (${state.energy}/5)</text>
-        <text x="${padL + 225}" y="15" fill="#8b3a4a" font-size="11" font-weight="700">--- Настроение (${state.mood}/5)</text>
-        ${bars}
-        <line x1="${padL}" y1="${baseLineY.toFixed(1)}" x2="${w - padR}" y2="${baseLineY.toFixed(1)}" stroke="#4a3c31" stroke-width="2" stroke-dasharray="5,4" />
-        <line x1="${padL}" y1="${moodLineY.toFixed(1)}" x2="${w - padR}" y2="${moodLineY.toFixed(1)}" stroke="#8b3a4a" stroke-width="2" stroke-dasharray="2,4" />
-      `;
+      svg.innerHTML = barsHtml;
     }
 
-    /* ==================== WISHLIST & QUOTES MODALS ==================== */
-    function renderWishlistModal() {
-      const wrap = document.getElementById('wishlistItemsContainer');
-      document.getElementById('modalPointsValue').textContent = state.points;
-      wrap.innerHTML = '';
-
-      if (!state.wishlist.length) {
-        wrap.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted);">Список желаний пока пуст</div>';
-        return;
-      }
-
-      state.wishlist.forEach(w => {
-        const canAfford = state.points >= w.cost;
-        const row = document.createElement('div');
-        row.className = 'task-item-row';
-
-        const info = document.createElement('div');
-        info.innerHTML = `
-          <div style="font-weight: 800;">${esc(w.title)}</div>
-          <div style="font-size: 11.5px; color: var(--brown-muted);">Стоимость: ${w.cost} баллов ${w.claimed ? '· Получено ♡' : ''}</div>
-        `;
-
-        const right = document.createElement('div');
-        right.style.cssText = 'display: flex; gap: 6px; align-items: center;';
-
-        const claimBtn = document.createElement('button');
-        claimBtn.type = 'button';
-        claimBtn.className = canAfford ? 'btn-sage' : 'btn-soft';
-        claimBtn.style.cssText = 'padding: 5px 11px; font-size: 11.5px;';
-        claimBtn.textContent = 'Обменять';
-        claimBtn.disabled = !canAfford;
-        claimBtn.style.opacity = canAfford ? '1' : '0.5';
-        claimBtn.addEventListener('click', () => {
-          if (state.points < w.cost) return;
-          state.points -= w.cost;
-          w.claimed = true;
-          saveState();
-          updateBannerAndCorgi();
-          renderWishlistModal();
-          launchConfetti();
-          showToast(`Награда получена: ${w.title} ♡`);
-        });
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-soft';
-        delBtn.style.cssText = 'padding: 5px 8px; font-size: 11.5px;';
-        delBtn.textContent = '✕';
-        delBtn.addEventListener('click', () => {
-          state.wishlist = state.wishlist.filter(x => x.id !== w.id);
-          saveState();
-          renderWishlistModal();
-        });
-
-        right.appendChild(claimBtn);
-        right.appendChild(delBtn);
-        row.appendChild(info);
-        row.appendChild(right);
-        wrap.appendChild(row);
-      });
-    }
-
+    /* ==================== MODALS (CLOUD, WISHLIST, QUOTE) ==================== */
     function openModal(id) {
-      if (id === 'wishlistModal') renderWishlistModal();
       if (id === 'cloudModal') {
         document.getElementById('cfgSupabaseUrl').value = cloudConfig.url;
         document.getElementById('cfgSupabaseKey').value = cloudConfig.apiKey;
         document.getElementById('cfgCabinetKey').value = cloudConfig.cabinetKey;
-        document.getElementById('cfgAutoSync').checked = cloudConfig.autoSync;
+        document.getElementById('cfgAutoSync').checked = !!cloudConfig.autoSync;
+      }
+      if (id === 'wishlistModal') {
+        renderWishlistModal();
       }
       document.getElementById(id).classList.add('open');
     }
@@ -5523,9 +5343,88 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    /* ==================== EVENT BINDINGS ==================== */
-    function bindAllEvents() {
-      // Navigation tabs (Desktop + Mobile)
+    function renderWishlistModal() {
+      document.getElementById('modalPointsValue').textContent = state.points;
+      const wrap = document.getElementById('wishlistItemsContainer');
+      wrap.innerHTML = '';
+
+      state.wishlist.forEach(w => {
+        const canAfford = state.points >= w.cost && !w.claimed;
+        const row = document.createElement('div');
+        row.className = 'task-item-row';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight: 800; ${w.claimed ? 'text-decoration: line-through; color: var(--brown-muted);' : ''}">${esc(w.title)}</div>
+            <div style="font-size: 11.5px; color: var(--brown-muted);">Стоимость: ${w.cost} баллов</div>
+          </div>
+        `;
+
+        const btns = document.createElement('div');
+        btns.style.cssText = 'display: flex; gap: 6px; align-items: center;';
+
+        if (w.claimed) {
+          btns.innerHTML = '<span class="pill sage">Получено</span>';
+        } else {
+          const redeemBtn = document.createElement('button');
+          redeemBtn.type = 'button';
+          redeemBtn.className = 'btn-sage';
+          redeemBtn.style.cssText = `padding: 5px 11px; font-size: 11.5px; opacity: ${canAfford ? '1' : '0.45'};`;
+          redeemBtn.textContent = 'Обменять';
+          redeemBtn.addEventListener('click', () => {
+            if (state.points < w.cost) {
+              showToast('Пока не хватает баллов — каждый шаг приближает!');
+              return;
+            }
+            state.points -= w.cost;
+            w.claimed = true;
+            saveState();
+            updateBannerAndCorgi();
+            renderWishlistModal();
+            launchConfetti();
+            showToast(`Награда получена: ${w.title}!`);
+          });
+          btns.appendChild(redeemBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-soft';
+        delBtn.style.cssText = 'padding: 4px 8px;';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          state.wishlist = state.wishlist.filter(x => x.id !== w.id);
+          saveState();
+          renderWishlistModal();
+        });
+        btns.appendChild(delBtn);
+
+        row.appendChild(btns);
+        wrap.appendChild(row);
+      });
+    }
+
+    /* ==================== EVENT WIRING & INITIALIZATION ==================== */
+    function renderAllViews() {
+      updateBannerAndCorgi();
+      renderQuoteBar();
+      renderHomeHeaderAndScales();
+      renderHomeFocusTiles();
+      updateTimerDisplay();
+      renderWeeklyHabitMatrix();
+      renderTasksViews();
+      renderNutritionView();
+      renderHealthView();
+      renderKnowledgeView();
+      renderBooksList();
+      renderMoviesList();
+      renderMedCareTopWidget();
+      renderCollegeAttendanceView();
+      renderBlogView();
+      syncMealPrepInputsFromState();
+    }
+
+    function bindStaticEvents() {
+      // Navigation tabs
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
@@ -5533,10 +5432,9 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
       });
 
-      // Cloud & Modals
+      // Modals open/close
       document.getElementById('openCloudModalBtn').addEventListener('click', () => openModal('cloudModal'));
       document.getElementById('sidebarOpenSyncBtn').addEventListener('click', () => openModal('cloudModal'));
-      document.getElementById('manualSyncNowBtn').addEventListener('click', () => pullFromSupabase(false));
       document.getElementById('openWishlistModalBtn').addEventListener('click', () => openModal('wishlistModal'));
       document.getElementById('cardOpenWishlistBtn').addEventListener('click', () => openModal('wishlistModal'));
       document.getElementById('openQuoteModalBtn').addEventListener('click', () => openModal('quoteModal'));
@@ -5550,7 +5448,12 @@
         });
       });
 
-      document.getElementById('saveCloudCfgBtn').addEventListener('click', async () => {
+      // Cloud buttons
+      document.getElementById('manualSyncNowBtn').addEventListener('click', () => {
+        clearTimeout(pushDebounceTimer);
+        pullFromSupabase(false);
+      });
+      document.getElementById('saveCloudCfgBtn').addEventListener('click', () => {
         cloudConfig = {
           url: document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '') || DEFAULT_CLOUD_CONFIG.url,
           apiKey: document.getElementById('cfgSupabaseKey').value.trim() || DEFAULT_CLOUD_CONFIG.apiKey,
@@ -5559,51 +5462,43 @@
         };
         saveCloudConfig();
         closeModal('cloudModal');
-        await pullFromSupabase(false);
+        pullFromSupabase(false);
+      });
+      document.getElementById('forcePushCloudBtn').addEventListener('click', () => {
+        clearTimeout(pushDebounceTimer);
+        pushToSupabase(false);
+      });
+      document.getElementById('forcePullCloudBtn').addEventListener('click', () => {
+        clearTimeout(pushDebounceTimer);
+        forcePullOverwrite();
       });
 
-      document.getElementById('forcePushCloudBtn').addEventListener('click', async () => {
-        cloudConfig.url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '') || cloudConfig.url;
-        cloudConfig.apiKey = document.getElementById('cfgSupabaseKey').value.trim() || cloudConfig.apiKey;
-        cloudConfig.cabinetKey = document.getElementById('cfgCabinetKey').value.trim() || cloudConfig.cabinetKey;
-        saveCloudConfig();
-        await pushToSupabase(false);
-      });
-
-      document.getElementById('forcePullCloudBtn').addEventListener('click', async () => {
-        cloudConfig.url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '') || cloudConfig.url;
-        cloudConfig.apiKey = document.getElementById('cfgSupabaseKey').value.trim() || cloudConfig.apiKey;
-        cloudConfig.cabinetKey = document.getElementById('cfgCabinetKey').value.trim() || cloudConfig.cabinetKey;
-        saveCloudConfig();
-        await forcePullOverwrite();
-      });
-
-      // JSON Export & Import
+      // JSON Export / Import
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `my-life-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `my-life-cabinet-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Резервная копия JSON скачана');
+        showToast('JSON резервная копия скачана');
       });
 
       document.getElementById('importJsonInput').addEventListener('change', e => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = ev => {
           try {
-            const parsed = JSON.parse(String(reader.result || '{}'));
+            const parsed = JSON.parse(ev.target.result);
             state = mergeWithDefaults(parsed);
             saveState();
             renderAllViews();
             closeModal('cloudModal');
-            showToast('Данные восстановлены из JSON');
+            showToast('Данные из JSON импортированы');
           } catch (err) {
-            showToast('Ошибка чтения JSON-файла');
+            showToast('Ошибка чтения JSON файла');
           }
         };
         reader.readAsText(file);
@@ -5613,12 +5508,12 @@
       // Quotes
       document.getElementById('prevQuoteBtn').addEventListener('click', () => {
         state.quoteIndex -= 1;
-        saveState();
+        saveState(true);
         renderQuoteBar();
       });
       document.getElementById('nextQuoteBtn').addEventListener('click', () => {
         state.quoteIndex += 1;
-        saveState();
+        saveState(true);
         renderQuoteBar();
       });
       document.getElementById('addQuoteForm').addEventListener('submit', e => {
@@ -5628,9 +5523,9 @@
         const formatted = raw.startsWith('«') ? raw : `«${raw}».`;
         state.quotes.push(formatted);
         state.quoteIndex = state.quotes.length - 1;
-        document.getElementById('newQuoteTextarea').value = '';
         saveState();
         renderQuoteBar();
+        document.getElementById('newQuoteTextarea').value = '';
         closeModal('quoteModal');
         showToast('Цитата сохранена');
       });
@@ -5642,7 +5537,7 @@
       });
       document.getElementById('mainPriorityCheckBtn').addEventListener('click', () => {
         state.mainPriorityDone = !state.mainPriorityDone;
-        if (state.mainPriorityDone) addPoints(2, '(главное дело дня)');
+        if (state.mainPriorityDone) addPoints(1);
         else saveState();
         renderHomeHeaderAndScales();
         updateBannerAndCorgi();
@@ -5655,18 +5550,19 @@
       document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
       document.getElementById('timerCompleteBtn').addEventListener('click', () => logCompletedFocusBlock(false));
 
-      // Close day & Reset day
+      // Close day
       document.getElementById('closeDayBtn').addEventListener('click', () => {
         state.dayClosedCount = (Number(state.dayClosedCount) || 0) + 1;
-        addPoints(5, '(закрытие дня!)');
+        addPoints(5, '(день закрыт!)');
         launchConfetti();
         document.getElementById('daySummaryText').textContent =
-          `День закрыт! Начислен бонус +5 баллов (всего закрыто дней: ${state.dayClosedCount}).`;
+          `День закрыт! Начислено +5 баллов. Всего закрытых дней: ${state.dayClosedCount}.`;
       });
 
+      // Reset day (обнулить день)
       document.getElementById('resetDayBtn').addEventListener('click', () => {
-        const ok = confirm('Обнулить отметки за текущий день? Накопленные баллы и планы останутся в сохранности.');
-        if (!ok) return;
+        if (!confirm('Обнулить отметки и дела сегодняшнего дня?')) return;
+        state.mainPriority = '';
         state.mainPriorityDone = false;
         state.todayChecks = {
           fitness30: false,
@@ -5681,56 +5577,55 @@
           dogWalk: false,
           mfrCare: false
         };
-        state.todayTasks.forEach(t => {
-          t.done = false;
-        });
+        state.todayTasks = [];
         saveState();
         renderAllViews();
-        showToast('Отметки дня обнулены');
+        showToast('День обнулён');
       });
 
-      // Tasks forms
-      const addTodayTask = text => {
-        const clean = text.trim();
-        if (!clean) return;
-        state.todayTasks.unshift({ id: 't' + Date.now(), title: clean, done: false });
-        saveState();
-        renderTasksViews();
-      };
-
+      // Today tasks (home & full)
       document.getElementById('quickTodayTaskForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('quickTodayTaskInput');
-        addTodayTask(inp.value);
+        const val = inp.value.trim();
+        if (!val) return;
+        state.todayTasks.unshift({ id: 't' + Date.now(), title: val, done: false });
         inp.value = '';
+        saveState();
+        renderTasksViews();
       });
 
       document.getElementById('dailyTaskForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('dailyTaskInput');
-        addTodayTask(inp.value);
-        inp.value = '';
-      });
-
-      document.getElementById('visyakForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('visyakInput');
-        const clean = inp.value.trim();
-        if (!clean) return;
-        state.visyaki.unshift({ id: 'v' + Date.now(), text: clean, done: false });
+        const val = inp.value.trim();
+        if (!val) return;
+        state.todayTasks.unshift({ id: 't' + Date.now(), title: val, done: false });
         inp.value = '';
         saveState();
         renderTasksViews();
-        showToast('Добавлено в висяки');
       });
 
+      // Visyaki
+      document.getElementById('visyakForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('visyakInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.visyaki.unshift({ id: 'v' + Date.now(), text: val, done: false });
+        inp.value = '';
+        saveState();
+        renderTasksViews();
+      });
+
+      // Week & Month plans
       document.getElementById('weekPlanForm').addEventListener('submit', e => {
         e.preventDefault();
         const day = document.getElementById('weekDaySelect').value;
         const inp = document.getElementById('weekPlanInput');
         const text = inp.value.trim();
         if (!text) return;
-        state.weekPlans.push({ id: 'wp' + Date.now(), day, text, done: false });
+        state.weekPlans.unshift({ id: 'wp' + Date.now(), day, text, done: false });
         inp.value = '';
         saveState();
         renderTasksViews();
@@ -5738,35 +5633,27 @@
 
       document.getElementById('monthPlanForm').addEventListener('submit', e => {
         e.preventDefault();
-        const dateInp = document.getElementById('monthPlanDate');
-        const timeInp = document.getElementById('monthPlanTime');
-        const textInp = document.getElementById('monthPlanText');
-        const dateVal = dateInp.value;
-        const timeVal = (timeInp?.value || '').trim();
-        const text = textInp.value.trim();
-        if (!dateVal || !text) return;
-        const res = schedulePlanEntry(dateVal, timeVal, text);
-        textInp.value = '';
-        if (timeInp) timeInp.value = '';
+        const dateEl = document.getElementById('monthPlanDate');
+        const timeEl = document.getElementById('monthPlanTime');
+        const textEl = document.getElementById('monthPlanText');
+        const date = dateEl.value;
+        const time = timeEl ? timeEl.value.trim() : '';
+        const text = textEl.value.trim();
+        if (!date || !text) return;
+        schedulePlanEntry(date, time, text);
+        textEl.value = '';
+        if (timeEl) timeEl.value = '';
         saveState();
         renderTasksViews();
-        if (res.addedToday && res.addedWeek) {
-          showToast('Добавлено в план на месяц, на текущую неделю и на сегодня');
-        } else if (res.addedToday) {
-          showToast('Добавлено в план на месяц и на сегодня');
-        } else if (res.addedWeek) {
-          showToast('Добавлено в план на месяц и на текущую неделю');
-        } else {
-          showToast('Добавлено в план на месяц');
-        }
       });
 
+      // Hobbies & Life Ideas
       document.getElementById('hobbyDoingForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('hobbyDoingInput');
-        const text = inp.value.trim();
-        if (!text) return;
-        state.hobbies.doing.unshift({ id: 'hd' + Date.now(), text, done: false });
+        const val = inp.value.trim();
+        if (!val) return;
+        state.hobbies.doing.unshift({ id: 'hd' + Date.now(), text: val, done: false });
         inp.value = '';
         saveState();
         renderHobbiesAndIdeas();
@@ -5775,9 +5662,9 @@
       document.getElementById('hobbyIdeaForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('hobbyIdeaInput');
-        const text = inp.value.trim();
-        if (!text) return;
-        state.hobbies.ideas.unshift({ id: 'hi' + Date.now(), text, done: false });
+        const val = inp.value.trim();
+        if (!val) return;
+        state.hobbies.ideas.unshift({ id: 'hi' + Date.now(), text: val, done: false });
         inp.value = '';
         saveState();
         renderHobbiesAndIdeas();
@@ -5786,38 +5673,35 @@
       document.getElementById('lifeIdeaForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('lifeIdeaInput');
-        const text = inp.value.trim();
-        if (!text) return;
-        state.lifeIdeas.unshift({ id: 'li' + Date.now(), text, done: false });
+        const val = inp.value.trim();
+        if (!val) return;
+        state.lifeIdeas.unshift({ id: 'li' + Date.now(), text: val, done: false });
         inp.value = '';
         saveState();
         renderHobbiesAndIdeas();
       });
 
-      // Nutrition meals & lists
+      // Nutrition Meal 1 & Meal 2 sync
       const toggleMeal = key => {
         const next = !state.todayChecks[key];
         state.todayChecks[key] = next;
         if (next) addPoints(1);
         else saveState();
         renderHomeFocusTiles();
-        renderNutritionView();
       };
       document.getElementById('nutMeal1Card').addEventListener('click', () => toggleMeal('meal1'));
       document.getElementById('nutMeal2Card').addEventListener('click', () => toggleMeal('meal2'));
 
+      // Recipes, Pantry, Shopping
       document.getElementById('recipeForm').addEventListener('submit', e => {
         e.preventDefault();
-        const titleEl = document.getElementById('recipeTitleInput');
-        const noteEl = document.getElementById('recipeNoteInput');
-        if (!titleEl.value.trim()) return;
-        state.recipes.unshift({
-          id: 'r' + Date.now(),
-          title: titleEl.value.trim(),
-          note: noteEl.value.trim()
-        });
-        titleEl.value = '';
-        noteEl.value = '';
+        const tInp = document.getElementById('recipeTitleInput');
+        const nInp = document.getElementById('recipeNoteInput');
+        const title = tInp.value.trim();
+        if (!title) return;
+        state.recipes.unshift({ id: 'r' + Date.now(), title, note: nInp.value.trim() });
+        tInp.value = '';
+        nInp.value = '';
         saveState();
         renderNutritionView();
       });
@@ -5825,8 +5709,9 @@
       document.getElementById('pantryForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('pantryInput');
-        if (!inp.value.trim()) return;
-        state.pantry.unshift({ id: 'p' + Date.now(), name: inp.value.trim() });
+        const name = inp.value.trim();
+        if (!name) return;
+        state.pantry.unshift({ id: 'p' + Date.now(), name });
         inp.value = '';
         saveState();
         renderNutritionView();
@@ -5835,8 +5720,9 @@
       document.getElementById('shoppingForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('shoppingInput');
-        if (!inp.value.trim()) return;
-        state.shopping.unshift({ id: 's' + Date.now(), name: inp.value.trim(), bought: false });
+        const name = inp.value.trim();
+        if (!name) return;
+        state.shopping.unshift({ id: 's' + Date.now(), name, bought: false });
         inp.value = '';
         saveState();
         renderNutritionView();
@@ -5848,8 +5734,8 @@
           showToast('Отметьте купленные позиции галочкой');
           return;
         }
-        boughtItems.forEach(b => {
-          state.pantry.unshift({ id: 'p' + Date.now() + Math.random().toString(16).slice(2, 5), name: b.name });
+        boughtItems.forEach(item => {
+          state.pantry.unshift({ id: 'p' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: item.name });
         });
         state.shopping = state.shopping.filter(s => !s.bought);
         saveState();
@@ -5857,12 +5743,12 @@
         showToast(`Перенесено в заготовки: ${boughtItems.length}`);
       });
 
-      // Kitchen Appliances
-      document.querySelectorAll('#kitchenStatusFilters .preset-pill').forEach(btn => {
+      // Kitchen Appliances status filter & add form
+      document.querySelectorAll('[data-kstatus]').forEach(btn => {
         btn.addEventListener('click', () => {
           kitchenStatusFilter = btn.dataset.kstatus;
-          document.querySelectorAll('#kitchenStatusFilters .preset-pill').forEach(b => {
-            b.classList.toggle('active', b === btn);
+          document.querySelectorAll('[data-kstatus]').forEach(b => {
+            b.classList.toggle('active', b.dataset.kstatus === kitchenStatusFilter);
           });
           renderKitchenAppliances();
         });
@@ -5874,13 +5760,15 @@
         const catEl = document.getElementById('newApplianceCategorySelect');
         const statusEl = document.getElementById('newApplianceStatusSelect');
         const noteEl = document.getElementById('newApplianceNoteInput');
-        if (!nameEl.value.trim()) return;
+        const name = nameEl.value.trim();
+        if (!name) return;
+
         state.kitchenAppliances.unshift({
           id: 'ka' + Date.now(),
           category: catEl.value,
-          name: nameEl.value.trim(),
-          status: statusEl.value,
+          name,
           note: noteEl.value.trim(),
+          status: statusEl.value,
           used: false,
           linkedFor: ''
         });
@@ -5891,9 +5779,9 @@
         showToast('Прибор добавлен в каталог');
       });
 
-      // Health & Care
+      // Health date & sliders
       document.getElementById('healthLogDate').addEventListener('change', renderHealthLogForm);
-      document.getElementById('sleepHoursInput').addEventListener('input', saveHealthDayMetrics);
+      document.getElementById('sleepHoursInput').addEventListener('change', saveHealthDayMetrics);
       ['wellKnee', 'wellBack', 'wellThroat', 'wellFatigue', 'wellWake'].forEach(id => {
         document.getElementById(id).addEventListener('input', saveHealthDayMetrics);
       });
@@ -5901,8 +5789,9 @@
       document.getElementById('addVitaminForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('newVitaminInput');
-        if (!inp.value.trim()) return;
-        state.vitamins.push({ id: 'vit' + Date.now(), name: inp.value.trim(), taken: false });
+        const name = inp.value.trim();
+        if (!name) return;
+        state.vitamins.push({ id: 'vit' + Date.now(), name, taken: false });
         inp.value = '';
         saveState();
         renderHealthView();
@@ -5911,8 +5800,9 @@
       document.getElementById('addFitnessEquipForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('newFitnessEquipInput');
-        if (!inp.value.trim()) return;
-        state.fitnessEquipment.push({ id: 'fe' + Date.now(), name: inp.value.trim(), used: false });
+        const name = inp.value.trim();
+        if (!name) return;
+        state.fitnessEquipment.push({ id: 'fe' + Date.now(), name, used: false });
         inp.value = '';
         saveState();
         renderHealthView();
@@ -5921,91 +5811,120 @@
       document.getElementById('addProcedureForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('newProcedureInput');
-        if (!inp.value.trim()) return;
-        state.procedures.push({ id: 'pr' + Date.now(), name: inp.value.trim(), done: false });
+        const name = inp.value.trim();
+        if (!name) return;
+        state.procedures.push({ id: 'pr' + Date.now(), name, done: false });
         inp.value = '';
         saveState();
         renderProceduresView();
       });
 
-      // Knowledge & Insights
-      document.getElementById('knowledgeSearchInput')?.addEventListener('input', renderKnowledgeView);
-      document.getElementById('knowledgeTypeFilter')?.addEventListener('change', renderKnowledgeView);
+      // Knowledge & Insights: search, type filter, file input & form
+      const kSearchEl = document.getElementById('knowledgeSearchInput');
+      if (kSearchEl) kSearchEl.addEventListener('input', renderKnowledgeView);
+      const kTypeEl = document.getElementById('knowledgeTypeFilter');
+      if (kTypeEl) kTypeEl.addEventListener('change', renderKnowledgeView);
 
-      const fileInputEl = document.getElementById('knowledgeFileInput');
-      const filePreviewNote = document.getElementById('knowledgeFilePreviewNote');
-      fileInputEl?.addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) {
+      const kFileEl = document.getElementById('knowledgeFileInput');
+      const kFileNoteEl = document.getElementById('knowledgeFilePreviewNote');
+      if (kFileEl) {
+        kFileEl.addEventListener('change', e => {
+          const f = e.target.files?.[0];
           pendingKnowledgeAttachment = null;
-          if (filePreviewNote) {
-            filePreviewNote.style.display = 'none';
-            filePreviewNote.textContent = '';
+          if (!f) {
+            if (kFileNoteEl) {
+              kFileNoteEl.style.display = 'none';
+              kFileNoteEl.textContent = '';
+            }
+            return;
           }
-          return;
-        }
-        if (file.size > 1500000) {
-          showToast('Файл больше 1.5 МБ — лучше указать ссылку (URL) или выбрать файл поменьше');
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          pendingKnowledgeAttachment = {
-            fileName: file.name,
-            fileMime: file.type || 'application/octet-stream',
-            fileDataUrl: String(reader.result || '')
+          if (f.size > 1500000) {
+            pendingKnowledgeAttachment = {
+              fileName: f.name,
+              fileMime: f.type || 'application/octet-stream',
+              fileDataUrl: ''
+            };
+            if (kFileNoteEl) {
+              kFileNoteEl.style.display = 'block';
+              kFileNoteEl.textContent = `Выбран файл «${f.name}» (более 1.5 МБ — сохранится название файла в карточке; для больших файлов также можно вставить ссылку выше).`;
+            }
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = ev => {
+            pendingKnowledgeAttachment = {
+              fileName: f.name,
+              fileMime: f.type || 'application/octet-stream',
+              fileDataUrl: String(ev.target.result || '')
+            };
+            if (kFileNoteEl) {
+              kFileNoteEl.style.display = 'block';
+              kFileNoteEl.textContent = `Файл прикреплён: ${f.name}`;
+            }
           };
-          if (filePreviewNote) {
-            filePreviewNote.style.display = 'block';
-            filePreviewNote.textContent = `Выбран файл: ${file.name} (${Math.round(file.size / 1024)} КБ)`;
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById('addKnowledgeForm')?.addEventListener('submit', e => {
-        e.preventDefault();
-        const customTopic = (document.getElementById('knowledgeCustomTopicInput')?.value || '').trim();
-        const selectedTopic = document.getElementById('knowledgeTopicSelect')?.value || 'Питание';
-        const topic = customTopic || selectedTopic;
-        const kind = document.getElementById('knowledgeKindSelect')?.value || 'text';
-        const title = (document.getElementById('knowledgeTitleInput')?.value || '').trim();
-        const note = (document.getElementById('knowledgeNoteInput')?.value || '').trim();
-        const url = (document.getElementById('knowledgeUrlInput')?.value || '').trim();
-        if (!title) return;
-
-        if (customTopic && !state.knowledgeTopics.includes(customTopic)) {
-          state.knowledgeTopics.push(customTopic);
-        }
-
-        state.knowledgeItems.unshift({
-          id: 'ki' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          topic,
-          kind,
-          title,
-          note,
-          url,
-          fileName: pendingKnowledgeAttachment?.fileName || '',
-          fileMime: pendingKnowledgeAttachment?.fileMime || '',
-          fileDataUrl: pendingKnowledgeAttachment?.fileDataUrl || '',
-          createdAt: new Date().toISOString().slice(0, 10)
+          reader.readAsDataURL(f);
         });
+      }
 
-        document.getElementById('knowledgeTitleInput').value = '';
-        document.getElementById('knowledgeNoteInput').value = '';
-        document.getElementById('knowledgeUrlInput').value = '';
-        document.getElementById('knowledgeCustomTopicInput').value = '';
-        if (fileInputEl) fileInputEl.value = '';
-        pendingKnowledgeAttachment = null;
-        if (filePreviewNote) {
-          filePreviewNote.style.display = 'none';
-          filePreviewNote.textContent = '';
-        }
+      const kFormEl = document.getElementById('addKnowledgeForm');
+      if (kFormEl) {
+        kFormEl.addEventListener('submit', e => {
+          e.preventDefault();
+          const selTopic = document.getElementById('knowledgeTopicSelect')?.value || 'Питание';
+          const customTopicEl = document.getElementById('knowledgeCustomTopicInput');
+          const kindEl = document.getElementById('knowledgeKindSelect');
+          const titleEl = document.getElementById('knowledgeTitleInput');
+          const noteEl = document.getElementById('knowledgeNoteInput');
+          const urlEl = document.getElementById('knowledgeUrlInput');
 
-        selectedKnowledgeTopicFilter = topic;
-        addPoints(1, '(материал в знаниях)');
-        renderKnowledgeView();
-        showToast(`Сохранено в тему «${topic}»`);
-      });
+          const customTopic = (customTopicEl?.value || '').trim();
+          const finalTopic = customTopic || selTopic;
+          const title = (titleEl?.value || '').trim();
+          if (!title) return;
+
+          if (!Array.isArray(state.knowledgeTopics)) state.knowledgeTopics = [];
+          if (!state.knowledgeTopics.includes(finalTopic)) {
+            state.knowledgeTopics.push(finalTopic);
+          }
+
+          let kind = kindEl?.value || 'text';
+          const att = pendingKnowledgeAttachment;
+          if (!kindEl?.value) {
+            if (att && att.fileMime.startsWith('image/')) kind = 'image';
+            else if (att) kind = 'file';
+            else if ((urlEl?.value || '').trim()) kind = 'link';
+          }
+
+          state.knowledgeItems.unshift({
+            id: 'ki' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            topic: finalTopic,
+            kind,
+            title,
+            note: (noteEl?.value || '').trim(),
+            url: (urlEl?.value || '').trim(),
+            fileName: att ? att.fileName : '',
+            fileMime: att ? att.fileMime : '',
+            fileDataUrl: att ? att.fileDataUrl : '',
+            createdAt: new Date().toISOString().slice(0, 10)
+          });
+
+          selectedKnowledgeTopicFilter = finalTopic;
+          if (customTopicEl) customTopicEl.value = '';
+          if (titleEl) titleEl.value = '';
+          if (noteEl) noteEl.value = '';
+          if (urlEl) urlEl.value = '';
+          if (kFileEl) kFileEl.value = '';
+          if (kFileNoteEl) {
+            kFileNoteEl.style.display = 'none';
+            kFileNoteEl.textContent = '';
+          }
+          pendingKnowledgeAttachment = null;
+
+          saveState();
+          renderKnowledgeView();
+          showToast('Материал сохранён в «Инсайты и знания»');
+        });
+      }
 
       // Books & Movies
       document.getElementById('bookSearchInput').addEventListener('input', renderBooksList);
@@ -6020,10 +5939,12 @@
         const aEl = document.getElementById('bookAuthorInput');
         const lEl = document.getElementById('bookLocationInput');
         const cEl = document.getElementById('bookCoverUrlInput');
-        if (!tEl.value.trim()) return;
+        const title = tEl.value.trim();
+        if (!title) return;
+
         state.books.unshift({
           id: 'b' + Date.now(),
-          title: tEl.value.trim(),
+          title,
           author: aEl.value.trim(),
           location: lEl.value.trim(),
           cover: cEl.value.trim() || '📘',
@@ -6041,1592 +5962,1247 @@
       document.getElementById('addMovieForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('movieTitleInput');
-        if (!inp.value.trim()) return;
-        state.movies.unshift({ id: 'm' + Date.now(), title: inp.value.trim(), watched: false });
+        const title = inp.value.trim();
+        if (!title) return;
+        state.movies.unshift({ id: 'm' + Date.now(), title, watched: false });
         inp.value = '';
         saveState();
         renderMoviesList();
       });
 
-      // Auto-sync when returning to tab or browser comes online
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && cloudConfig.autoSync) {
-          pullFromSupabase(true);
-        }
-      });
-
-      window.addEventListener('online', () => {
-        if (cloudConfig.autoSync) {
-          pullFromSupabase(true);
-        }
-      });
-
-      window.addEventListener('offline', () => {
-        setSyncBadge('offline', '⚠️ Офлайн / локально');
+      // Return to Analytics view when tab is clicked
+      document.querySelectorAll('[data-tab="analytics"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTimeout(renderAnalyticsView, 30);
+        });
       });
     }
 
-    function renderAllViews() {
-      updateBannerAndCorgi();
-      renderQuoteBar();
-      renderHomeHeaderAndScales();
-      renderHomeFocusTiles();
-      updateTimerDisplay();
-      renderWeeklyHabitMatrix();
-      renderTasksViews();
-      renderNutritionView();
-      renderHealthView();
-      renderMedCareWidget();
-      renderWellbeingCommentsWidget();
-      renderCollegeAttendanceWidget();
-      renderFitnessView();
-      renderKnowledgeView();
-      renderBooksList();
-      renderMoviesList();
-      renderBlogView();
-      renderAnalyticsView();
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    /* ==================== BOOTSTRAP ==================== */
-    (async function initApp() {
-      bindAllEvents();
-      initHealthDateDefault();
-      renderAllViews();
+    function getWeekdayShortRuFromIso(dateIso) {
+      const parts = String(dateIso || '').split('-');
+      if (parts.length !== 3) return '';
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(dt.getTime())) return '';
+      const map = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      return map[dt.getDay()] || '';
+    }
 
-      if (cloudConfig.url && cloudConfig.apiKey && cloudConfig.cabinetKey) {
-        if (cloudConfig.autoSync) {
-          await pullFromSupabase(true);
-        } else {
-          setSyncBadge('ok', '☁️ Готово (ручной режим)');
-        }
-      } else {
-        setSyncBadge('offline', '⚠️ Офлайн / не настроено');
-      }
-    })();
-  
-    /* ==================== ПЛАНЫ НА ПРИГОТОВЛЕНИЕ (ЗАВТРАК / ОБЕД / УЖИН) ==================== */
-    (function initMealPrepModule() {
-      const STORAGE_KEY = 'life_cabinet_meal_prep_v1';
+    function schedulePlanEntry(dateIso, timeStr, rawText) {
+      const cleanDate = String(dateIso || '').trim() || getTodayDateString();
+      const cleanTime = String(timeStr || '').trim();
+      const cleanText = String(rawText || '').trim();
+      if (!cleanText) return { addedToday: false };
 
-      function getDefaultMealPrep() {
-        return {
-          breakfast: '',
-          lunch: '',
-          dinner: '',
-          updatedAt: ''
-        };
-      }
+      if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
+      if (!Array.isArray(state.weekPlans)) state.weekPlans = [];
+      if (!Array.isArray(state.todayTasks)) state.todayTasks = [];
 
-      function loadMealPrep() {
-        try {
-          if (window.state && window.state.mealPrep && typeof window.state.mealPrep === 'object') {
-            return { ...getDefaultMealPrep(), ...window.state.mealPrep };
-          }
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return { ...getDefaultMealPrep(), ...parsed };
-          }
-        } catch (e) {
-          // ignore
-        }
-        return getDefaultMealPrep();
+      const planId = 'mp' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.monthPlans.unshift({
+        id: planId,
+        date: cleanDate,
+        time: cleanTime,
+        text: cleanText,
+        done: false
+      });
+
+      const formattedLabel = cleanTime ? `[${cleanTime}] ${cleanText}` : cleanText;
+      const wd = getWeekdayShortRuFromIso(cleanDate);
+      if (wd) {
+        state.weekPlans.unshift({
+          id: 'wp' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          day: wd,
+          text: formattedLabel,
+          time: cleanTime,
+          monthPlanId: planId,
+          done: false
+        });
       }
 
-      function persistMealPrep(data) {
-        const payload = {
-          breakfast: String(data.breakfast || ''),
-          lunch: String(data.lunch || ''),
-          dinner: String(data.dinner || ''),
-          updatedAt: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-        };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        } catch (e) {
-          // ignore
-        }
-        if (window.state) {
-          window.state.mealPrep = { ...payload };
-          if (typeof window.saveState === 'function') {
-            window.saveState();
-          }
-        }
-        const badge = document.getElementById('mealPrepSavedBadge');
-        if (badge) {
-          badge.textContent = `Сохранено в ${payload.updatedAt}`;
-        }
+      const isToday = cleanDate === getTodayDateString();
+      if (isToday) {
+        state.todayTasks.unshift({
+          id: 't' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: formattedLabel,
+          time: cleanTime,
+          monthPlanId: planId,
+          done: false
+        });
       }
 
-      function syncMealPrepInputsFromState() {
-        const data = loadMealPrep();
-        const bEl = document.getElementById('mealBreakfastInput');
-        const lEl = document.getElementById('mealLunchInput');
-        const dEl = document.getElementById('mealDinnerInput');
-        const badge = document.getElementById('mealPrepSavedBadge');
+      return { addedToday: isToday, planId };
+    }
 
-        if (bEl && document.activeElement !== bEl) bEl.value = data.breakfast;
-        if (lEl && document.activeElement !== lEl) lEl.value = data.lunch;
-        if (dEl && document.activeElement !== dEl) dEl.value = data.dinner;
-        if (badge && data.updatedAt) {
-          badge.textContent = `Сохранено в ${data.updatedAt}`;
-        }
+    function ensureMealPrepState() {
+      if (!state.mealPrep || typeof state.mealPrep !== 'object') {
+        state.mealPrep = { breakfast: '', lunch: '', dinner: '' };
       }
+      if (typeof state.mealPrep.breakfast !== 'string') state.mealPrep.breakfast = '';
+      if (typeof state.mealPrep.lunch !== 'string') state.mealPrep.lunch = '';
+      if (typeof state.mealPrep.dinner !== 'string') state.mealPrep.dinner = '';
+    }
 
-      function bindMealPrepListeners() {
-        const bEl = document.getElementById('mealBreakfastInput');
-        const lEl = document.getElementById('mealLunchInput');
-        const dEl = document.getElementById('mealDinnerInput');
-        if (!bEl || !lEl || !dEl) return;
+    function syncMealPrepInputsFromState() {
+      ensureMealPrepState();
+      const bEl = document.getElementById('mealBreakfastInput');
+      const lEl = document.getElementById('mealLunchInput');
+      const dEl = document.getElementById('mealDinnerInput');
+      if (bEl && document.activeElement !== bEl) bEl.value = state.mealPrep.breakfast;
+      if (lEl && document.activeElement !== lEl) lEl.value = state.mealPrep.lunch;
+      if (dEl && document.activeElement !== dEl) dEl.value = state.mealPrep.dinner;
+      const badge = document.getElementById('mealPrepSavedBadge');
+      if (badge) {
+        const hasAny = Boolean(state.mealPrep.breakfast || state.mealPrep.lunch || state.mealPrep.dinner);
+        badge.textContent = hasAny ? 'План заполнен' : 'Сохранено локально';
+      }
+    }
 
+    function bindMealPrepEvents() {
+      ensureMealPrepState();
+      const fields = [
+        { id: 'mealBreakfastInput', key: 'breakfast' },
+        { id: 'mealLunchInput', key: 'lunch' },
+        { id: 'mealDinnerInput', key: 'dinner' }
+      ];
+      fields.forEach(({ id, key }) => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.boundMealPrep) return;
+        el.dataset.boundMealPrep = '1';
         const onChange = () => {
-          persistMealPrep({
-            breakfast: bEl.value,
-            lunch: lEl.value,
-            dinner: dEl.value
-          });
-        };
-
-        bEl.addEventListener('input', onChange);
-        lEl.addEventListener('input', onChange);
-        dEl.addEventListener('input', onChange);
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        bindMealPrepListeners();
-        syncMealPrepInputsFromState();
-      });
-
-      setTimeout(() => {
-        bindMealPrepListeners();
-        syncMealPrepInputsFromState();
-      }, 150);
-
-      const origRenderAll = window.renderAllViews;
-      if (typeof origRenderAll === 'function') {
-        window.renderAllViews = function patchedRenderAllViews(...args) {
-          const res = origRenderAll.apply(this, args);
-          bindMealPrepListeners();
-          syncMealPrepInputsFromState();
-          return res;
-        };
-      }
-    })();
-
-  
-    /* ==================== КОММЕНТАРИИ ПО САМОЧУВСТВИЮ + ИИ-НАВИГАТОР + КОЛЛЕДЖ ==================== */
-    (function initExtendedModules() {
-      function getTodayIsoLocal() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-
-      function getCurrentMonthKey() {
-        return getTodayIsoLocal().slice(0, 7);
-      }
-
-      function getCurrentMonthLabelRu() {
-        const now = new Date();
-        const lbl = now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
-        return lbl.charAt(0).toUpperCase() + lbl.slice(1);
-      }
-
-      function ensureExtendedState() {
-        if (!window.state) return;
-        if (!Array.isArray(window.state.wellbeingComments)) {
-          window.state.wellbeingComments = [];
-        }
-        if (!Array.isArray(window.state.medCareEntries)) {
-          window.state.medCareEntries = [];
-        }
-        if (!window.state.collegeAttendance || typeof window.state.collegeAttendance !== 'object') {
-          window.state.collegeAttendance = {
-            monthKey: getCurrentMonthKey(),
-            lessons: []
-          };
-        }
-        if (!Array.isArray(window.state.collegeAttendance.lessons)) {
-          window.state.collegeAttendance.lessons = [];
-        }
-        const curMonth = getCurrentMonthKey();
-        if (window.state.collegeAttendance.monthKey && window.state.collegeAttendance.monthKey !== curMonth) {
-          window.state.collegeAttendance.monthKey = curMonth;
-          window.state.collegeAttendance.lessons = [];
-        } else if (!window.state.collegeAttendance.monthKey) {
-          window.state.collegeAttendance.monthKey = curMonth;
-        }
-        if (!window.state.aiDailyReview || typeof window.state.aiDailyReview !== 'object') {
-          window.state.aiDailyReview = {
-            date: '',
-            generatedAt: '',
-            summary: '',
-            cards: []
-          };
-        }
-      }
-
-      // ---------- 1. ВИДЖЕТ КОММЕНТАРИЕВ ПО САМОЧУВСТВИЮ ----------
-      function renderWellbeingCommentsWidget() {
-        ensureExtendedState();
-        const listEl = document.getElementById('wellbeingCommentsList');
-        const pillEl = document.getElementById('wellbeingCommentsCountPill');
-        const dateEl = document.getElementById('wellbeingCommentDate');
-        if (!listEl) return;
-
-        if (dateEl && !dateEl.value) {
-          dateEl.value = getTodayIsoLocal();
-        }
-
-        const comments = window.state.wellbeingComments || [];
-        if (pillEl) {
-          pillEl.textContent = `${comments.length} ${comments.length === 1 ? 'запись' : (comments.length < 5 ? 'записи' : 'записей')}`;
-        }
-
-        listEl.innerHTML = '';
-        if (!comments.length) {
-          listEl.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted);">Пока нет комментариев о самочувствии. Запишите наблюдения — ИИ учтёт их в ежедневном разборе.</div>';
-          return;
-        }
-
-        comments.slice(0, 12).forEach(item => {
-          const card = document.createElement('div');
-          card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;';
-
-          const body = document.createElement('div');
-          body.style.cssText = 'flex: 1; min-width: 0;';
-          body.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
-              <span class="pill sage">${esc(item.date || '')}</span>
-              <span style="font-size: 11px; color: var(--brown-muted); font-weight: 700;">Учитывается ИИ</span>
-            </div>
-            <div style="font-size: 13px; color: var(--brown); white-space: pre-line;">${esc(item.text || '')}</div>
-          `;
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-soft';
-          delBtn.style.cssText = 'padding: 3px 8px; font-size: 11px;';
-          delBtn.textContent = '✕';
-          delBtn.addEventListener('click', () => {
-            window.state.wellbeingComments = window.state.wellbeingComments.filter(x => x.id !== item.id);
-            saveState();
-            renderWellbeingCommentsWidget();
-            renderAiNavigatorWidget(false);
-          });
-
-          card.appendChild(body);
-          card.appendChild(delBtn);
-          listEl.appendChild(card);
-        });
-      }
-
-      function bindWellbeingCommentForm() {
-        const form = document.getElementById('addWellbeingCommentForm');
-        if (!form || form.dataset.boundWellbeing) return;
-        form.dataset.boundWellbeing = '1';
-
-        form.addEventListener('submit', e => {
-          e.preventDefault();
-          ensureExtendedState();
-          const dateVal = document.getElementById('wellbeingCommentDate')?.value || getTodayIsoLocal();
-          const textVal = (document.getElementById('wellbeingCommentText')?.value || '').trim();
-          if (!textVal) return;
-
-          window.state.wellbeingComments.unshift({
-            id: 'wc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            date: dateVal,
-            text: textVal
-          });
-          document.getElementById('wellbeingCommentText').value = '';
+          ensureMealPrepState();
+          state.mealPrep[key] = el.value;
           saveState();
-          renderWellbeingCommentsWidget();
-          renderAiNavigatorWidget(true);
-          showToast('Комментарий сохранён и передан в разбор ИИ');
-        });
+          const badge = document.getElementById('mealPrepSavedBadge');
+          if (badge) badge.textContent = 'Сохранено';
+        };
+        el.addEventListener('input', onChange);
+        el.addEventListener('change', onChange);
+      });
+    }
+
+    const FITNESS_CATALOG_GROUPS = [
+      {
+        key: 'legs',
+        title: '🦵 Ноги',
+        exercises: [
+          { id: 'leg_1', name: 'Приседания классические / с гантелями', equip: 'Гантели / вес тела' },
+          { id: 'leg_2', name: 'Выпады назад или шагами', equip: 'Гантели / вес тела' },
+          { id: 'leg_3', name: 'Болгарские выпады', equip: 'Скамья / опора + гантели' },
+          { id: 'leg_4', name: 'Приседания плие (сумо)', equip: 'Гантель / гиря' },
+          { id: 'leg_5', name: 'Поворотный степпер', equip: 'Степпер' },
+          { id: 'leg_6', name: 'Подъём на носки стоя', equip: 'Степ-платформа / вес тела' }
+        ]
+      },
+      {
+        key: 'glutes',
+        title: '🍑 Ягодицы',
+        exercises: [
+          { id: 'glu_1', name: 'Ягодичный мостик (на полу или с опорой)', equip: 'Коврик / резинка / блин' },
+          { id: 'glu_2', name: 'Румынская тяга на одной или двух ногах', equip: 'Гантели' },
+          { id: 'glu_3', name: 'Отведение бедра в сторону (стоя или лёжа)', equip: 'Фитнес-резинка' },
+          { id: 'glu_4', name: 'Разгибание бедра назад на четвереньках (ослик)', equip: 'Коврик / манжеты' },
+          { id: 'glu_5', name: 'Боковая ходьба в приседе с резинкой', equip: 'Фитнес-резинка' }
+        ]
+      },
+      {
+        key: 'arms',
+        title: '💪 Руки и плечи',
+        exercises: [
+          { id: 'arm_1', name: 'Жим гантелей вверх сидя или стоя', equip: 'Гантели' },
+          { id: 'arm_2', name: 'Разведение гантелей в стороны (дельты)', equip: 'Гантели' },
+          { id: 'arm_3', name: 'Сгибание рук на бицепс', equip: 'Гантели' },
+          { id: 'arm_4', name: 'Разгибание рук на трицепс из-за головы', equip: 'Гантель' },
+          { id: 'arm_5', name: 'Отжимания от пола / с колен / от упоров', equip: 'Коврик / упоры' }
+        ]
+      },
+      {
+        key: 'core',
+        title: '🧘‍♀️ Пресс и мышцы кора',
+        exercises: [
+          { id: 'cor_1', name: 'Планка классическая или на предплечьях', equip: 'Коврик' },
+          { id: 'cor_2', name: 'Скручивания на пресс', equip: 'Коврик' },
+          { id: 'cor_3', name: 'Велосипед / попеременные касания пяток', equip: 'Коврик' },
+          { id: 'cor_4', name: 'Мёртвый жук (dead bug)', equip: 'Коврик' },
+          { id: 'cor_5', name: 'Упражнения с роликом для пресса', equip: 'Ролик для пресса' }
+        ]
+      },
+      {
+        key: 'back',
+        title: '🦴 Спина',
+        exercises: [
+          { id: 'bck_1', name: 'Тяга гантелей в наклоне к поясу', equip: 'Гантели' },
+          { id: 'bck_2', name: 'Лодочка / гиперэкстензия лёжа на животе', equip: 'Коврик' },
+          { id: 'bck_3', name: 'Кошка-корова (мобильность позвоночника)', equip: 'Коврик' },
+          { id: 'bck_4', name: 'Разведение рук в наклоне на заднюю дельту', equip: 'Гантели' },
+          { id: 'bck_5', name: 'МФР спины и грудного отдела на ролле', equip: 'Ролл МФР' }
+        ]
+      }
+    ];
+
+    function ensureFitnessState() {
+      if (!Array.isArray(state.fitnessLogs)) state.fitnessLogs = [];
+      if (!Array.isArray(state.fitnessCustomExercises)) state.fitnessCustomExercises = [];
+      if (!state.fitnessDraft || typeof state.fitnessDraft !== 'object') {
+        state.fitnessDraft = {
+          date: getTodayDateString(),
+          selected: {},
+          comment: ''
+        };
+      }
+      if (!state.fitnessDraft.date) state.fitnessDraft.date = getTodayDateString();
+      if (!state.fitnessDraft.selected || typeof state.fitnessDraft.selected !== 'object') {
+        state.fitnessDraft.selected = {};
+      }
+      if (typeof state.fitnessDraft.comment !== 'string') state.fitnessDraft.comment = '';
+      if (!Array.isArray(state.fitnessExpandedIds)) state.fitnessExpandedIds = [];
+    }
+
+    function getAllFitnessGroups() {
+      ensureFitnessState();
+      const base = FITNESS_CATALOG_GROUPS.map(g => ({
+        ...g,
+        exercises: [...g.exercises]
+      }));
+      (state.fitnessCustomExercises || []).forEach(cx => {
+        const grp = base.find(g => g.key === cx.group);
+        if (grp) {
+          grp.exercises.push({
+            id: cx.id,
+            name: cx.name,
+            equip: cx.equip || 'Своё упражнение',
+            isCustom: true
+          });
+        }
+      });
+      return base;
+    }
+
+    function addExerciseToWorkoutWidget(ex, groupTitle) {
+      ensureFitnessState();
+      const existing = state.fitnessDraft.selected[ex.id];
+      if (existing) {
+        showToast(`«${ex.name}» уже в виджете тренировки`);
+        return;
+      }
+      state.fitnessDraft.selected[ex.id] = {
+        id: ex.id,
+        name: ex.name,
+        groupTitle: groupTitle || '',
+        equip: ex.equip || '',
+        sets: 3,
+        reps: '12',
+        weightKg: '',
+        resultNote: ''
+      };
+      saveState();
+      renderFitnessView();
+      showToast(`Добавлено в тренировку: ${ex.name}`);
+    }
+
+    function renderFitnessView() {
+      ensureFitnessState();
+
+      const dateEl = document.getElementById('fitnessDateInput');
+      const filterEl = document.getElementById('fitnessGroupFilter');
+      const commentEl = document.getElementById('fitnessWorkoutCommentInput');
+      const countPill = document.getElementById('fitnessSelectedCountPill');
+
+      if (dateEl && document.activeElement !== dateEl) {
+        dateEl.value = state.fitnessDraft.date || getTodayDateString();
+      }
+      if (commentEl && document.activeElement !== commentEl) {
+        commentEl.value = state.fitnessDraft.comment || '';
       }
 
-      // ---------- 1B. ВИДЖЕТ ВРАЧИ, АНАЛИЗЫ И ОСМОТРЫ ----------
-      function renderMedCareWidget() {
-        ensureExtendedState();
-        const entries = Array.isArray(window.state.medCareEntries) ? window.state.medCareEntries : [];
-        const totalPill = document.getElementById('medCareTotalPill');
-        const docPill = document.getElementById('medDoctorsCountPill');
-        const anaPill = document.getElementById('medAnalysesCountPill');
-        const chkPill = document.getElementById('medCheckupsCountPill');
+      const selectedList = Object.values(state.fitnessDraft.selected || {});
+      if (countPill) countPill.textContent = `В тренировке: ${selectedList.length}`;
 
-        const todayIso = getTodayIsoLocal();
-        ['medDoctorDate', 'medAnalysisDate', 'medCheckupDate'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el && !el.value) el.value = todayIso;
-        });
-
-        const blocks = [
-          { cat: 'doctor', listId: 'medDoctorsList', pill: docPill },
-          { cat: 'analysis', listId: 'medAnalysesList', pill: anaPill },
-          { cat: 'checkup', listId: 'medCheckupsList', pill: chkPill }
-        ];
-
-        if (totalPill) {
-          totalPill.textContent = `${entries.length} ${entries.length === 1 ? 'запись' : (entries.length < 5 ? 'записи' : 'записей')}`;
-        }
-
-        blocks.forEach(({ cat, listId, pill }) => {
-          const items = entries.filter(x => x.category === cat);
-          if (pill) pill.textContent = String(items.length);
-          const listEl = document.getElementById(listId);
-          if (!listEl) return;
-          listEl.innerHTML = '';
-
-          if (!items.length) {
-            listEl.innerHTML = '<div style="font-size: 12px; color: var(--brown-muted);">Записей пока нет</div>';
-            return;
-          }
-
-          items.forEach(item => {
+      // 1. Render Active Workout Widget (only selected exercises via "+")
+      const widgetListEl = document.getElementById('activeWorkoutItemsList');
+      if (widgetListEl) {
+        widgetListEl.innerHTML = '';
+        if (!selectedList.length) {
+          widgetListEl.innerHTML = `<div style="font-size: 12.5px; color: var(--brown-muted); background: var(--card-white); padding: 12px; border-radius: var(--radius-md); border: 1px dashed var(--border-sage);">
+            Пока не выбрано ни одного упражнения. Нажмите «+» напротив нужного упражнения в каталоге ниже.
+          </div>`;
+        } else {
+          selectedList.forEach(item => {
             const row = document.createElement('div');
-            row.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-warm); border-radius: 12px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;';
+            row.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;';
 
-            const left = document.createElement('div');
-            left.style.cssText = 'flex: 1; min-width: 0;';
-            left.innerHTML = `
-              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px;">
-                <span class="pill sage">${esc(item.date || '')}</span>
-                <strong style="font-size: 12.5px; color: var(--brown);">${esc(item.title || '')}</strong>
+            const topRow = document.createElement('div');
+            topRow.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 8px;';
+            topRow.innerHTML = `
+              <div>
+                <strong style="font-size: 13.5px; color: var(--brown);">${esc(item.name)}</strong>
+                ${item.groupTitle ? `<span class="pill" style="margin-left: 6px;">${esc(item.groupTitle)}</span>` : ''}
               </div>
-              ${item.result ? `<div style="font-size: 12px; color: var(--khaki-dark); font-weight: 600;">Результат: ${esc(item.result)}</div>` : '<div style="font-size: 11.5px; color: var(--brown-muted);">Результат пока не внесён</div>'}
             `;
 
-            const actions = document.createElement('div');
-            actions.style.cssText = 'display: flex; gap: 4px; flex-shrink: 0;';
-
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'btn-soft';
-            editBtn.style.cssText = 'padding: 2px 7px; font-size: 11px;';
-            editBtn.textContent = '✎';
-            editBtn.title = 'Изменить результат / запись';
-            editBtn.addEventListener('click', () => {
-              const nextRes = prompt('Результат или заметка:', item.result || '');
-              if (nextRes === null) return;
-              item.result = nextRes.trim();
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-soft';
+            removeBtn.style.cssText = 'padding: 3px 8px; font-size: 11.5px;';
+            removeBtn.textContent = '✕ Убрать';
+            removeBtn.addEventListener('click', () => {
+              delete state.fitnessDraft.selected[item.id];
               saveState();
-              renderMedCareWidget();
+              renderFitnessView();
             });
+            topRow.appendChild(removeBtn);
 
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'btn-soft';
-            delBtn.style.cssText = 'padding: 2px 7px; font-size: 11px;';
-            delBtn.textContent = '✕';
-            delBtn.addEventListener('click', () => {
-              window.state.medCareEntries = window.state.medCareEntries.filter(x => x.id !== item.id);
+            const fieldsRow = document.createElement('div');
+            fieldsRow.style.cssText = 'display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 8px;';
+
+            const setsWrap = document.createElement('div');
+            setsWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Подходы</label>`;
+            const setsInp = document.createElement('input');
+            setsInp.type = 'number';
+            setsInp.min = '1';
+            setsInp.max = '30';
+            setsInp.className = 'input-field';
+            setsInp.value = String(item.sets ?? 3);
+            setsInp.addEventListener('input', () => {
+              item.sets = Math.max(1, parseInt(setsInp.value, 10) || 1);
               saveState();
-              renderMedCareWidget();
             });
+            setsWrap.appendChild(setsInp);
 
-            actions.appendChild(editBtn);
-            actions.appendChild(delBtn);
-            row.appendChild(left);
-            row.appendChild(actions);
-            listEl.appendChild(row);
-          });
-        });
-      }
-
-      function bindMedCareForms() {
-        const configs = [
-          { formId: 'addMedDoctorForm', cat: 'doctor', dateId: 'medDoctorDate', whatId: 'medDoctorWhat', resId: 'medDoctorResult', label: 'Врач' },
-          { formId: 'addMedAnalysisForm', cat: 'analysis', dateId: 'medAnalysisDate', whatId: 'medAnalysisWhat', resId: 'medAnalysisResult', label: 'Анализ' },
-          { formId: 'addMedCheckupForm', cat: 'checkup', dateId: 'medCheckupDate', whatId: 'medCheckupWhat', resId: 'medCheckupResult', label: 'Осмотр' }
-        ];
-
-        configs.forEach(cfg => {
-          const form = document.getElementById(cfg.formId);
-          if (!form || form.dataset.boundMed) return;
-          form.dataset.boundMed = '1';
-
-          form.addEventListener('submit', e => {
-            e.preventDefault();
-            ensureExtendedState();
-            const dateVal = document.getElementById(cfg.dateId)?.value || getTodayIsoLocal();
-            const whatVal = (document.getElementById(cfg.whatId)?.value || '').trim();
-            const resVal = (document.getElementById(cfg.resId)?.value || '').trim();
-            if (!whatVal) return;
-
-            window.state.medCareEntries.unshift({
-              id: 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              category: cfg.cat,
-              date: dateVal,
-              title: whatVal,
-              result: resVal
+            const repsWrap = document.createElement('div');
+            repsWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Повторения / время</label>`;
+            const repsInp = document.createElement('input');
+            repsInp.type = 'text';
+            repsInp.className = 'input-field';
+            repsInp.placeholder = '12 или 40 сек';
+            repsInp.value = String(item.reps ?? '');
+            repsInp.addEventListener('input', () => {
+              item.reps = repsInp.value;
+              saveState();
             });
+            repsWrap.appendChild(repsInp);
 
-            document.getElementById(cfg.whatId).value = '';
-            document.getElementById(cfg.resId).value = '';
-            saveState();
-            renderMedCareWidget();
-            showToast(`${cfg.label} добавлен(а) в дневник здоровья`);
-          });
-        });
-      }
-
-      // ---------- 2. ПОСЕЩЕНИЕ КОЛЛЕДЖА (ЧТ И ПТ · 1 ПАРА = 2 АК. ЧАСА) ----------
-      function renderCollegeAttendanceWidget() {
-        ensureExtendedState();
-        const monthPill = document.getElementById('collegeCurrentMonthPill');
-        const dateInp = document.getElementById('collegeLessonDate');
-        const statsEl = document.getElementById('collegeSummaryStats');
-        const listEl = document.getElementById('collegeAttendanceList');
-        if (!statsEl || !listEl) return;
-
-        const curMonth = getCurrentMonthKey();
-        if (monthPill) monthPill.textContent = `Месяц: ${getCurrentMonthLabelRu()}`;
-        if (dateInp && !dateInp.value) dateInp.value = getTodayIsoLocal();
-
-        const lessons = (window.state.collegeAttendance.lessons || []).filter(l => (l.date || '').startsWith(curMonth));
-
-        let attendedPairs = 0;
-        let missedPairs = 0;
-        let thuAttendedPairs = 0;
-        let friAttendedPairs = 0;
-
-        lessons.forEach(l => {
-          const p = Math.max(1, Number(l.pairs) || 1);
-          const isMissed = l.status === 'missed';
-          if (isMissed) {
-            missedPairs += p;
-          } else {
-            attendedPairs += p;
-            if (l.day === 'Пт') friAttendedPairs += p;
-            else thuAttendedPairs += p;
-          }
-        });
-
-        const totalPairs = attendedPairs + missedPairs;
-        const attendedHours = attendedPairs * 2;
-        const missedHours = missedPairs * 2;
-
-        statsEl.innerHTML = `
-          <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 10px 12px;">
-            <div style="font-size: 11px; color: var(--brown-muted); font-weight: 700;">Посещено за месяц</div>
-            <div style="font-size: 18px; font-weight: 800; color: var(--khaki-dark); margin-top: 2px;">${attendedPairs} пар · ${attendedHours} ак. ч</div>
-            <div style="font-size: 11px; color: var(--brown-muted);">Чт: ${thuAttendedPairs} пар · Пт: ${friAttendedPairs} пар</div>
-          </div>
-          <div style="background: var(--card-white); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 10px 12px;">
-            <div style="font-size: 11px; color: var(--brown-muted); font-weight: 700;">Пропущено (прогулы)</div>
-            <div style="font-size: 18px; font-weight: 800; color: var(--burgundy); margin-top: 2px;">${missedPairs} пар · ${missedHours} ак. ч</div>
-            <div style="font-size: 11px; color: var(--brown-muted);">Нажмите на статус записи, чтобы переключить</div>
-          </div>
-          <div style="background: var(--card-white); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 10px 12px;">
-            <div style="font-size: 11px; color: var(--brown-muted); font-weight: 700;">Всего пар в месяце</div>
-            <div style="font-size: 18px; font-weight: 800; color: var(--brown); margin-top: 2px;">${totalPairs} пар · ${totalPairs * 2} ак. ч</div>
-            <div style="font-size: 11px; color: var(--brown-muted);">1 пара = 2 академических часа</div>
-          </div>
-        `;
-
-        listEl.innerHTML = '';
-        if (!lessons.length) {
-          listEl.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted);">За текущий месяц пар в колледже пока не отмечено.</div>';
-          return;
-        }
-
-        lessons.forEach(l => {
-          const p = Math.max(1, Number(l.pairs) || 1);
-          const h = p * 2;
-          const isMissed = l.status === 'missed';
-
-          const row = document.createElement('div');
-          row.className = 'task-item-row';
-          row.style.background = isMissed ? 'var(--burgundy-soft)' : 'var(--card-white)';
-
-          const left = document.createElement('div');
-          left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; flex-wrap: wrap;';
-          const timeRange = (l.startTime || l.endTime) ? `${l.startTime || '...'} – ${l.endTime || '...'}` : '';
-          left.innerHTML = `
-            <span class="pill ${isMissed ? 'burgundy' : 'sage'}">${esc(l.day || 'Чт')}</span>
-            <span style="font-size: 12px; font-weight: 700; color: var(--brown-muted);">${esc(l.date || '')}</span>
-            ${timeRange ? `<span class="pill sage">🕒 ${esc(timeRange)}</span>` : ''}
-            <strong style="font-size: 13px; color: var(--brown);">${esc(l.subject)}</strong>
-            <span class="pill">${p} ${p === 1 ? 'пара' : (p < 5 ? 'пары' : 'пар')} (${h} ак. ч)</span>
-            <span class="pill ${isMissed ? 'burgundy' : 'sage'}">${isMissed ? 'Прогул' : 'Была'}</span>
-          `;
-
-          const actions = document.createElement('div');
-          actions.style.cssText = 'display: flex; align-items: center; gap: 6px;';
-
-          const toggleBtn = document.createElement('button');
-          toggleBtn.type = 'button';
-          toggleBtn.className = 'btn-soft';
-          toggleBtn.style.cssText = 'padding: 4px 9px; font-size: 11px;';
-          toggleBtn.textContent = isMissed ? '✓ Была' : 'Прогул';
-          toggleBtn.addEventListener('click', () => {
-            l.status = isMissed ? 'attended' : 'missed';
-            saveState();
-            renderCollegeAttendanceWidget();
-            renderAnalyticsView();
-          });
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
-          delBtn.textContent = '✕';
-          delBtn.addEventListener('click', () => {
-            window.state.collegeAttendance.lessons = window.state.collegeAttendance.lessons.filter(x => x.id !== l.id);
-            saveState();
-            renderCollegeAttendanceWidget();
-            renderAnalyticsView();
-          });
-
-          actions.appendChild(toggleBtn);
-          actions.appendChild(delBtn);
-          row.appendChild(left);
-          row.appendChild(actions);
-          listEl.appendChild(row);
-        });
-      }
-
-      function bindCollegeAttendanceEvents() {
-        const form = document.getElementById('addCollegeSubjectForm');
-        const resetBtn = document.getElementById('resetCollegeHistoryBtn');
-
-        if (form && !form.dataset.boundCollegeForm) {
-          form.dataset.boundCollegeForm = '1';
-          form.addEventListener('submit', e => {
-            e.preventDefault();
-            ensureExtendedState();
-            const dateVal = document.getElementById('collegeLessonDate')?.value || getTodayIsoLocal();
-            const dayVal = document.getElementById('collegeDaySelect')?.value || 'Чт';
-            const startTimeVal = (document.getElementById('collegeStartTimeInput')?.value || '').trim();
-            const endTimeVal = (document.getElementById('collegeEndTimeInput')?.value || '').trim();
-            const subjVal = (document.getElementById('collegeSubjectInput')?.value || '').trim();
-            const pairsVal = Math.max(1, parseInt(document.getElementById('collegePairsCountInput')?.value, 10) || 1);
-            if (!subjVal) return;
-
-            window.state.collegeAttendance.monthKey = dateVal.slice(0, 7) || getCurrentMonthKey();
-            window.state.collegeAttendance.lessons.unshift({
-              id: 'cl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              date: dateVal,
-              day: dayVal,
-              startTime: startTimeVal,
-              endTime: endTimeVal,
-              subject: subjVal,
-              pairs: pairsVal,
-              status: 'attended'
+            const kgWrap = document.createElement('div');
+            kgWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Вес (кг)</label>`;
+            const kgInp = document.createElement('input');
+            kgInp.type = 'text';
+            kgInp.className = 'input-field';
+            kgInp.placeholder = 'Например: 8 кг';
+            kgInp.value = String(item.weightKg ?? '');
+            kgInp.addEventListener('input', () => {
+              item.weightKg = kgInp.value;
+              saveState();
             });
+            kgWrap.appendChild(kgInp);
 
-            const timeSpanLabel = (startTimeVal && endTimeVal)
-              ? `${startTimeVal}–${endTimeVal}`
-              : (startTimeVal || endTimeVal || '');
-            const studyTaskText = timeSpanLabel ? `учёба ${timeSpanLabel}` : 'учёба';
-            const todayIso = getTodayIsoLocal();
-
-            const monthEntryId = 'mp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-            if (Array.isArray(window.state.monthPlans)) {
-              window.state.monthPlans.unshift({
-                id: monthEntryId,
-                date: dateVal,
-                time: timeSpanLabel,
-                text: studyTaskText,
-                done: false
-              });
-            }
-
-            let addedToday = false;
-            if (dateVal === todayIso && Array.isArray(window.state.todayTasks)) {
-              window.state.todayTasks.unshift({
-                id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                title: studyTaskText,
-                time: timeSpanLabel,
-                monthPlanId: monthEntryId,
-                done: false
-              });
-              addedToday = true;
-            }
-
-            document.getElementById('collegeSubjectInput').value = '';
-            document.getElementById('collegePairsCountInput').value = '1';
-            if (document.getElementById('collegeStartTimeInput')) document.getElementById('collegeStartTimeInput').value = '';
-            if (document.getElementById('collegeEndTimeInput')) document.getElementById('collegeEndTimeInput').value = '';
-            saveState();
-            renderCollegeAttendanceWidget();
-            if (typeof renderTasksViews === 'function') renderTasksViews();
-            renderAnalyticsView();
-            showToast(
-              addedToday
-                ? `Добавлено: ${subjVal} · внесено в дела на месяц и на день (${studyTaskText})`
-                : `Добавлено: ${subjVal} · внесено в дела на месяц (${studyTaskText})`
-            );
-          });
-        }
-
-        if (resetBtn && !resetBtn.dataset.boundCollegeReset) {
-          resetBtn.dataset.boundCollegeReset = '1';
-          resetBtn.addEventListener('click', () => {
-            ensureExtendedState();
-            if (!window.state.collegeAttendance.lessons.length) {
-              showToast('История посещений колледжа уже пуста');
-              return;
-            }
-            const ok = confirm('Обнулить историю посещений колледжа за текущий месяц?');
-            if (!ok) return;
-            window.state.collegeAttendance.lessons = [];
-            window.state.collegeAttendance.monthKey = getCurrentMonthKey();
-            saveState();
-            renderCollegeAttendanceWidget();
-            renderAnalyticsView();
-            showToast('История посещений колледжа обнулена');
-          });
-        }
-      }
-
-      function renderCollegeAnalyticsBlock() {
-        ensureExtendedState();
-        const grid = document.getElementById('analyticsCollegeMonthsGrid');
-        const pill = document.getElementById('analyticsCollegeSummaryPill');
-        if (!grid) return;
-
-        const lessons = Array.isArray(window.state.collegeAttendance?.lessons) ? window.state.collegeAttendance.lessons : [];
-        const byMonth = {};
-
-        lessons.forEach(l => {
-          const ym = (l.date || getCurrentMonthKey()).slice(0, 7);
-          if (!byMonth[ym]) {
-            byMonth[ym] = { ym, attendedPairs: 0, missedPairs: 0 };
-          }
-          const p = Math.max(1, Number(l.pairs) || 1);
-          if (l.status === 'missed') {
-            byMonth[ym].missedPairs += p;
-          } else {
-            byMonth[ym].attendedPairs += p;
-          }
-        });
-
-        const curYm = getCurrentMonthKey();
-        if (!byMonth[curYm]) {
-          byMonth[curYm] = { ym: curYm, attendedPairs: 0, missedPairs: 0 };
-        }
-
-        const monthKeys = Object.keys(byMonth).sort((a, b) => b.localeCompare(a));
-        let grandAttended = 0;
-        let grandMissed = 0;
-
-        grid.innerHTML = monthKeys.map(ym => {
-          const m = byMonth[ym];
-          grandAttended += m.attendedPairs;
-          grandMissed += m.missedPairs;
-          const [yStr, mStr] = ym.split('-');
-          const dObj = new Date(Number(yStr) || 2026, (Number(mStr) || 1) - 1, 1);
-          const monthName = dObj.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
-          const capMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
-
-          return `
-            <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <strong style="font-size: 13.5px; color: var(--brown);">${esc(capMonth)}</strong>
-                <span class="pill sage">${m.attendedPairs + m.missedPairs} пар</span>
-              </div>
-              <div style="font-size: 12px; color: var(--khaki-dark); font-weight: 700;">
-                Посещено: ${m.attendedPairs} пар (${m.attendedPairs * 2} ак. ч)
-              </div>
-              <div style="font-size: 12px; color: var(--burgundy); font-weight: 700;">
-                Прогулы: ${m.missedPairs} пар (${m.missedPairs * 2} ак. ч)
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        if (pill) {
-          pill.textContent = `Посещено: ${grandAttended} пар (${grandAttended * 2} ак. ч) · Прогулы: ${grandMissed} пар (${grandMissed * 2} ак. ч)`;
-        }
-      }
-
-      // ---------- 3. ЕЖЕДНЕВНЫЙ ИИ-НАВИГАТОР ПО ВСЕЙ ЖИЗНИ ----------
-      function buildAiDailyReview() {
-        ensureExtendedState();
-        const s = window.state;
-        const todayIso = getTodayIsoLocal();
-
-        const logs = Object.entries(s.healthLogs || {}).sort((a, b) => a[0].localeCompare(b[0]));
-        const latestLog = logs.length ? logs[logs.length - 1][1] : {};
-        const recent7 = logs.slice(-7);
-        const avgSleep = recent7.length
-          ? (recent7.reduce((sum, [, v]) => sum + (Number(v.sleepHours) || 0), 0) / recent7.length).toFixed(1)
-          : '7.5';
-
-        const recentComments = (s.wellbeingComments || []).slice(0, 3);
-        const commentsText = recentComments.map(c => c.text).join(' ').toLowerCase();
-
-        const mealsDone = (s.todayChecks?.meal1 ? 1 : 0) + (s.todayChecks?.meal2 ? 1 : 0);
-        const usedAppliances = (s.kitchenAppliances || []).filter(a => a.used).map(a => a.name);
-        const usedFitnessEquip = (s.fitnessEquipment || []).filter(f => f.used).map(f => f.name);
-        const doneHabits = (s.habitRows || []).reduce((acc, r) => acc + (r.days || []).filter(Boolean).length, 0);
-        const totalHabits = Math.max(1, (s.habitRows || []).length * 7);
-        const doneTasks = (s.todayTasks || []).filter(t => t.done).length;
-        const totalTasks = (s.todayTasks || []).length;
-
-        const curMonth = getCurrentMonthKey();
-        const collegeLessons = (s.collegeAttendance?.lessons || []).filter(l => (l.date || '').startsWith(curMonth));
-        const collegePairs = collegeLessons.reduce((sum, l) => sum + (Number(l.pairs) || 1), 0);
-
-        const blogOrder = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
-        const blogStats = blogOrder.map(k => {
-          const p = s.blogPlatforms?.[k];
-          if (!p) return null;
-          const v = (p.videos30 || []).filter(Boolean).length;
-          const po = (p.posts30 || []).filter(Boolean).length;
-          const g = (Number(p.currSubscribers) || 0) - (Number(p.prevSubscribers) || 0);
-          return { title: p.title, v, po, g };
-        }).filter(Boolean);
-        const totalBlogGrowth = blogStats.reduce((sum, b) => sum + b.g, 0);
-
-        const pf = s.petsAndFlowers || {};
-        const petFeedSummary = [
-          pf.fish?.feedWeight ? `рыбки (${pf.fish.feedWeight})` : '',
-          pf.dogs?.feedWeight ? `песели (${pf.dogs.feedWeight})` : '',
-          pf.cats?.feedWeight ? `коты (${pf.cats.feedWeight})` : '',
-          pf.chinchillas?.feedWeight ? `шиншиллы (${pf.chinchillas.feedWeight})` : ''
-        ].filter(Boolean);
-
-        const healthNotes = [];
-        if (commentsText.includes('колен') || (latestLog.knee && latestLog.knee <= 3)) {
-          healthNotes.push('колено требует бережной разгрузки и МФР без резкой ударной нагрузки');
-        }
-        if (commentsText.includes('спин') || (latestLog.back && latestLog.back <= 3)) {
-          healthNotes.push('спине полезны мягкая мобилизация и расслабление на ролле МФР');
-        }
-        if (commentsText.includes('устал') || commentsText.includes('сон') || parseFloat(avgSleep) < 7) {
-          healthNotes.push(`сон (${avgSleep} ч в среднем) и восстановление стоит держать в приоритете`);
-        }
-        if (!healthNotes.length) {
-          healthNotes.push(`сон в среднем ${avgSleep} ч, энергия ${s.energy || 4}/5, настроение ${s.mood || 4}/5 — ровный рабочий фон`);
-        }
-
-        const summary = `Разбор на ${todayIso}: энергия ${s.energy || 4}/5, настроение ${s.mood || 4}/5, средний сон ${avgSleep} ч. Выполнено дел сегодня: ${doneTasks}/${totalTasks}, приёмов пищи отмечено: ${mealsDone}/2, привычек за неделю: ${doneHabits}/${totalHabits}.${recentComments.length ? ` Учтён свежий комментарий: «${recentComments[0].text}».` : ''}`;
-
-        const cards = [
-          {
-            title: '🌿 Самочувствие, сон и комментарии',
-            body: `Опоры и сигналы тела: ${healthNotes.join('; ')}.${recentComments.length ? ` Последние заметки: ${recentComments.map(c => `${c.date} — ${c.text}`).join(' | ')}.` : ' Добавьте заметку в виджете «Мои комментарии по самочувствию», чтобы разбор стал ещё точнее.'}`
-          },
-          {
-            title: '🥗 Питание, техника и фитнес',
-            body: `Сегодня отмечено приёмов пищи: ${mealsDone} из 2. Задействованная техника: ${usedAppliances.length ? usedAppliances.slice(0, 4).join(', ') : 'пока не отмечена'}. Фитнес-инвентарь в работе: ${usedFitnessEquip.length ? usedFitnessEquip.join(', ') : 'пока не отмечен'}.`
-          },
-          {
-            title: '🎓 Учёба (колледж) и 📝 Блог',
-            body: `В колледже за месяц зафиксировано занятий: ${collegePairs} пар (${collegePairs * 2} ак. ч). По площадкам блога суммарный прирост подписчиков: ${totalBlogGrowth >= 0 ? '+' + totalBlogGrowth : totalBlogGrowth}. Активнее всего заполнены трекеры 1–30 у: ${blogStats.map(b => `${b.title} (видео ${b.v}, посты ${b.po})`).join(', ')}.`
-          },
-          {
-            title: '🐾 Питомцы, цветы и фокус дня',
-            body: `Учёт корма отмечен по направлениям: ${petFeedSummary.length ? petFeedSummary.join(', ') : 'заполните вес/даты в блоке «Питомцы» для контроля расхода'}. Главный фокус сегодня: «${s.mainPriority || 'спокойный ритм и забота о себе'}».`
-          }
-        ];
-
-        return {
-          date: todayIso,
-          generatedAt: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-          summary,
-          cards
-        };
-      }
-
-      function renderAiNavigatorWidget(forceRegenerate = false) {
-        ensureExtendedState();
-        const bannerEl = document.getElementById('aiLifeSummaryBanner');
-        const gridEl = document.getElementById('aiLifeInsightsGrid');
-        const badgeEl = document.getElementById('aiDailyDateBadge');
-        if (!bannerEl || !gridEl) return;
-
-        const todayIso = getTodayIsoLocal();
-        const saved = window.state.aiDailyReview;
-
-        let review = saved;
-        if (forceRegenerate || !saved || saved.date !== todayIso || !Array.isArray(saved.cards) || !saved.cards.length) {
-          review = buildAiDailyReview();
-          window.state.aiDailyReview = review;
-          if (typeof window.saveState === 'function') {
-            window.saveState(true);
-          }
-        }
-
-        if (badgeEl) {
-          badgeEl.textContent = `Ежедневно · ${review.date}${review.generatedAt ? ` (${review.generatedAt})` : ''}`;
-        }
-
-        bannerEl.textContent = review.summary || '';
-        gridEl.innerHTML = (review.cards || []).map(c => `
-          <div style="background: var(--card-white); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 12px 14px;">
-            <div style="font-weight: 800; font-size: 13.5px; color: var(--brown); margin-bottom: 5px;">${esc(c.title)}</div>
-            <div style="font-size: 12.5px; color: var(--brown); line-height: 1.5;">${esc(c.body)}</div>
-          </div>
-        `).join('');
-      }
-
-      function bindAiNavigatorEvents() {
-        const btn = document.getElementById('refreshAiInsightsBtn');
-        if (btn && !btn.dataset.boundAiRefresh) {
-          btn.dataset.boundAiRefresh = '1';
-          btn.addEventListener('click', () => {
-            renderAiNavigatorWidget(true);
-            showToast('Ежедневный разбор ИИ обновлён');
-          });
-        }
-      }
-
-      function initAllExtended() {
-        ensureExtendedState();
-        bindWellbeingCommentForm();
-        renderWellbeingCommentsWidget();
-        bindMedCareForms();
-        renderMedCareWidget();
-        bindCollegeAttendanceEvents();
-        renderCollegeAttendanceWidget();
-        bindAiNavigatorEvents();
-        renderAiNavigatorWidget(false);
-        renderCollegeAnalyticsBlock();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAllExtended);
-      } else {
-        initAllExtended();
-      }
-
-      setTimeout(initAllExtended, 150);
-
-      const prevRenderAll = window.renderAllViews;
-      if (typeof prevRenderAll === 'function') {
-        window.renderAllViews = function patchedRenderAllExtended(...args) {
-          const r = prevRenderAll.apply(this, args);
-          initAllExtended();
-          return r;
-        };
-      }
-
-      const prevRenderAnalytics = window.renderAnalyticsView;
-      if (typeof prevRenderAnalytics === 'function') {
-        window.renderAnalyticsView = function patchedRenderAnalyticsExtended(...args) {
-          const r = prevRenderAnalytics.apply(this, args);
-          bindAiNavigatorEvents();
-          renderAiNavigatorWidget(false);
-          renderCollegeAnalyticsBlock();
-          return r;
-        };
-      }
-    })();
-
-  
-    /* ==================== КОНСТРУКТОР ТРЕНИРОВОК (ФИТНЕС) + ИСТОРИЯ 10 + АНАЛИЗ ==================== */
-    (function initFitnessConstructorModule() {
-      const FITNESS_GROUPS = [
-        {
-          id: 'legs',
-          title: '🦵 Ноги',
-          exercises: [
-            { name: 'Приседания (классические / в Смите / с гантелей / со штангой)', equip: 'Штанга / гантель / Смит' },
-            { name: 'Гакк-приседания', equip: 'Гакк-машина' },
-            { name: 'Жим ногами в тренажёре', equip: 'Тренажёр жим ногами' },
-            { name: 'Выпады вперёд / назад / в ходьбе (с гантелями или штангой)', equip: 'Гантели / штанга' },
-            { name: 'Болгарские сплит-приседания', equip: 'Скамья + гантели' },
-            { name: 'Разгибания ног сидя в тренажёре', equip: 'Тренажёр разгибания ног' },
-            { name: 'Сгибания ног лёжа / сидя в тренажёре', equip: 'Тренажёр сгибания ног' },
-            { name: 'Румынская тяга / «мёртвая тяга» на прямых ногах', equip: 'Штанга / гантели' },
-            { name: 'Зашагивания на тумбу / платформу', equip: 'Степ-платформа / тумба' },
-            { name: 'Подъёмы на носки стоя / сидя (икры)', equip: 'Тренажёр / гантель' }
-          ]
-        },
-        {
-          id: 'glutes',
-          title: '🍑 Ягодицы',
-          exercises: [
-            { name: 'Ягодичный мостик (на полу / со штангой / в тренажёре / с резинкой)', equip: 'Штанга / резинка / коврик' },
-            { name: 'Хип-траст (ягодичный жим с опорой лопатками на скамью)', equip: 'Скамья + штанга' },
-            { name: 'Румынская тяга с акцентом на ягодицы', equip: 'Штанга / гантели' },
-            { name: 'Отведение бедра в стороны в тренажёре / кроссовере / с резинкой', equip: 'Тренажёр / кроссовер / резинка' },
-            { name: 'Разведение ног сидя в тренажёре (абдукция)', equip: 'Тренажёр разведения ног' },
-            { name: 'Обратные гиперэкстензии / гиперэкстензия с акцентом на ягодицы', equip: 'Гиперэкстензия' },
-            { name: 'Махи ногой назад / в кроссовере / на четвереньках', equip: 'Кроссовер / манжета / коврик' },
-            { name: 'Приседания сумо / плие', equip: 'Гантель / гиря' },
-            { name: '«Донки-кики» / «пожарный гидрант»', equip: 'Коврик / резинка' }
-          ]
-        },
-        {
-          id: 'arms',
-          title: '💪 Руки и плечи',
-          exercises: [
-            { name: 'Жим штанги / гантелей сидя или стоя (армейский жим)', equip: 'Штанга / гантели' },
-            { name: 'Махи гантелями в стороны (средняя дельта)', equip: 'Гантели' },
-            { name: 'Махи гантелями вперёд / в наклоне (передняя и задняя дельта)', equip: 'Гантели' },
-            { name: 'Тяга к подбородку (протяжка)', equip: 'Штанга / гантели / кроссовер' },
-            { name: 'Разведение рук в тренажёре «бабочка» / обратная бабочка', equip: 'Тренажёр' },
-            { name: 'Сгибания рук со штангой / гантелями на бицепс', equip: 'Штанга / гантели' },
-            { name: 'Сгибания рук «молоток»', equip: 'Гантели' },
-            { name: 'Сгибания рук на скамье Скотта / в нижнем блоке', equip: 'Скамья Скотта / блок' },
-            { name: 'Разгибания рук на верхнем блоке (трицепс)', equip: 'Кроссовер / верхний блок' },
-            { name: 'Французский жим лёжа / из-за головы', equip: 'Штанга / гантель' },
-            { name: 'Отжимания от скамьи сзади (обратные отжимания)', equip: 'Скамья' },
-            { name: 'Отжимания с узкой постановкой рук', equip: 'Пол / упоры' }
-          ]
-        },
-        {
-          id: 'core',
-          title: '🔥 Пресс и мышцы кора',
-          exercises: [
-            { name: 'Скручивания на полу / на скамье / в верхнем блоке', equip: 'Коврик / блок' },
-            { name: 'Подъём ног в висе / в упоре / лёжа', equip: 'Турник / коврик' },
-            { name: 'Планка (классическая, на предплечьях, боковая, динамическая)', equip: 'Коврик' },
-            { name: '«Велосипед» / диагональные скручивания', equip: 'Коврик' },
-            { name: '«Складка» / «книжка» / «уголок»', equip: 'Коврик' },
-            { name: 'Русский твист (повороты корпуса)', equip: 'Коврик / медбол / диск' },
-            { name: 'Упражнение «скалолаз» (Mountain climbers)', equip: 'Коврик' },
-            { name: 'Выпрыгивания / ролик для пресса (ab wheel)', equip: 'Ролик для пресса' },
-            { name: 'Вакуум живота', equip: 'Коврик' }
-          ]
-        },
-        {
-          id: 'back',
-          title: '🔙 Спина',
-          exercises: [
-            { name: 'Подтягивания (прямым, обратным, нейтральным хватом / в гравитроне)', equip: 'Турник / гравитрон' },
-            { name: 'Тяга верхнего блока к груди / за голову', equip: 'Верхний блок' },
-            { name: 'Тяга горизонтального блока к поясу', equip: 'Горизонтальный блок' },
-            { name: 'Тяга штанги / гантели в наклоне', equip: 'Штанга / гантель' },
-            { name: 'Тяга Т-грифа / в хаммере', equip: 'Т-гриф / тренажёр' },
-            { name: 'Пуловер в верхнем блоке / с гантелей', equip: 'Блок / гантель' },
-            { name: 'Гиперэкстензия (на спину)', equip: 'Тренажёр гиперэкстензия' },
-            { name: 'Становая тяга (классическая / трэп-гриф)', equip: 'Штанга / трэп-гриф' },
-            { name: 'Шраги со штангой / гантелями (трапеции)', equip: 'Штанга / гантели' }
-          ]
-        }
-      ];
-
-      function getTodayIso() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-
-      function ensureFitnessState() {
-        if (!window.state) return;
-        if (!Array.isArray(window.state.customFitnessExercises)) {
-          window.state.customFitnessExercises = [];
-        }
-        if (!Array.isArray(window.state.fitnessSelectedExercises)) {
-          window.state.fitnessSelectedExercises = [];
-        }
-        if (!Array.isArray(window.state.fitnessLogs)) {
-          window.state.fitnessLogs = [];
-        }
-        if (typeof window.state.fitnessWorkoutComment !== 'string') {
-          window.state.fitnessWorkoutComment = '';
-        }
-      }
-
-      function getAllFitnessGroups() {
-        ensureFitnessState();
-        const groups = FITNESS_GROUPS.map(g => ({
-          id: g.id,
-          title: g.title,
-          exercises: g.exercises.map((ex, idx) => ({
-            id: `${g.id}_${idx}`,
-            groupId: g.id,
-            groupTitle: g.title,
-            name: ex.name,
-            equip: ex.equip
-          }))
-        }));
-
-        (window.state.customFitnessExercises || []).forEach(c => {
-          const target = groups.find(g => g.id === c.groupId);
-          if (target) {
-            target.exercises.push({
-              id: c.id,
-              groupId: c.groupId,
-              groupTitle: target.title,
-              name: c.name,
-              equip: c.equip || 'Своё упражнение'
+            const resWrap = document.createElement('div');
+            resWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Итог / результат</label>`;
+            const resInp = document.createElement('input');
+            resInp.type = 'text';
+            resInp.className = 'input-field';
+            resInp.placeholder = 'Как зашло, ощущения...';
+            resInp.value = String(item.resultNote ?? '');
+            resInp.addEventListener('input', () => {
+              item.resultNote = resInp.value;
+              saveState();
             });
-          }
-        });
-        return groups;
-      }
+            resWrap.appendChild(resInp);
 
-      function addExerciseToWorkoutWidget(ex) {
-        ensureFitnessState();
-        const exists = window.state.fitnessSelectedExercises.some(x => x.id === ex.id);
-        if (exists) {
-          showToast('Упражнение уже добавлено в виджет тренировки');
-          return;
-        }
-        window.state.fitnessSelectedExercises.push({
-          id: ex.id,
-          groupId: ex.groupId,
-          groupTitle: ex.groupTitle,
-          name: ex.name,
-          equip: ex.equip || '',
-          sets: '3',
-          reps: '12',
-          weightKg: '',
-          summary: ''
-        });
-        saveState();
-        renderFitnessView();
-        showToast(`Добавлено в тренировку: ${ex.name}`);
-      }
+            fieldsRow.appendChild(setsWrap);
+            fieldsRow.appendChild(repsWrap);
+            fieldsRow.appendChild(kgWrap);
+            fieldsRow.appendChild(resWrap);
 
-      function renderActiveWorkoutWidget() {
-        ensureFitnessState();
-        const wrap = document.getElementById('activeWorkoutItemsList');
-        const pill = document.getElementById('fitnessSelectedCountPill');
-        const commentEl = document.getElementById('fitnessWorkoutCommentInput');
-        if (!wrap) return;
-
-        const selected = window.state.fitnessSelectedExercises || [];
-        if (pill) pill.textContent = `В тренировке: ${selected.length}`;
-
-        if (commentEl && document.activeElement !== commentEl) {
-          commentEl.value = window.state.fitnessWorkoutComment || '';
-        }
-
-        wrap.innerHTML = '';
-        if (!selected.length) {
-          wrap.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted); background: var(--card-white); border: 1px dashed var(--border-sage); border-radius: var(--radius-md); padding: 12px;">Пока ничего не выбрано. Нажмите «+» на нужном упражнении в каталоге ниже.</div>';
-          return;
-        }
-
-        selected.forEach((item, index) => {
-          const card = document.createElement('div');
-          card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;';
-
-          const topRow = document.createElement('div');
-          topRow.style.cssText = 'display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;';
-          topRow.innerHTML = `
-            <div>
-              <span class="pill sage" style="margin-right: 6px;">${esc(item.groupTitle || '')}</span>
-              <strong style="font-size: 13.5px; color: var(--brown);">${index + 1}. ${esc(item.name)}</strong>
-              ${item.equip ? `<div style="font-size: 11.5px; color: var(--brown-muted); margin-top: 2px;">Инвентарь: ${esc(item.equip)}</div>` : ''}
-            </div>
-          `;
-
-          const removeBtn = document.createElement('button');
-          removeBtn.type = 'button';
-          removeBtn.className = 'btn-soft';
-          removeBtn.style.cssText = 'padding: 3px 8px; font-size: 11px;';
-          removeBtn.textContent = '✕';
-          removeBtn.title = 'Убрать из тренировки';
-          removeBtn.addEventListener('click', () => {
-            window.state.fitnessSelectedExercises = window.state.fitnessSelectedExercises.filter(x => x.id !== item.id);
-            saveState();
-            renderFitnessView();
+            row.appendChild(topRow);
+            row.appendChild(fieldsRow);
+            widgetListEl.appendChild(row);
           });
-          topRow.appendChild(removeBtn);
-          card.appendChild(topRow);
-
-          const fieldsGrid = document.createElement('div');
-          fieldsGrid.style.cssText = 'display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;';
-
-          const setsWrap = document.createElement('div');
-          setsWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Подходы</label>`;
-          const setsInp = document.createElement('input');
-          setsInp.type = 'text';
-          setsInp.className = 'input-field';
-          setsInp.value = item.sets || '';
-          setsInp.placeholder = 'Например: 3 или 4';
-          setsInp.addEventListener('input', () => { item.sets = setsInp.value; saveState(); });
-          setsWrap.appendChild(setsInp);
-
-          const repsWrap = document.createElement('div');
-          repsWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Повторения</label>`;
-          const repsInp = document.createElement('input');
-          repsInp.type = 'text';
-          repsInp.className = 'input-field';
-          repsInp.value = item.reps || '';
-          repsInp.placeholder = 'Например: 12–15';
-          repsInp.addEventListener('input', () => { item.reps = repsInp.value; saveState(); });
-          repsWrap.appendChild(repsInp);
-
-          const kgWrap = document.createElement('div');
-          kgWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Вес (кг)</label>`;
-          const kgInp = document.createElement('input');
-          kgInp.type = 'text';
-          kgInp.className = 'input-field';
-          kgInp.value = item.weightKg || '';
-          kgInp.placeholder = 'Например: 20 кг';
-          kgInp.addEventListener('input', () => { item.weightKg = kgInp.value; saveState(); });
-          kgWrap.appendChild(kgInp);
-
-          const sumWrap = document.createElement('div');
-          sumWrap.innerHTML = `<label style="display: block; font-size: 10.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">Итог / результат</label>`;
-          const sumInp = document.createElement('input');
-          sumInp.type = 'text';
-          sumInp.className = 'input-field';
-          sumInp.value = item.summary || '';
-          sumInp.placeholder = 'Итог по упражнению...';
-          sumInp.addEventListener('input', () => { item.summary = sumInp.value; saveState(); });
-          sumWrap.appendChild(sumInp);
-
-          fieldsGrid.appendChild(setsWrap);
-          fieldsGrid.appendChild(repsWrap);
-          fieldsGrid.appendChild(kgWrap);
-          fieldsGrid.appendChild(sumWrap);
-          card.appendChild(fieldsGrid);
-          wrap.appendChild(card);
-        });
+        }
       }
 
-      function renderFitnessCatalog() {
-        ensureFitnessState();
-        const container = document.getElementById('fitnessGroupsContainer');
-        const filterVal = document.getElementById('fitnessGroupFilter')?.value || 'all';
-        if (!container) return;
+      // 2. Render Exercise Catalog with "+" button
+      const groupsContainer = document.getElementById('fitnessGroupsContainer');
+      if (groupsContainer) {
+        groupsContainer.innerHTML = '';
+        const filterVal = filterEl ? filterEl.value : 'all';
+        const groups = getAllFitnessGroups().filter(g => filterVal === 'all' || g.key === filterVal);
 
-        const selectedIds = new Set((window.state.fitnessSelectedExercises || []).map(x => x.id));
-        const groups = getAllFitnessGroups().filter(g => filterVal === 'all' || g.id === filterVal);
-
-        container.innerHTML = '';
-        groups.forEach(group => {
+        groups.forEach(grp => {
           const card = document.createElement('div');
           card.className = 'card';
           card.innerHTML = `
             <div class="card-header-row">
-              <div class="card-title" style="font-size: 21px;">${esc(group.title)}</div>
-              <span class="pill">${group.exercises.length} упр.</span>
+              <div class="card-title" style="font-size: 21px;">${esc(grp.title)}</div>
+              <span class="pill">${grp.exercises.length} упр.</span>
             </div>
           `;
 
           const list = document.createElement('div');
-          list.style.cssText = 'display: flex; flex-direction: column; gap: 7px;';
+          list.style.cssText = 'display: flex; flex-direction: column; gap: 6px;';
 
-          group.exercises.forEach(ex => {
-            const isAdded = selectedIds.has(ex.id);
+          grp.exercises.forEach(ex => {
+            const isAdded = Boolean(state.fitnessDraft.selected[ex.id]);
             const row = document.createElement('div');
             row.className = 'task-item-row';
             row.style.marginBottom = '0';
-            row.style.background = isAdded ? 'var(--card-sage)' : 'var(--bg-cream)';
 
             const left = document.createElement('div');
-            left.style.cssText = 'flex: 1; min-width: 0;';
+            left.style.cssText = 'display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0;';
             left.innerHTML = `
-              <div style="font-weight: 700; color: var(--brown); font-size: 13px;">${esc(ex.name)}</div>
-              ${ex.equip ? `<div style="font-size: 11px; color: var(--brown-muted);">${esc(ex.equip)}</div>` : ''}
+              <strong style="font-size: 13px; color: var(--brown);">${esc(ex.name)}</strong>
+              <span style="font-size: 11.5px; color: var(--brown-muted);">Инвентарь: ${esc(ex.equip || '—')}</span>
             `;
 
-            const plusBtn = document.createElement('button');
-            plusBtn.type = 'button';
-            plusBtn.className = isAdded ? 'btn-soft' : 'btn-sage';
-            plusBtn.style.cssText = 'padding: 5px 11px; font-size: 13px; font-weight: 800; flex-shrink: 0;';
-            plusBtn.textContent = isAdded ? '✓ В виджете' : '+';
-            plusBtn.title = 'Добавить упражнение в виджет тренировки';
-            plusBtn.addEventListener('click', () => addExerciseToWorkoutWidget(ex));
+            const right = document.createElement('div');
+            right.style.cssText = 'display: flex; align-items: center; gap: 6px;';
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = isAdded ? 'btn-soft' : 'btn-sage';
+            addBtn.style.cssText = 'padding: 5px 11px; font-size: 12.5px; font-weight: 800;';
+            addBtn.textContent = isAdded ? '✓ В тренировке' : '+';
+            addBtn.title = 'Добавить упражнение в виджет текущей тренировки';
+            addBtn.addEventListener('click', () => addExerciseToWorkoutWidget(ex, grp.title));
+
+            right.appendChild(addBtn);
+
+            if (ex.isCustom) {
+              const delCustomBtn = document.createElement('button');
+              delCustomBtn.type = 'button';
+              delCustomBtn.className = 'btn-soft';
+              delCustomBtn.style.cssText = 'padding: 4px 8px; font-size: 11px;';
+              delCustomBtn.textContent = '✕';
+              delCustomBtn.title = 'Удалить своё упражнение из каталога';
+              delCustomBtn.addEventListener('click', () => {
+                state.fitnessCustomExercises = (state.fitnessCustomExercises || []).filter(c => c.id !== ex.id);
+                delete state.fitnessDraft.selected[ex.id];
+                saveState();
+                renderFitnessView();
+              });
+              right.appendChild(delCustomBtn);
+            }
 
             row.appendChild(left);
-            row.appendChild(plusBtn);
+            row.appendChild(right);
             list.appendChild(row);
           });
 
           card.appendChild(list);
-          container.appendChild(card);
+          groupsContainer.appendChild(card);
         });
       }
 
-      function renderFitnessHistory10() {
-        ensureFitnessState();
-        const wrap = document.getElementById('fitnessHistoryList');
-        const pill = document.getElementById('fitnessHistoryCountPill');
-        if (!wrap) return;
+      // 3. Render Collapsible History of Last 10 Workouts
+      renderFitnessHistoryCollapsible();
 
-        const logs = (window.state.fitnessLogs || []).slice(0, 10);
-        if (pill) pill.textContent = `${logs.length} / 10`;
+      // 4. Render Inventory list at bottom of Fitness
+      renderFitnessInventoryBlock();
+    }
 
-        wrap.innerHTML = '';
-        if (!logs.length) {
-          wrap.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted);">Сохранённых тренировок пока нет. Соберите тренировку в виджете выше и нажмите «Сохранить в историю».</div>';
-          return;
+    function renderFitnessInventoryBlock() {
+      ensureFitnessState();
+      const equipList = Array.isArray(state.fitnessEquipment) ? state.fitnessEquipment : [];
+      const usedCount = equipList.filter(x => x.used).length;
+
+      const countPill = document.getElementById('fitnessEquipCountPill');
+      if (countPill) countPill.textContent = `${equipList.length} поз.`;
+
+      const usedSummaryEl = document.getElementById('fitnessEquipUsedSummary');
+      if (usedSummaryEl) usedSummaryEl.textContent = `Задействовано: ${usedCount}`;
+
+      const fitWrap = document.getElementById('fitnessInventoryList');
+      if (!fitWrap) return;
+      fitWrap.innerHTML = '';
+
+      equipList.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'task-item-row';
+        row.style.background = item.used ? 'var(--card-sage)' : 'var(--bg-cream)';
+
+        const left = document.createElement('div');
+        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
+        left.innerHTML = `
+          <span class="check-circle ${item.used ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${item.used ? '✓' : ''}</span>
+          <span style="font-size: 12.5px;">${esc(item.name)}</span>
+        `;
+        left.addEventListener('click', () => {
+          item.used = !item.used;
+          if (item.used) addPoints(1);
+          else saveState();
+          renderFitnessInventoryBlock();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+        del.textContent = '✕';
+        del.addEventListener('click', () => {
+          state.fitnessEquipment = state.fitnessEquipment.filter(x => x.id !== item.id);
+          saveState();
+          renderFitnessInventoryBlock();
+        });
+
+        row.appendChild(left);
+        row.appendChild(del);
+        fitWrap.appendChild(row);
+      });
+    }
+
+    function renderFitnessHistoryCollapsible() {
+      ensureFitnessState();
+      const logs = (state.fitnessLogs || []).slice(0, 10);
+      const countPill = document.getElementById('fitnessHistoryCountPill');
+      const wrap = document.getElementById('fitnessHistoryList');
+      if (countPill) countPill.textContent = `${logs.length} / 10`;
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      if (!logs.length) {
+        wrap.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted);">История тренировок пока пуста. Соберите тренировку в виджете выше и нажмите «Сохранить в историю (последние 10) и анализ».</div>';
+        return;
+      }
+
+      logs.forEach(log => {
+        const isExpanded = state.fitnessExpandedIds.includes(log.id);
+        const exList = Array.isArray(log.exercises) ? log.exercises : [];
+
+        const box = document.createElement('div');
+        box.style.cssText = 'background: var(--bg-cream); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 10px 12px;';
+
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.style.cssText = 'width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;';
+        headerBtn.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 12px; font-weight: 800; color: var(--khaki-dark);">${isExpanded ? '▼' : '▶'}</span>
+            <strong style="font-size: 13.5px; color: var(--brown);">📅 ${esc(log.date || '')}</strong>
+            <span class="pill sage">${exList.length} упр.</span>
+          </div>
+          <span style="font-size: 11.5px; color: var(--brown-muted);">${isExpanded ? 'Свернуть' : 'Раскрыть'}</span>
+        `;
+        headerBtn.addEventListener('click', () => {
+          if (state.fitnessExpandedIds.includes(log.id)) {
+            state.fitnessExpandedIds = state.fitnessExpandedIds.filter(x => x !== log.id);
+          } else {
+            state.fitnessExpandedIds.push(log.id);
+          }
+          saveState(true);
+          renderFitnessHistoryCollapsible();
+        });
+
+        box.appendChild(headerBtn);
+
+        if (isExpanded) {
+          const body = document.createElement('div');
+          body.style.cssText = 'margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-warm); display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;';
+
+          exList.forEach(ex => {
+            const line = document.createElement('div');
+            line.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-warm); border-radius: 10px; padding: 7px 10px;';
+            const parts = [
+              `<strong>${esc(ex.name)}</strong>`,
+              ex.sets ? `подходы: ${esc(ex.sets)}` : '',
+              ex.reps ? `повт./время: ${esc(ex.reps)}` : '',
+              ex.weightKg ? `вес: ${esc(ex.weightKg)}` : '',
+              ex.resultNote ? `итог: ${esc(ex.resultNote)}` : ''
+            ].filter(Boolean);
+            line.innerHTML = parts.join(' · ');
+            body.appendChild(line);
+          });
+
+          if (log.comment) {
+            const cmt = document.createElement('div');
+            cmt.style.cssText = 'background: var(--card-sage); border: 1px solid var(--border-sage); border-radius: 10px; padding: 8px 10px; color: var(--brown);';
+            cmt.innerHTML = `<strong>💬 Комментарий:</strong> ${esc(log.comment)}`;
+            body.appendChild(cmt);
+          }
+
+          const delRow = document.createElement('div');
+          delRow.style.cssText = 'display: flex; justify-content: flex-end; margin-top: 4px;';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-soft';
+          delBtn.style.cssText = 'padding: 3px 9px; font-size: 11px;';
+          delBtn.textContent = 'Удалить запись';
+          delBtn.addEventListener('click', () => {
+            state.fitnessLogs = state.fitnessLogs.filter(x => x.id !== log.id);
+            state.fitnessExpandedIds = state.fitnessExpandedIds.filter(x => x !== log.id);
+            saveState();
+            renderFitnessHistoryCollapsible();
+            if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+              renderAnalyticsView();
+            }
+          });
+          delRow.appendChild(delBtn);
+          body.appendChild(delRow);
+
+          box.appendChild(body);
         }
 
-        logs.forEach((log, idx) => {
-          const itemBox = document.createElement('div');
-          itemBox.style.cssText = 'background: var(--bg-cream); border: 1px solid var(--border-warm); border-radius: var(--radius-md); overflow: hidden;';
+        wrap.appendChild(box);
+      });
+    }
 
-          const headerBtn = document.createElement('button');
-          headerBtn.type = 'button';
-          headerBtn.style.cssText = 'width: 100%; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: var(--card-white);';
+    function bindFitnessEvents() {
+      ensureFitnessState();
 
-          const exCount = Array.isArray(log.exercises) ? log.exercises.length : 0;
-          headerBtn.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="pill sage">📅 ${esc(log.date || '')}</span>
-              <strong style="font-size: 13.5px; color: var(--brown);">Тренировка #${logs.length - idx}</strong>
-              <span class="pill">${exCount} упр.</span>
-              ${log.comment ? `<span class="pill burgundy">💬 Есть комментарий</span>` : ''}
-            </div>
-            <span style="font-size: 12px; font-weight: 800; color: var(--khaki-dark);">▾ Раскрыть</span>
-          `;
-
-          const detailsDiv = document.createElement('div');
-          detailsDiv.style.cssText = 'display: none; padding: 12px 14px; border-top: 1px dashed var(--border-warm); background: var(--bg-cream);';
-
-          const exHtml = (log.exercises || []).map((ex, i) => `
-            <div style="background: var(--card-white); border: 1px solid var(--border-warm); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px;">
-              <strong>${i + 1}. ${esc(ex.name)}</strong> <span class="pill">${esc(ex.groupTitle || '')}</span>
-              <div style="font-size: 12px; color: var(--brown-muted); margin-top: 3px;">
-                Подходы: <strong>${esc(ex.sets || '—')}</strong> · Повторения: <strong>${esc(ex.reps || '—')}</strong> · Вес: <strong>${esc(ex.weightKg ? ex.weightKg + ' кг' : '—')}</strong>${ex.summary ? ` · Итог: <strong>${esc(ex.summary)}</strong>` : ''}
-              </div>
-            </div>
-          `).join('');
-
-          const usedInvText = Array.isArray(log.usedEquipment) && log.usedEquipment.length
-            ? `<div style="font-size: 12px; color: var(--khaki-dark); font-weight: 700; margin-top: 6px;">Инвентарь: ${esc(log.usedEquipment.join(', '))}</div>`
-            : '';
-
-          const commentHtml = log.comment
-            ? `<div style="background: var(--card-sage); border: 1px solid var(--border-sage); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12.5px;"><strong>💬 Комментарий:</strong> ${esc(log.comment)}</div>`
-            : '';
-
-          detailsDiv.innerHTML = `${exHtml}${usedInvText}${commentHtml}`;
-
-          let open = false;
-          headerBtn.addEventListener('click', () => {
-            open = !open;
-            detailsDiv.style.display = open ? 'block' : 'none';
-            headerBtn.lastElementChild.textContent = open ? '▴ Свернуть' : '▾ Раскрыть';
-          });
-
-          itemBox.appendChild(headerBtn);
-          itemBox.appendChild(detailsDiv);
-          wrap.appendChild(itemBox);
+      const dateEl = document.getElementById('fitnessDateInput');
+      if (dateEl && !dateEl.dataset.boundFitnessDate) {
+        dateEl.dataset.boundFitnessDate = '1';
+        dateEl.addEventListener('change', () => {
+          state.fitnessDraft.date = dateEl.value || getTodayDateString();
+          saveState();
         });
       }
 
-      function renderFitnessInventoryInTab() {
-        ensureFitnessState();
-        const wrap = document.getElementById('fitnessInventoryList');
-        const countPill = document.getElementById('fitnessEquipCountPill');
-        const usedSum = document.getElementById('fitnessEquipUsedSummary');
-        if (!wrap) return;
+      const filterEl = document.getElementById('fitnessGroupFilter');
+      if (filterEl && !filterEl.dataset.boundFitnessFilter) {
+        filterEl.dataset.boundFitnessFilter = '1';
+        filterEl.addEventListener('change', renderFitnessView);
+      }
 
-        const list = window.state.fitnessEquipment || [];
-        const usedList = list.filter(x => x.used);
-        if (countPill) countPill.textContent = `${list.length} поз.`;
-        if (usedSum) usedSum.textContent = `Задействовано: ${usedList.length}`;
-
-        wrap.innerHTML = '';
-        list.forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'task-item-row';
-          row.style.background = item.used ? 'var(--card-sage)' : 'var(--bg-cream)';
-
-          const left = document.createElement('div');
-          left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
-          left.innerHTML = `
-            <span class="check-circle ${item.used ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${item.used ? '✓' : ''}</span>
-            <span style="font-size: 12.5px; font-weight: ${item.used ? '700' : '500'};">${esc(item.name)}</span>
-          `;
-          left.addEventListener('click', () => {
-            item.used = !item.used;
-            if (item.used) addPoints(1);
-            else saveState();
-            renderFitnessInventoryInTab();
-          });
-
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
-          del.textContent = '✕';
-          del.addEventListener('click', () => {
-            window.state.fitnessEquipment = window.state.fitnessEquipment.filter(x => x.id !== item.id);
-            saveState();
-            renderFitnessInventoryInTab();
-          });
-
-          row.appendChild(left);
-          row.appendChild(del);
-          wrap.appendChild(row);
+      const commentEl = document.getElementById('fitnessWorkoutCommentInput');
+      if (commentEl && !commentEl.dataset.boundFitnessComment) {
+        commentEl.dataset.boundFitnessComment = '1';
+        commentEl.addEventListener('input', () => {
+          state.fitnessDraft.comment = commentEl.value;
+          saveState();
         });
       }
 
-      function renderFitnessView() {
-        ensureFitnessState();
-        const dateInp = document.getElementById('fitnessDateInput');
-        if (dateInp && !dateInp.value) dateInp.value = getTodayIso();
-
-        renderActiveWorkoutWidget();
-        renderFitnessCatalog();
-        renderFitnessHistory10();
-        renderFitnessInventoryInTab();
+      const clearBtn = document.getElementById('clearFitnessSelectionBtn');
+      if (clearBtn && !clearBtn.dataset.boundFitnessClear) {
+        clearBtn.dataset.boundFitnessClear = '1';
+        clearBtn.addEventListener('click', () => {
+          state.fitnessDraft.selected = {};
+          state.fitnessDraft.comment = '';
+          saveState();
+          renderFitnessView();
+          showToast('Виджет тренировки очищен');
+        });
       }
 
-      function appendFitnessSummaryToAnalytics() {
-        ensureFitnessState();
-        const autoBox = document.getElementById('autoAnalysisBox');
-        if (!autoBox) return;
-        const prev = document.getElementById('fitnessAnalyticsSummaryCard');
+      const customForm = document.getElementById('addCustomExerciseForm');
+      if (customForm && !customForm.dataset.boundFitnessCustom) {
+        customForm.dataset.boundFitnessCustom = '1';
+        customForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const grp = document.getElementById('customExerciseGroupSelect')?.value || 'legs';
+          const nameInp = document.getElementById('customExerciseNameInput');
+          const eqInp = document.getElementById('customExerciseEquipInput');
+          const nameVal = (nameInp?.value || '').trim();
+          if (!nameVal) return;
+
+          const newEx = {
+            id: 'fcustom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            group: grp,
+            name: nameVal,
+            equip: (eqInp?.value || '').trim() || 'Своё упражнение'
+          };
+          state.fitnessCustomExercises.push(newEx);
+          const grpObj = getAllFitnessGroups().find(g => g.key === grp);
+          addExerciseToWorkoutWidget(newEx, grpObj ? grpObj.title : '');
+          if (nameInp) nameInp.value = '';
+          if (eqInp) eqInp.value = '';
+        });
+      }
+
+      const saveBtn = document.getElementById('saveFitnessWorkoutBtn');
+      if (saveBtn && !saveBtn.dataset.boundFitnessSave) {
+        saveBtn.dataset.boundFitnessSave = '1';
+        saveBtn.addEventListener('click', () => {
+          const exercises = Object.values(state.fitnessDraft.selected || {});
+          const commentVal = (document.getElementById('fitnessWorkoutCommentInput')?.value || '').trim();
+          const dateVal = (document.getElementById('fitnessDateInput')?.value || '').trim() || getTodayDateString();
+
+          if (!exercises.length && !commentVal) {
+            showToast('Добавьте хотя бы одно упражнение или комментарий');
+            return;
+          }
+
+          const newEntry = {
+            id: 'flog_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            date: dateVal,
+            exercises: exercises.map(x => ({ ...x })),
+            comment: commentVal
+          };
+
+          state.fitnessLogs = [newEntry, ...(state.fitnessLogs || [])].slice(0, 10);
+          state.fitnessExpandedIds = [newEntry.id, ...(state.fitnessExpandedIds || [])].slice(0, 10);
+          state.fitnessDraft.selected = {};
+          state.fitnessDraft.comment = '';
+
+          saveState();
+          renderFitnessView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+          showToast('Тренировка сохранена в историю (последние 10) и анализ');
+        });
+      }
+    }
+
+    function appendFitnessSummaryToAnalytics() {
+      ensureFitnessState();
+      const autoBox = document.getElementById('autoAnalysisBox');
+      if (!autoBox) return;
+      const prev = document.getElementById('fitnessAnalyticsSummaryCard');
+      if (prev) prev.remove();
+
+      const logs = state.fitnessLogs || [];
+      const totalWorkouts = logs.length;
+      const totalExercises = logs.reduce((s, l) => s + (Array.isArray(l.exercises) ? l.exercises.length : 0), 0);
+      const lastLog = logs[0];
+
+      const card = document.createElement('div');
+      card.id = 'fitnessAnalyticsSummaryCard';
+      card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px;';
+      card.innerHTML = `
+        <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">🏋️ Фитнес и тренировки (анализ)</div>
+        <div style="font-size: 12.5px;">Сохранённых тренировок: <strong>${totalWorkouts}</strong> · Всего подходов/упражнений в истории: <strong>${totalExercises}</strong></div>
+        ${lastLog ? `<div style="font-size: 12px; color: var(--brown-muted); margin-top: 4px;">Последняя тренировка (${esc(lastLog.date || '')}): ${esc((lastLog.exercises || []).map(x => `${x.name}${x.weightKg ? ` (${x.weightKg})` : ''}`).join(', ') || 'без упражнений')}${lastLog.comment ? ` · Комментарий: ${esc(lastLog.comment)}` : ''}</div>` : ''}
+      `;
+      autoBox.appendChild(card);
+    }
+
+    function renderFitnessAnalyticsBlock() {
+      ensureFitnessState();
+      const grid = document.getElementById('analyticsFitnessGrid');
+      const pill = document.getElementById('analyticsFitnessPill');
+      if (!grid) return;
+
+      const logs = (state.fitnessLogs || []).slice(0, 10);
+      const usedEquip = (state.fitnessEquipment || []).filter(x => x.used).map(x => x.name);
+      if (pill) {
+        pill.textContent = `Тренировок: ${logs.length} / 10 · Инвентарь сегодня: ${usedEquip.length}`;
+      }
+
+      if (!logs.length) {
+        grid.innerHTML = `<div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 0; grid-column: 1 / -1;">
+          <strong style="font-size: 13px;">Пока нет сохранённых тренировок</strong>
+          <div style="font-size: 12px; color: var(--brown-muted);">Откройте раздел «Фитнес», выберите упражнения через «+», укажите подходы и вес (кг) и сохраните тренировку.</div>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = logs.slice(0, 6).map(log => {
+        const exSummary = (log.exercises || []).map(ex => {
+          const meta = [
+            ex.sets ? `${ex.sets} подх.` : '',
+            ex.reps ? `${ex.reps}` : '',
+            ex.weightKg ? `${ex.weightKg}` : '',
+            ex.resultNote ? `итог: ${ex.resultNote}` : ''
+          ].filter(Boolean).join(', ');
+          return `• <strong>${esc(ex.name)}</strong>${meta ? ` (${esc(meta)})` : ''}`;
+        }).join('<br/>');
+
+        return `
+          <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 13px;">📅 ${esc(log.date || '')}</strong>
+              <span class="pill sage">${(log.exercises || []).length} упр.</span>
+            </div>
+            <div style="font-size: 12px; line-height: 1.4;">${exSummary || 'Без списка упражнений'}</div>
+            ${log.comment ? `<div style="font-size: 11.5px; color: var(--khaki-dark); font-weight: 700;">💬 ${esc(log.comment)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function appendBlogSummaryToAnalytics() {
+      const autoBox = document.getElementById('autoAnalysisBox');
+      const grid = document.getElementById('analyticsBlogPlatformsGrid');
+      const pill = document.getElementById('analyticsBlogGrowthPill');
+      if (!autoBox && !grid) return;
+
+      const order = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
+      let totalDiff = 0;
+      const cardsHtml = [];
+
+      order.forEach(key => {
+        const p = state.blogPlatforms?.[key];
+        if (!p) return;
+        const vidDone = (p.videos30 || []).filter(Boolean).length;
+        const postDone = (p.posts30 || []).filter(Boolean).length;
+        const prevSubs = Number(p.prevSubscribers) || 0;
+        const currSubs = Number(p.currSubscribers) || 0;
+        const diff = currSubs - prevSubs;
+        totalDiff += diff;
+        const growth = formatGrowthLabel(diff);
+
+        const activeFmts = [];
+        if (p.formats?.story) activeFmts.push('Сторис');
+        if (p.formats?.post) activeFmts.push('Пост');
+        if (p.formats?.video) activeFmts.push('Видео');
+
+        cardsHtml.push(`
+          <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <strong style="font-size: 13.5px;">${esc(p.title)}</strong>
+              <span class="growth-badge ${growth.cls}">${esc(growth.text)}</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--brown-muted);">
+              Форматы: <strong>${esc(activeFmts.length ? activeFmts.join(', ') : 'не выбраны')}</strong>
+            </div>
+            <div style="font-size: 12px;">
+              🎬 Видео: <strong>${vidDone}/30</strong> · ✍️ Посты: <strong>${postDone}/30</strong>
+            </div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--brown);">
+              👥 Подписчики: было ${prevSubs} → стало ${currSubs}
+            </div>
+          </div>
+        `);
+      });
+
+      if (pill) {
+        const tf = formatGrowthLabel(totalDiff);
+        pill.textContent = `Общий ${tf.text.toLowerCase()}`;
+      }
+
+      if (grid) {
+        grid.innerHTML = cardsHtml.join('');
+      }
+
+      if (autoBox) {
+        const prev = document.getElementById('blogAnalyticsSummaryCard');
         if (prev) prev.remove();
-
-        const logs = window.state.fitnessLogs || [];
-        const latest = logs[0];
-        const usedEquip = (window.state.fitnessEquipment || []).filter(f => f.used).map(f => f.name);
-
+        const tf = formatGrowthLabel(totalDiff);
         const card = document.createElement('div');
-        card.id = 'fitnessAnalyticsSummaryCard';
+        card.id = 'blogAnalyticsSummaryCard';
         card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px;';
         card.innerHTML = `
-          <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">🏋️ Тренировки и фитнес (сохранено: ${logs.length}):</div>
-          <div style="font-size: 12.5px; color: var(--brown);">${latest
-            ? `Последняя тренировка ${esc(latest.date || '')}: ${(latest.exercises || []).length} упр.${latest.comment ? ` · Комментарий: «${esc(latest.comment)}»` : ''}`
-            : 'Сохраните тренировку во вкладке «Фитнес», чтобы здесь отображалась подробная сводка.'}</div>
-          ${usedEquip.length ? `<div style="font-size: 12px; color: var(--brown-muted); margin-top: 4px;">Задействованный инвентарь: ${esc(usedEquip.join(', '))}</div>` : ''}
+          <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">📝 Блог и площадки (сводка)</div>
+          <div style="font-size: 12.5px;">Суммарный прирост подписчиков по 5 площадкам: <strong>${esc(tf.text.replace('Прирост: ', ''))}</strong>.</div>
         `;
         autoBox.appendChild(card);
       }
+    }
 
-      function renderFitnessAnalyticsBlock() {
-        ensureFitnessState();
-        const grid = document.getElementById('analyticsFitnessGrid');
-        const pill = document.getElementById('analyticsFitnessPill');
-        if (!grid) return;
+    document.addEventListener('DOMContentLoaded', () => {
+      bindStaticEvents();
+      bindMealPrepEvents();
+      bindFitnessEvents();
+      bindPetsAndFlowersEvents();
+      bindMedCareTopWidgetEvents();
+      bindCollegeAttendanceEvents();
+      renderAllViews();
+      initHealthDateDefault();
+      renderAnalyticsView();
 
-        const logs = (window.state.fitnessLogs || []).slice(0, 10);
-        if (pill) pill.textContent = `${logs.length} / 10 тренировок`;
+      if (cloudConfig.autoSync) {
+        pullFromSupabase(true);
+      } else {
+        setSyncBadge('offline', '⚠️ Автосинхронизация выключена');
+      }
 
-        if (!logs.length) {
-          grid.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted); grid-column: 1 / -1;">Пока нет сохранённых тренировок в истории.</div>';
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && cloudConfig.autoSync && !isSyncingNow) {
+          pullFromSupabase(true);
+        }
+      });
+    });
+
+    /* ==================== MED CARE TOP WIDGET & COLLEGE ATTENDANCE ==================== */
+    function ensureMedCareAndCollegeState() {
+      if (!state.medCare || typeof state.medCare !== 'object') {
+        state.medCare = { doctors: [], analyses: [], checkups: [] };
+      }
+      if (!Array.isArray(state.medCare.doctors)) state.medCare.doctors = [];
+      if (!Array.isArray(state.medCare.analyses)) state.medCare.analyses = [];
+      if (!Array.isArray(state.medCare.checkups)) state.medCare.checkups = [];
+
+      if (!Array.isArray(state.collegeAttendance)) {
+        state.collegeAttendance = [];
+      }
+    }
+
+    function purgeExpiredCollegeHistory() {
+      ensureMedCareAndCollegeState();
+      const cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - 1);
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
+      const beforeLen = state.collegeAttendance.length;
+      state.collegeAttendance = state.collegeAttendance.filter(item => {
+        const d = String(item?.date || '');
+        if (!d) return true;
+        return d >= cutoffStr;
+      });
+      if (state.collegeAttendance.length !== beforeLen) {
+        saveState();
+      }
+    }
+
+    function getCollegeDayFromDateIso(dateIso) {
+      const parts = String(dateIso || '').split('-');
+      if (parts.length !== 3) return 'Чт';
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(dt.getTime())) return 'Чт';
+      return dt.getDay() === 5 ? 'Пт' : 'Чт';
+    }
+
+    function renderMedCareTopWidget() {
+      ensureMedCareAndCollegeState();
+      const blocks = [
+        { key: 'doctors', listId: 'medDoctorsList', countId: 'medDoctorsCountPill', dateId: 'medDoctorDate' },
+        { key: 'analyses', listId: 'medAnalysesList', countId: 'medAnalysesCountPill', dateId: 'medAnalysisDate' },
+        { key: 'checkups', listId: 'medCheckupsList', countId: 'medCheckupsCountPill', dateId: 'medCheckupDate' }
+      ];
+
+      const todayStr = getTodayDateString();
+      let totalCount = 0;
+
+      blocks.forEach(b => {
+        const dateInp = document.getElementById(b.dateId);
+        if (dateInp && !dateInp.value) dateInp.value = todayStr;
+
+        const items = state.medCare[b.key] || [];
+        totalCount += items.length;
+        const countEl = document.getElementById(b.countId);
+        if (countEl) countEl.textContent = String(items.length);
+
+        const wrap = document.getElementById(b.listId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+
+        if (!items.length) {
+          wrap.innerHTML = '<div style="font-size: 12px; color: var(--brown-muted);">Записей пока нет</div>';
           return;
         }
 
-        grid.innerHTML = logs.slice(0, 6).map(log => {
-          const exSummary = (log.exercises || [])
-            .map(e => `${e.name} (${e.sets || '—'}×${e.reps || '—'}${e.weightKg ? ', ' + e.weightKg + ' кг' : ''})`)
-            .join('; ');
-          return `
-            <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <strong style="font-size: 13px; color: var(--brown);">📅 ${esc(log.date || '')}</strong>
-                <span class="pill sage">${(log.exercises || []).length} упр.</span>
-              </div>
-              <div style="font-size: 12px; color: var(--brown);">${esc(exSummary || 'Упражнения без деталей')}</div>
-              ${log.comment ? `<div style="font-size: 11.5px; color: var(--khaki-dark); font-weight: 700;">💬 ${esc(log.comment)}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-      }
+        items.forEach(entry => {
+          const card = document.createElement('div');
+          card.className = 'task-item-row';
+          card.style.cssText = 'flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 0; background: var(--card-white);';
 
-      function bindFitnessEvents() {
-        const filterEl = document.getElementById('fitnessGroupFilter');
-        if (filterEl && !filterEl.dataset.boundFitFilter) {
-          filterEl.dataset.boundFitFilter = '1';
-          filterEl.addEventListener('change', renderFitnessCatalog);
-        }
+          const top = document.createElement('div');
+          top.style.cssText = 'display: flex; justify-content: space-between; align-items: center; gap: 6px;';
+          top.innerHTML = `<span class="pill sage">📅 ${esc(entry.date || '')}</span>`;
 
-        const clearBtn = document.getElementById('clearFitnessSelectionBtn');
-        if (clearBtn && !clearBtn.dataset.boundFitClear) {
-          clearBtn.dataset.boundFitClear = '1';
-          clearBtn.addEventListener('click', () => {
-            ensureFitnessState();
-            window.state.fitnessSelectedExercises = [];
-            window.state.fitnessWorkoutComment = '';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 0 4px;';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            state.medCare[b.key] = state.medCare[b.key].filter(x => x.id !== entry.id);
             saveState();
-            renderFitnessView();
-            showToast('Виджет тренировки очищен');
+            renderMedCareTopWidget();
           });
-        }
+          top.appendChild(delBtn);
 
-        const commentEl = document.getElementById('fitnessWorkoutCommentInput');
-        if (commentEl && !commentEl.dataset.boundFitComment) {
-          commentEl.dataset.boundFitComment = '1';
-          commentEl.addEventListener('input', () => {
-            ensureFitnessState();
-            window.state.fitnessWorkoutComment = commentEl.value;
-            saveState();
-          });
-        }
+          const titleEl = document.createElement('div');
+          titleEl.style.cssText = 'font-weight: 800; font-size: 13px; color: var(--brown);';
+          titleEl.textContent = entry.title || '';
 
-        const customForm = document.getElementById('addCustomExerciseForm');
-        if (customForm && !customForm.dataset.boundFitCustom) {
-          customForm.dataset.boundFitCustom = '1';
-          customForm.addEventListener('submit', e => {
+          const resEl = document.createElement('div');
+          resEl.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+          resEl.textContent = entry.result ? `Результат: ${entry.result}` : 'Результат не указан';
+
+          card.appendChild(top);
+          card.appendChild(titleEl);
+          card.appendChild(resEl);
+          wrap.appendChild(card);
+        });
+      });
+
+      const totalPill = document.getElementById('medCareTotalPill');
+      if (totalPill) totalPill.textContent = `${totalCount} записей`;
+    }
+
+    function bindMedCareTopWidgetEvents() {
+      ensureMedCareAndCollegeState();
+      const configs = [
+        { formId: 'addMedDoctorForm', key: 'doctors', dateId: 'medDoctorDate', whatId: 'medDoctorWhat', resId: 'medDoctorResult' },
+        { formId: 'addMedAnalysisForm', key: 'analyses', dateId: 'medAnalysisDate', whatId: 'medAnalysisWhat', resId: 'medAnalysisResult' },
+        { formId: 'addMedCheckupForm', key: 'checkups', dateId: 'medCheckupDate', whatId: 'medCheckupWhat', resId: 'medCheckupResult' }
+      ];
+
+      configs.forEach(cfg => {
+        const form = document.getElementById(cfg.formId);
+        if (form && !form.dataset.boundMed) {
+          form.dataset.boundMed = '1';
+          form.addEventListener('submit', e => {
             e.preventDefault();
-            ensureFitnessState();
-            const grp = document.getElementById('customExerciseGroupSelect')?.value || 'legs';
-            const nameInp = document.getElementById('customExerciseNameInput');
-            const eqInp = document.getElementById('customExerciseEquipInput');
-            const name = (nameInp?.value || '').trim();
-            const equip = (eqInp?.value || '').trim();
-            if (!name) return;
+            const dateVal = (document.getElementById(cfg.dateId)?.value || '').trim() || getTodayDateString();
+            const whatEl = document.getElementById(cfg.whatId);
+            const resEl = document.getElementById(cfg.resId);
+            const titleVal = (whatEl?.value || '').trim();
+            if (!titleVal) return;
 
-            window.state.customFitnessExercises.push({
-              id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              groupId: grp,
-              name,
-              equip
-            });
-            nameInp.value = '';
-            if (eqInp) eqInp.value = '';
-            saveState();
-            renderFitnessCatalog();
-            showToast('Своё упражнение добавлено в каталог');
-          });
-        }
-
-        const saveBtn = document.getElementById('saveFitnessWorkoutBtn');
-        if (saveBtn && !saveBtn.dataset.boundFitSave) {
-          saveBtn.dataset.boundFitSave = '1';
-          saveBtn.addEventListener('click', () => {
-            ensureFitnessState();
-            const selected = window.state.fitnessSelectedExercises || [];
-            const comment = (document.getElementById('fitnessWorkoutCommentInput')?.value || '').trim();
-            if (!selected.length && !comment) {
-              showToast('Добавьте хотя бы одно упражнение или комментарий перед сохранением');
-              return;
-            }
-
-            const dateVal = document.getElementById('fitnessDateInput')?.value || getTodayIso();
-            const usedEquip = (window.state.fitnessEquipment || []).filter(f => f.used).map(f => f.name);
-
-            const logEntry = {
-              id: 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            state.medCare[cfg.key].unshift({
+              id: 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
               date: dateVal,
-              exercises: selected.map(x => ({
-                name: x.name,
-                groupTitle: x.groupTitle,
-                sets: x.sets || '',
-                reps: x.reps || '',
-                weightKg: x.weightKg || '',
-                summary: x.summary || ''
-              })),
-              usedEquipment: usedEquip,
-              comment
-            };
-
-            window.state.fitnessLogs = [logEntry, ...(window.state.fitnessLogs || [])].slice(0, 10);
-            window.state.fitnessWorkoutComment = comment;
-            if (window.state.todayChecks) {
-              window.state.todayChecks.fitness30 = true;
-            }
-            if (typeof addPoints === 'function') {
-              addPoints(2, '(тренировка сохранена)');
-            } else {
-              saveState();
-            }
-            renderFitnessHistory10();
-            renderAnalyticsView();
-            showToast('Тренировка сохранена в историю (последние 10) и передана в анализ');
+              title: titleVal,
+              result: (resEl?.value || '').trim()
+            });
+            saveState();
+            renderMedCareTopWidget();
+            if (whatEl) whatEl.value = '';
+            if (resEl) resEl.value = '';
+            showToast('Запись сохранена');
           });
         }
+      });
+    }
+
+    function renderCollegeAttendanceView() {
+      purgeExpiredCollegeHistory();
+      ensureMedCareAndCollegeState();
+
+      const dateInp = document.getElementById('collegeLessonDate');
+      const daySel = document.getElementById('collegeDaySelect');
+      if (dateInp && !dateInp.value) {
+        dateInp.value = getTodayDateString();
+      }
+      if (daySel && dateInp && !dateInp.dataset.syncedDayOnce) {
+        dateInp.dataset.syncedDayOnce = '1';
+        daySel.value = getCollegeDayFromDateIso(dateInp.value);
       }
 
-      function initFitnessModule() {
-        ensureFitnessState();
-        bindFitnessEvents();
-        renderFitnessView();
+      const monthPill = document.getElementById('collegeCurrentMonthPill');
+      const monthLabel = new Date().toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+      if (monthPill) monthPill.textContent = `История за месяц · ${monthLabel}`;
+
+      const list = state.collegeAttendance || [];
+      let attendedPairs = 0;
+      let missedPairs = 0;
+      list.forEach(row => {
+        const pCnt = Math.max(1, Number(row.pairs) || 1);
+        if (row.attended) attendedPairs += pCnt;
+        else missedPairs += pCnt;
+      });
+      const attendedHours = attendedPairs * 2;
+      const missedHours = missedPairs * 2;
+
+      const statsEl = document.getElementById('collegeSummaryStats');
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="task-item-row" style="flex-direction: column; align-items: flex-start; margin-bottom: 0; background: var(--card-white);">
+            <span style="font-size: 11.5px; color: var(--brown-muted);">Посещено (Чт / Пт)</span>
+            <strong style="font-size: 16px; color: var(--khaki-dark);">${attendedPairs} пар (${attendedHours} ак. ч)</strong>
+          </div>
+          <div class="task-item-row" style="flex-direction: column; align-items: flex-start; margin-bottom: 0; background: var(--card-white);">
+            <span style="font-size: 11.5px; color: var(--brown-muted);">Пропущено / прогулы</span>
+            <strong style="font-size: 16px; color: var(--burgundy);">${missedPairs} пар (${missedHours} ак. ч)</strong>
+          </div>
+          <div class="task-item-row" style="flex-direction: column; align-items: flex-start; margin-bottom: 0; background: var(--card-white);">
+            <span style="font-size: 11.5px; color: var(--brown-muted);">Всего пар за месяц</span>
+            <strong style="font-size: 16px;">${attendedPairs + missedPairs} пар (${attendedHours + missedHours} ак. ч)</strong>
+          </div>
+        `;
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initFitnessModule);
-      } else {
-        initFitnessModule();
+      const wrap = document.getElementById('collegeAttendanceList');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      if (!list.length) {
+        wrap.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted);">Записей по посещению колледжа за текущий календарный месяц пока нет.</div>';
+        return;
       }
 
-      setTimeout(initFitnessModule, 160);
+      list.forEach(row => {
+        const pCnt = Math.max(1, Number(row.pairs) || 1);
+        const hCnt = pCnt * 2;
+        const item = document.createElement('div');
+        item.className = 'task-item-row';
+        item.style.background = row.attended ? 'var(--card-white)' : '#fdf4f6';
 
-      const prevRenderAllFn = window.renderAllViews;
-      if (typeof prevRenderAllFn === 'function') {
-        window.renderAllViews = function patchedRenderAllWithFitness(...args) {
-          const r = prevRenderAllFn.apply(this, args);
-          initFitnessModule();
-          return r;
-        };
-      }
+        const left = document.createElement('div');
+        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer;';
 
-      const prevRenderAnalyticsFn = window.renderAnalyticsView;
-      if (typeof prevRenderAnalyticsFn === 'function') {
-        window.renderAnalyticsView = function patchedRenderAnalyticsWithFitness(...args) {
-          const r = prevRenderAnalyticsFn.apply(this, args);
-          appendFitnessSummaryToAnalytics();
-          renderFitnessAnalyticsBlock();
-          return r;
-        };
-      }
-    })();
-
-  
-    /* ==================== ЕДИНАЯ СИНХРОНИЗАЦИЯ ДАТ ПЛАНА НА МЕСЯЦ / НЕДЕЛЮ / ДЕНЬ ==================== */
-    (function initUnifiedPlanDateSync() {
-      function toLocalIsoDate(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const d = String(dateObj.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-
-      function getCurrentWeekMondayToSunday() {
-        const now = new Date();
-        const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon..6=Sat
-        const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-        const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-        return {
-          startIso: toLocalIsoDate(monday),
-          endIso: toLocalIsoDate(sunday)
-        };
-      }
-
-      function getRussianWeekdayShort(isoDateStr) {
-        const parts = String(isoDateStr || '').split('-').map(Number);
-        if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return 'Пн';
-        const d = new Date(parts[0], parts[1] - 1, parts[2]);
-        const map = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-        return map[d.getDay()] || 'Пн';
-      }
-
-      window.schedulePlanEntry = function schedulePlanEntry(dateVal, timeVal, textVal) {
-        if (!window.state || !dateVal || !textVal) {
-          return { addedMonth: false, addedWeek: false, addedToday: false };
-        }
-        if (!Array.isArray(window.state.monthPlans)) window.state.monthPlans = [];
-        if (!Array.isArray(window.state.weekPlans)) window.state.weekPlans = [];
-        if (!Array.isArray(window.state.todayTasks)) window.state.todayTasks = [];
-
-        const cleanTime = String(timeVal || '').trim();
-        const formattedText = cleanTime ? `[${cleanTime}] ${textVal}` : textVal;
-        const planId = 'mp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-
-        window.state.monthPlans.push({
-          id: planId,
-          date: dateVal,
-          time: cleanTime,
-          text: textVal,
-          done: false
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = Boolean(row.attended);
+        cb.style.cssText = 'width: 18px; height: 18px; accent-color: var(--sage); cursor: pointer;';
+        cb.title = 'Поставить галочку: посетила пару';
+        cb.addEventListener('change', e => {
+          e.stopPropagation();
+          row.attended = cb.checked;
+          saveState();
+          renderCollegeAttendanceView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
         });
 
-        const weekRange = getCurrentWeekMondayToSunday();
-        let addedWeek = false;
-        if (dateVal >= weekRange.startIso && dateVal <= weekRange.endIso) {
-          window.state.weekPlans.push({
-            id: 'wp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            day: getRussianWeekdayShort(dateVal),
-            time: cleanTime,
-            text: formattedText,
-            monthPlanId: planId,
-            done: false
-          });
-          addedWeek = true;
-        }
+        const info = document.createElement('div');
+        info.style.cssText = 'display: flex; flex-wrap: wrap; align-items: center; gap: 6px;';
+        info.innerHTML = `
+          <span class="pill">${esc(row.date || '')}</span>
+          <span class="pill sage">${esc(row.day || 'Чт')}</span>
+          <strong style="font-size: 13px;">${esc(row.subject || '')}</strong>
+          <span class="pill">${pCnt} ${pCnt === 1 ? 'пара' : 'пары'} (${hCnt} ак. ч)</span>
+          <span class="pill ${row.attended ? 'sage' : 'burgundy'}">${row.attended ? '✓ Посетила' : '✕ Прогул / пропуск'}</span>
+        `;
 
-        const todayIso = toLocalIsoDate(new Date());
-        let addedToday = false;
-        if (dateVal === todayIso) {
-          window.state.todayTasks.unshift({
-            id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            title: formattedText,
-            time: cleanTime,
-            monthPlanId: planId,
-            done: false
-          });
-          addedToday = true;
-        }
+        left.addEventListener('click', e => {
+          if (e.target === cb) return;
+          row.attended = !row.attended;
+          saveState();
+          renderCollegeAttendanceView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
 
-        return { addedMonth: true, addedWeek, addedToday };
-      };
-    })();
+        left.appendChild(cb);
+        left.appendChild(info);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          state.collegeAttendance = state.collegeAttendance.filter(x => x.id !== row.id);
+          saveState();
+          renderCollegeAttendanceView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+
+        item.appendChild(left);
+        item.appendChild(delBtn);
+        wrap.appendChild(item);
+      });
+    }
+
+    function bindCollegeAttendanceEvents() {
+      ensureMedCareAndCollegeState();
+
+      const dateInp = document.getElementById('collegeLessonDate');
+      const daySel = document.getElementById('collegeDaySelect');
+      if (dateInp && daySel && !dateInp.dataset.boundCollegeDate) {
+        dateInp.dataset.boundCollegeDate = '1';
+        dateInp.addEventListener('change', () => {
+          if (dateInp.value) {
+            daySel.value = getCollegeDayFromDateIso(dateInp.value);
+          }
+        });
+      }
+
+      const form = document.getElementById('addCollegeSubjectForm');
+      if (form && !form.dataset.boundCollegeForm) {
+        form.dataset.boundCollegeForm = '1';
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          purgeExpiredCollegeHistory();
+          const dateVal = (document.getElementById('collegeLessonDate')?.value || '').trim() || getTodayDateString();
+          const dayVal = document.getElementById('collegeDaySelect')?.value || getCollegeDayFromDateIso(dateVal);
+          const subjEl = document.getElementById('collegeSubjectInput');
+          const pairsEl = document.getElementById('collegePairsCountInput');
+          const subjectVal = (subjEl?.value || '').trim();
+          if (!subjectVal) return;
+
+          const pairsVal = Math.max(1, Math.min(8, parseInt(pairsEl?.value, 10) || 1));
+          state.collegeAttendance.unshift({
+            id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            date: dateVal,
+            day: dayVal,
+            subject: subjectVal,
+            pairs: pairsVal,
+            attended: false
+          });
+          saveState();
+          renderCollegeAttendanceView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+          if (subjEl) subjEl.value = '';
+          if (pairsEl) pairsEl.value = '1';
+          showToast('Пара добавлена в учёт колледжа');
+        });
+      }
+
+      const resetBtn = document.getElementById('resetCollegeHistoryBtn');
+      if (resetBtn && !resetBtn.dataset.boundCollegeReset) {
+        resetBtn.dataset.boundCollegeReset = '1';
+        resetBtn.addEventListener('click', () => {
+          if (!confirm('Обнулить историю посещений колледжа?')) return;
+          state.collegeAttendance = [];
+          saveState();
+          renderCollegeAttendanceView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+          showToast('История посещения колледжа обнулена');
+        });
+      }
+    }
+
+    function renderCollegeAnalyticsBlock() {
+      purgeExpiredCollegeHistory();
+      ensureMedCareAndCollegeState();
+
+      const grid = document.getElementById('analyticsCollegeMonthsGrid');
+      const pill = document.getElementById('analyticsCollegeSummaryPill');
+      if (!grid) return;
+
+      const byMonth = {};
+      let grandAttendedPairs = 0;
+      let grandMissedPairs = 0;
+
+      (state.collegeAttendance || []).forEach(row => {
+        const dStr = String(row.date || '');
+        const ym = dStr.slice(0, 7) || getTodayDateString().slice(0, 7);
+        if (!byMonth[ym]) {
+          byMonth[ym] = { ym, attendedPairs: 0, missedPairs: 0, records: 0 };
+        }
+        const pCnt = Math.max(1, Number(row.pairs) || 1);
+        if (row.attended) {
+          byMonth[ym].attendedPairs += pCnt;
+          grandAttendedPairs += pCnt;
+        } else {
+          byMonth[ym].missedPairs += pCnt;
+          grandMissedPairs += pCnt;
+        }
+        byMonth[ym].records += 1;
+      });
+
+      if (pill) {
+        pill.textContent = `Посещено: ${grandAttendedPairs} пар (${grandAttendedPairs * 2} ч) · Прогулы: ${grandMissedPairs} пар (${grandMissedPairs * 2} ч)`;
+      }
+
+      const monthKeys = Object.keys(byMonth).sort((a, b) => b.localeCompare(a));
+      if (!monthKeys.length) {
+        grid.innerHTML = '<div style="font-size: 12.5px; color: var(--brown-muted); grid-column: 1 / -1;">Пока нет данных по посещению колледжа. Добавьте пары в разделе «Учёба и Книги».</div>';
+        return;
+      }
+
+      grid.innerHTML = monthKeys.map(ym => {
+        const mData = byMonth[ym];
+        const parts = ym.split('-');
+        let label = ym;
+        if (parts.length === 2) {
+          const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+          if (!Number.isNaN(dt.getTime())) {
+            label = dt.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+          }
+        }
+        const attH = mData.attendedPairs * 2;
+        const misH = mData.missedPairs * 2;
+        return `
+          <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 13.5px; text-transform: capitalize;">${esc(label)}</strong>
+              <span class="pill">${mData.records} зап.</span>
+            </div>
+            <div style="font-size: 12px; color: var(--khaki-dark); font-weight: 700;">✓ Посетила: ${mData.attendedPairs} пар (${attH} ак. ч)</div>
+            <div style="font-size: 12px; color: var(--burgundy); font-weight: 700;">✕ Пропустила / прогулы: ${mData.missedPairs} пар (${misH} ак. ч)</div>
+          </div>
+        `;
+      }).join('');
+    }
 
   </script>
 </body>
