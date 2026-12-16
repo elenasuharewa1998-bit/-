@@ -2219,6 +2219,17 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">📝 Блог и площадки (1–30 видео/посты и подписчики)</div>
+              <div class="card-subtitle">Сводка по всем 5 площадкам: ВК, Телеграм, Инстаграм, Тик-Ток и Макс</div>
+            </div>
+            <span class="pill sage" id="analyticsBlogGrowthPill">Прирост: 0</span>
+          </div>
+          <div id="analyticsBlogPlatformsGrid" class="grid-3"></div>
+        </div>
+
         <div class="grid-2">
           <div class="card">
             <div class="card-header-row">
@@ -2742,6 +2753,7 @@
           posts30: normalize30Array(rawP.posts30),
           prevSubscribers: Number.isFinite(Number(rawP.prevSubscribers)) ? Number(rawP.prevSubscribers) : 0,
           currSubscribers: Number.isFinite(Number(rawP.currSubscribers)) ? Number(rawP.currSubscribers) : 0,
+          subsHistory6m: Array.isArray(rawP.subsHistory6m) ? rawP.subsHistory6m.slice(-6) : [],
           updatedAt: String(rawP.updatedAt || '')
         };
       });
@@ -3528,9 +3540,18 @@
         delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
+          const formattedTarget = mp.time ? `[${mp.time}] ${mp.text}` : mp.text;
           state.monthPlans = state.monthPlans.filter(x => x.id !== mp.id);
-          state.weekPlans = state.weekPlans.filter(w => w.monthPlanId !== mp.id);
-          state.todayTasks = state.todayTasks.filter(t => t.monthPlanId !== mp.id);
+          state.weekPlans = state.weekPlans.filter(w => {
+            if (w.monthPlanId === mp.id) return false;
+            if (!w.monthPlanId && w.text === formattedTarget) return false;
+            return true;
+          });
+          state.todayTasks = state.todayTasks.filter(t => {
+            if (t.monthPlanId === mp.id) return false;
+            if (!t.monthPlanId && (t.title === formattedTarget || t.title === mp.text)) return false;
+            return true;
+          });
           saveState();
           renderTasksViews();
         });
@@ -4342,6 +4363,84 @@
       return { text: 'Прирост: 0', cls: 'flat' };
     }
 
+    function getLast6MonthKeys() {
+      const res = [];
+      const base = new Date();
+      base.setDate(1);
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(base.getFullYear(), base.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('ru-RU', { month: 'short', year: '2-digit' }).replace('.', '');
+        res.push({ ym, label });
+      }
+      return res;
+    }
+
+    function recordPlatformMonthSubs(p, subsCount, diffVal) {
+      if (!Array.isArray(p.subsHistory6m)) p.subsHistory6m = [];
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const label = now.toLocaleDateString('ru-RU', { month: 'short', year: '2-digit' }).replace('.', '');
+      const existingIdx = p.subsHistory6m.findIndex(x => x && x.ym === ym);
+      const record = { ym, label, count: subsCount, diff: diffVal };
+      if (existingIdx >= 0) {
+        p.subsHistory6m[existingIdx] = record;
+      } else {
+        p.subsHistory6m.push(record);
+      }
+      if (p.subsHistory6m.length > 6) {
+        p.subsHistory6m = p.subsHistory6m.slice(-6);
+      }
+    }
+
+    function buildTracker30Box(p, kind) {
+      const isVideo = kind === 'video';
+      const arr = isVideo ? (p.videos30 || Array(30).fill(false)) : (p.posts30 || Array(30).fill(false));
+      const doneCount = arr.filter(Boolean).length;
+
+      const box = document.createElement('div');
+      box.className = 'tracker-30-box';
+
+      const header = document.createElement('div');
+      header.className = 'tracker-30-header';
+      header.innerHTML = `<span>${isVideo ? '🎬 Видео (1–30)' : '✍️ Посты (1–30)'}: ${doneCount} / 30</span>`;
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'btn-soft';
+      resetBtn.style.cssText = 'padding: 2px 8px; font-size: 10.5px;';
+      resetBtn.textContent = 'Сбросить';
+      resetBtn.addEventListener('click', () => {
+        if (isVideo) p.videos30 = Array(30).fill(false);
+        else p.posts30 = Array(30).fill(false);
+        saveState();
+        renderBlogView();
+      });
+      header.appendChild(resetBtn);
+      box.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'tracker-30-grid';
+      for (let i = 0; i < 30; i++) {
+        const isChecked = Boolean(arr[i]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tracker-cell-btn ${isChecked ? (isVideo ? 'done-video' : 'done') : ''}`;
+        btn.textContent = String(i + 1);
+        btn.title = `${isVideo ? 'Видео' : 'Пост'} №${i + 1} — ${p.title}`;
+        btn.addEventListener('click', () => {
+          const nextVal = !arr[i];
+          arr[i] = nextVal;
+          if (nextVal) addPoints(1, `(${isVideo ? 'видео' : 'пост'} ${p.title})`);
+          else saveState();
+          renderBlogView();
+        });
+        grid.appendChild(btn);
+      }
+      box.appendChild(grid);
+      return box;
+    }
+
     function renderBlogView() {
       const order = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
       const grid = document.getElementById('blogPlatformsGrid');
@@ -4350,6 +4449,7 @@
       grid.innerHTML = '';
 
       let totalDiff = 0;
+      const months6 = getLast6MonthKeys();
 
       order.forEach(key => {
         const p = state.blogPlatforms[key];
@@ -4360,9 +4460,6 @@
         const diff = currSubs - prevSubs;
         totalDiff += diff;
         const growth = formatGrowthLabel(diff);
-
-        const videosDone = (p.videos30 || []).filter(Boolean).length;
-        const postsDone = (p.posts30 || []).filter(Boolean).length;
 
         const card = document.createElement('div');
         card.className = 'blog-platform-card';
@@ -4404,87 +4501,21 @@
         });
         card.appendChild(formatsWrap);
 
-        // 1..30 Videos Tracker
-        const vidBox = document.createElement('div');
-        vidBox.className = 'tracker-30-box';
-        const vidHeader = document.createElement('div');
-        vidHeader.className = 'tracker-30-header';
-        vidHeader.innerHTML = `<span>🎬 Видео (1–30): ${videosDone} / 30</span>`;
-        const vidReset = document.createElement('button');
-        vidReset.type = 'button';
-        vidReset.className = 'btn-soft';
-        vidReset.style.cssText = 'padding: 2px 8px; font-size: 10.5px;';
-        vidReset.textContent = 'Сбросить';
-        vidReset.addEventListener('click', () => {
-          p.videos30 = Array(30).fill(false);
-          saveState();
-          renderBlogView();
-        });
-        vidHeader.appendChild(vidReset);
-        vidBox.appendChild(vidHeader);
-
-        const vidGrid = document.createElement('div');
-        vidGrid.className = 'tracker-30-grid';
-        for (let i = 0; i < 30; i++) {
-          const isChecked = Boolean(p.videos30?.[i]);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `tracker-cell-btn ${isChecked ? 'done-video' : ''}`;
-          btn.textContent = String(i + 1);
-          btn.title = `Видео №${i + 1} — ${p.title}`;
-          btn.addEventListener('click', () => {
-            const nextVal = !p.videos30[i];
-            p.videos30[i] = nextVal;
-            if (nextVal) addPoints(1, `(видео ${p.title})`);
-            else saveState();
-            renderBlogView();
-          });
-          vidGrid.appendChild(btn);
+        // Platform-specific 1..30 trackers:
+        // - telegram: убираем видео, оставляем посты
+        // - tiktok: убираем посты, оставляем видео
+        // - max: убираем видео, оставляем посты
+        // - vk, instagram: видео и посты
+        if (key === 'telegram' || key === 'max') {
+          card.appendChild(buildTracker30Box(p, 'post'));
+        } else if (key === 'tiktok') {
+          card.appendChild(buildTracker30Box(p, 'video'));
+        } else {
+          card.appendChild(buildTracker30Box(p, 'video'));
+          card.appendChild(buildTracker30Box(p, 'post'));
         }
-        vidBox.appendChild(vidGrid);
-        card.appendChild(vidBox);
 
-        // 1..30 Posts Tracker
-        const postBox = document.createElement('div');
-        postBox.className = 'tracker-30-box';
-        const postHeader = document.createElement('div');
-        postHeader.className = 'tracker-30-header';
-        postHeader.innerHTML = `<span>✍️ Посты (1–30): ${postsDone} / 30</span>`;
-        const postReset = document.createElement('button');
-        postReset.type = 'button';
-        postReset.className = 'btn-soft';
-        postReset.style.cssText = 'padding: 2px 8px; font-size: 10.5px;';
-        postReset.textContent = 'Сбросить';
-        postReset.addEventListener('click', () => {
-          p.posts30 = Array(30).fill(false);
-          saveState();
-          renderBlogView();
-        });
-        postHeader.appendChild(postReset);
-        postBox.appendChild(postHeader);
-
-        const postGrid = document.createElement('div');
-        postGrid.className = 'tracker-30-grid';
-        for (let i = 0; i < 30; i++) {
-          const isChecked = Boolean(p.posts30?.[i]);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `tracker-cell-btn ${isChecked ? 'done' : ''}`;
-          btn.textContent = String(i + 1);
-          btn.title = `Пост №${i + 1} — ${p.title}`;
-          btn.addEventListener('click', () => {
-            const nextVal = !p.posts30[i];
-            p.posts30[i] = nextVal;
-            if (nextVal) addPoints(1, `(пост ${p.title})`);
-            else saveState();
-            renderBlogView();
-          });
-          postGrid.appendChild(btn);
-        }
-        postBox.appendChild(postGrid);
-        card.appendChild(postBox);
-
-        // Subscribers Statistics & Growth
+        // Subscribers Statistics, Growth & 6-Month History
         const subsBox = document.createElement('div');
         subsBox.className = 'subs-stats-box';
         subsBox.innerHTML = `
@@ -4520,9 +4551,11 @@
         saveSubsBtn.addEventListener('click', () => {
           const nextPrev = Math.max(0, parseInt(prevInp.value, 10) || 0);
           const nextCurr = Math.max(0, parseInt(currInp.value, 10) || 0);
+          const nextDiff = nextCurr - nextPrev;
           p.prevSubscribers = nextPrev;
           p.currSubscribers = nextCurr;
           p.updatedAt = new Date().toISOString().slice(0, 10);
+          recordPlatformMonthSubs(p, nextCurr, nextDiff);
           saveState();
           renderBlogView();
           showToast(`Статистика «${p.title}» обновлена`);
@@ -4534,6 +4567,41 @@
         subsForm.appendChild(currWrap);
         subsForm.appendChild(saveSubsBtn);
         subsBox.appendChild(subsForm);
+
+        // 6-month history block
+        const histMap = {};
+        (p.subsHistory6m || []).forEach(h => {
+          if (h && h.ym) histMap[h.ym] = h;
+        });
+
+        const histBox = document.createElement('div');
+        histBox.style.cssText = 'margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-sage);';
+        histBox.innerHTML = `<div style="font-size: 11px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 6px;">📊 История за последние 6 месяцев</div>`;
+
+        const histGrid = document.createElement('div');
+        histGrid.style.cssText = 'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;';
+
+        months6.forEach(m => {
+          const rec = histMap[m.ym];
+          const cell = document.createElement('div');
+          cell.style.cssText = 'background: #ffffff; border: 1px solid var(--border-warm); border-radius: 9px; padding: 5px 7px; font-size: 11px;';
+          if (rec) {
+            const dNum = Number(rec.diff) || 0;
+            const dStr = dNum > 0 ? `+${dNum}` : `${dNum}`;
+            cell.innerHTML = `
+              <div style="font-weight: 800; color: var(--brown);">${esc(m.label)}</div>
+              <div><strong>${Number(rec.count) || 0}</strong> <span style="color: ${dNum > 0 ? '#2f5e2b' : dNum < 0 ? 'var(--burgundy)' : 'var(--brown-muted)'}; font-weight: 700;">(${esc(dStr)})</span></div>
+            `;
+          } else {
+            cell.innerHTML = `
+              <div style="font-weight: 700; color: var(--brown-muted);">${esc(m.label)}</div>
+              <div style="color: var(--brown-muted);">—</div>
+            `;
+          }
+          histGrid.appendChild(cell);
+        });
+        histBox.appendChild(histGrid);
+        subsBox.appendChild(histBox);
 
         if (p.updatedAt) {
           const updNote = document.createElement('div');
@@ -4609,6 +4677,7 @@
         </div>
       `;
       appendFitnessSummaryToAnalytics();
+      appendBlogSummaryToAnalytics();
 
       document.getElementById('analyticsMetricsGrid').innerHTML = `
         <div class="task-item-row" style="flex-direction: column; align-items: flex-start;">
@@ -5446,7 +5515,10 @@
       const uid = 'mp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       state.monthPlans.push({ id: uid, date, time, text, done: false });
 
-      const targetDate = new Date(date + 'T00:00:00');
+      const parts = date.split('-').map(Number);
+      const targetDate = parts.length === 3
+        ? new Date(parts[0], parts[1] - 1, parts[2])
+        : new Date(date + 'T00:00:00');
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const dayOfWeek = (todayStart.getDay() + 6) % 7;
@@ -5879,6 +5951,88 @@
         ${lastLog && lastLog.comment ? `<div style="margin-top: 6px; font-size: 12px; color: var(--brown);"><strong>Комментарий:</strong> ${esc(lastLog.comment)}</div>` : ''}
       `;
       autoBox.appendChild(card);
+    }
+
+    function appendBlogSummaryToAnalytics() {
+      const order = ['vk', 'telegram', 'instagram', 'tiktok', 'max'];
+      const platforms = state.blogPlatforms || {};
+      let totalVideos = 0;
+      let totalPosts = 0;
+      let totalDiff = 0;
+      let totalCurr = 0;
+
+      order.forEach(key => {
+        const p = platforms[key] || {};
+        if (key !== 'telegram' && key !== 'max') {
+          totalVideos += (p.videos30 || []).filter(Boolean).length;
+        }
+        if (key !== 'tiktok') {
+          totalPosts += (p.posts30 || []).filter(Boolean).length;
+        }
+        const prev = Number(p.prevSubscribers) || 0;
+        const curr = Number(p.currSubscribers) || 0;
+        totalDiff += (curr - prev);
+        totalCurr += curr;
+      });
+
+      const autoBox = document.getElementById('autoAnalysisBox');
+      if (autoBox) {
+        const prevCard = document.getElementById('blogAnalyticsSummaryCard');
+        if (prevCard) prevCard.remove();
+
+        const fmtTotal = formatGrowthLabel(totalDiff);
+        const card = document.createElement('div');
+        card.id = 'blogAnalyticsSummaryCard';
+        card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px;';
+        card.innerHTML = `
+          <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">📝 Блог и площадки (анализ)</div>
+          <div style="font-size: 13px;">Отмечено видео: <strong>${totalVideos}</strong> · Постов: <strong>${totalPosts}</strong> · Подписчиков всего: <strong>${totalCurr}</strong> · <strong>${esc(fmtTotal.text)}</strong></div>
+        `;
+        autoBox.appendChild(card);
+      }
+
+      const pill = document.getElementById('analyticsBlogGrowthPill');
+      if (pill) {
+        const fmt = formatGrowthLabel(totalDiff);
+        pill.textContent = `Общий ${fmt.text.toLowerCase()} · ${totalVideos} видео / ${totalPosts} постов`;
+      }
+
+      const grid = document.getElementById('analyticsBlogPlatformsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = order.map(key => {
+        const p = platforms[key] || { title: key.toUpperCase(), formats: {}, videos30: [], posts30: [], prevSubscribers: 0, currSubscribers: 0 };
+        const showVid = key !== 'telegram' && key !== 'max';
+        const showPost = key !== 'tiktok';
+        const vCnt = (p.videos30 || []).filter(Boolean).length;
+        const pCnt = (p.posts30 || []).filter(Boolean).length;
+        const prev = Number(p.prevSubscribers) || 0;
+        const curr = Number(p.currSubscribers) || 0;
+        const diff = curr - prev;
+        const fmt = formatGrowthLabel(diff);
+        const activeFmts = [
+          p.formats?.story ? 'Сторис' : '',
+          p.formats?.post ? 'Пост' : '',
+          p.formats?.video ? 'Видео' : ''
+        ].filter(Boolean).join(', ') || 'форматы не выбраны';
+
+        const countsLine = [
+          showVid ? `🎬 Видео: <strong>${vCnt} / 30</strong>` : '',
+          showPost ? `✍️ Посты: <strong>${pCnt} / 30</strong>` : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <div class="task-item-row" style="flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <strong style="font-size: 14px;">${esc(p.title)}</strong>
+              <span class="growth-badge ${fmt.cls}">${esc(fmt.text)}</span>
+            </div>
+            <div style="font-size: 12px; color: var(--brown-muted);">Форматы: ${esc(activeFmts)}</div>
+            <div style="font-size: 12px;">${countsLine}</div>
+            <div style="font-size: 12px; color: var(--brown-muted);">Подписчики: было <strong>${prev}</strong> → стало <strong>${curr}</strong></div>
+          </div>
+        `;
+      }).join('');
     }
 
     function bindFitnessEvents() {
