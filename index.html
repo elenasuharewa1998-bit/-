@@ -2918,10 +2918,15 @@
 
           const left = document.createElement('div');
           left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer;';
-          left.innerHTML = `
-            <span class="check-circle ${t.done ? 'checked' : ''}" style="width: 21px; height: 21px; font-size: 11px;">${t.done ? '✓' : ''}</span>
-            <span class="task-label" style="word-break: break-word;">${esc(t.title)}</span>
-          `;
+        const rawTaskTitle = String(t.title || t.text || '');
+        const taskMatch = !t.time ? rawTaskTitle.match(/^\[(\d{1,2}:\d{2})\]\s*(.*)$/) : null;
+        const taskTime = t.time || (taskMatch ? taskMatch[1] : '');
+        const cleanTaskTitle = taskMatch ? taskMatch[2] : rawTaskTitle;
+        left.innerHTML = `
+          <span class="check-circle ${t.done ? 'checked' : ''}" style="width: 21px; height: 21px; font-size: 11px;">${t.done ? '✓' : ''}</span>
+          ${taskTime ? `<span class="pill sage">🕒 ${esc(taskTime)}</span>` : ''}
+          <span class="task-label" style="word-break: break-word;">${esc(cleanTaskTitle)}</span>
+        `;
           left.addEventListener('click', () => {
             t.done = !t.done;
             if (t.done) addPoints(1);
@@ -3002,10 +3007,15 @@
         row.className = `task-item-row ${wp.done ? 'completed' : ''}`;
         const left = document.createElement('div');
         left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
+        const rawWeekText = String(wp.text || '');
+        const weekMatch = !wp.time ? rawWeekText.match(/^\[(\d{1,2}:\d{2})\]\s*(.*)$/) : null;
+        const weekTime = wp.time || (weekMatch ? weekMatch[1] : '');
+        const cleanWeekText = weekMatch ? weekMatch[2] : rawWeekText;
         left.innerHTML = `
           <span class="check-circle ${wp.done ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${wp.done ? '✓' : ''}</span>
           <span class="pill sage">${esc(wp.day)}</span>
-          <span class="task-label">${esc(wp.text)}</span>
+          ${weekTime ? `<span class="pill sage">🕒 ${esc(weekTime)}</span>` : ''}
+          <span class="task-label">${esc(cleanWeekText)}</span>
         `;
         left.addEventListener('click', () => {
           wp.done = !wp.done;
