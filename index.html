@@ -4161,11 +4161,14 @@
         }
 
         if (!isNaN(targetDate.getTime()) && targetDate.getTime() === todayStart.getTime()) {
-          if (Array.isArray(state.tasks)) {
-            state.tasks.push({ id: 't' + Date.now() + '_m', text: formattedText, done: false });
-          } else if (Array.isArray(state.dailyTasks)) {
-            state.dailyTasks.push({ id: 't' + Date.now() + '_m', text: formattedText, done: false });
+          if (!Array.isArray(state.todayTasks)) {
+            state.todayTasks = [];
           }
+          state.todayTasks.push({
+            id: 't' + Date.now() + '_m',
+            title: formattedText,
+            done: false
+          });
         }
 
         inp.value = '';
