@@ -1299,51 +1299,7 @@
   </div>
 </div>
 
-<script>
-(function () {
-  const STORAGE_KEY = "my_life_meals_plan_v1";
-  const fields = {
-    breakfast: document.getElementById("mealBreakfastInput"),
-    lunch: document.getElementById("mealLunchInput"),
-    dinner: document.getElementById("mealDinnerInput")
-  };
-  const badge = document.getElementById("mealPrepSavedBadge");
 
-  function loadMealsPlan() {
-    try {
-      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      Object.keys(fields).forEach((key) => {
-        if (fields[key] && typeof data[key] === "string") {
-          fields[key].value = data[key];
-        }
-      });
-    } catch (_) {}
-  }
-
-  function saveMealsPlan() {
-    const payload = {
-      breakfast: fields.breakfast ? fields.breakfast.value : "",
-      lunch: fields.lunch ? fields.lunch.value : "",
-      dinner: fields.dinner ? fields.dinner.value : "",
-      updatedAt: new Date().toISOString()
-    };
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      if (badge) {
-        const hm = new Date().toTimeString().slice(0, 5);
-        badge.textContent = "Сохранено в " + hm;
-      }
-    } catch (_) {
-      if (badge) badge.textContent = "Ошибка сохранения";
-    }
-  }
-
-  loadMealsPlan();
-  Object.values(fields).forEach((input) => {
-    if (input) input.addEventListener("input", saveMealsPlan);
-  });
-})();
-</script>
             <!-- Focus Timer & Weekly Habit Matrix -->
             <div class="mid-row-grid">
               <div class="card">
@@ -1699,7 +1655,7 @@
 
       <!-- ==================== 4. ЗДОРОВЬЕ И УХОД ==================== -->
       <section id="tab-health" class="view-section">
-        <div class="grid-2">
+        <div>
           <!-- Supplements, Sleep & Well-being Log -->
           <div class="card">
             <div class="card-header-row">
@@ -1753,33 +1709,33 @@
             </div>
           </div>
 
-          <!-- Home Fitness & MFR Inventory -->
-          <div class="card">
-            <div class="card-header-row">
-              <div>
-                <div class="card-title">🏋️‍♀️ Домашний фитнес и МФР</div>
-                <div class="card-subtitle">Отмечайте инвентарь, который задействовали сегодня</div>
-              </div>
-              <span class="pill sage" id="fitnessEquipCountPill">0 поз.</span>
-            </div>
-
-            <form id="addFitnessEquipForm" style="display: flex; gap: 6px; margin-bottom: 10px;">
-              <input type="text" id="newFitnessEquipInput" class="input-field" placeholder="Добавить тренажёр или инвентарь..." required />
-              <button type="submit" class="btn-sage">+</button>
-            </form>
-
-            <div id="fitnessInventoryList" style="max-height: 430px; overflow-y: auto; padding-right: 4px;"></div>
-          </div>
         </div>
 
-        <!-- Monthly Home Care & Procedures Schedule -->
+        <!-- Monthly Home Care & Procedures Schedule with "+" & Planned Date Widget -->
         <div class="card" style="margin-top: 16px;">
           <div class="card-header-row">
             <div>
               <div class="card-title">✨ Домашний уход и процедуры на месяц</div>
-              <div class="card-subtitle">Регулярные ритуалы красоты и восстановления</div>
+              <div class="card-subtitle">Нажмите «+» у процедуры, чтобы запланировать дату — запись сразу добавится в план на месяц и на сегодня (если дата сегодня)</div>
             </div>
             <span class="pill sage" id="proceduresSummaryPill">0 / 0</span>
+          </div>
+
+          <!-- Виджет планируемой даты выбранной процедуры -->
+          <div id="carePlanDateWidget" class="card-sage" style="display: none; border: 1.5px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+              <div>
+                <div style="font-size: 11px; font-weight: 800; color: var(--khaki-dark); text-transform: uppercase;">📅 Виджет планирования ухода</div>
+                <div id="carePlanWidgetTitle" style="font-size: 14px; font-weight: 800; color: var(--brown); margin-top: 2px;">Процедура</div>
+              </div>
+              <button type="button" class="btn-soft" id="carePlanWidgetCloseBtn" style="padding: 4px 10px; font-size: 12px;">✕ Закрыть</button>
+            </div>
+            <form id="carePlanWidgetForm" style="display: grid; grid-template-columns: 160px 125px 1fr auto; gap: 8px; align-items: center;">
+              <input type="date" id="carePlanDateInput" class="input-field" required />
+              <input type="time" id="carePlanTimeInput" class="input-field" title="Время (необязательно)" />
+              <input type="text" id="carePlanNoteInput" class="input-field" placeholder="Заметка к уходу (необязательно)..." />
+              <button type="submit" class="btn-sage">Запланировать в месяц и день</button>
+            </form>
           </div>
 
           <form id="addProcedureForm" style="display: flex; gap: 8px; margin-bottom: 14px;">
@@ -1866,6 +1822,24 @@
             <span class="pill sage" id="fitnessHistoryCountPill">0 / 10</span>
           </div>
           <div id="fitnessHistoryList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;"></div>
+        </div>
+      
+        <!-- 4. Инвентарь (перенесён из Здоровья и Ухода в самый низ Фитнеса) -->
+        <div class="card" id="fitnessInventoryCard" style="margin-top: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">Инвентарь</div>
+              <div class="card-subtitle">Домашний фитнес и МФР · Отмечайте инвентарь, который задействовали сегодня · <span id="fitnessEquipUsedSummary">Задействовано: 0</span></div>
+            </div>
+            <span class="pill sage" id="fitnessEquipCountPill">0 поз.</span>
+          </div>
+
+          <form id="addFitnessEquipForm" style="display: flex; gap: 6px; margin-bottom: 10px;">
+            <input type="text" id="newFitnessEquipInput" class="input-field" placeholder="Добавить тренажёр или инвентарь..." required />
+            <button type="submit" class="btn-sage">+</button>
+          </form>
+
+          <div id="fitnessInventoryList" style="max-height: 430px; overflow-y: auto; padding-right: 4px;"></div>
         </div>
       </section>
 
@@ -3580,7 +3554,69 @@
       renderProceduresView();
     }
 
+    let selectedCareProcedureId = null;
+
+    function openCarePlanWidget(proc) {
+      selectedCareProcedureId = proc.id;
+      const widget = document.getElementById('carePlanDateWidget');
+      const titleEl = document.getElementById('carePlanWidgetTitle');
+      const dateEl = document.getElementById('carePlanDateInput');
+      const timeEl = document.getElementById('carePlanTimeInput');
+      const noteEl = document.getElementById('carePlanNoteInput');
+      if (!widget || !titleEl || !dateEl) return;
+
+      titleEl.textContent = `✨ ${proc.name}`;
+      if (!dateEl.value) {
+        dateEl.value = new Date().toISOString().slice(0, 10);
+      }
+      if (timeEl) timeEl.value = '';
+      if (noteEl) noteEl.value = '';
+      widget.style.display = 'block';
+      dateEl.focus();
+    }
+
+    function bindCarePlanWidgetEvents() {
+      const widget = document.getElementById('carePlanDateWidget');
+      const closeBtn = document.getElementById('carePlanWidgetCloseBtn');
+      const form = document.getElementById('carePlanWidgetForm');
+      if (closeBtn && widget && !closeBtn.dataset.bound) {
+        closeBtn.dataset.bound = '1';
+        closeBtn.addEventListener('click', () => {
+          selectedCareProcedureId = null;
+          widget.style.display = 'none';
+        });
+      }
+      if (form && !form.dataset.bound) {
+        form.dataset.bound = '1';
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const proc = state.procedures.find(x => x.id === selectedCareProcedureId);
+          const dateVal = (document.getElementById('carePlanDateInput')?.value || '').trim();
+          const timeVal = (document.getElementById('carePlanTimeInput')?.value || '').trim();
+          const noteVal = (document.getElementById('carePlanNoteInput')?.value || '').trim();
+          if (!proc || !dateVal) return;
+
+          const fullText = `✨ Уход: ${proc.name}${noteVal ? ` (${noteVal})` : ''}`;
+          const res = schedulePlanEntry(dateVal, timeVal, fullText);
+          if (proc) {
+            proc.plannedDate = dateVal;
+            if (timeVal) proc.plannedTime = timeVal;
+          }
+          saveState();
+          renderAllViews();
+          if (widget) widget.style.display = 'none';
+          selectedCareProcedureId = null;
+          showToast(
+            res && res.addedToday
+              ? `«${proc.name}» добавлено в план на месяц и на сегодня!`
+              : `«${proc.name}» запланировано на ${dateVal} (добавлено в план на месяц)`
+          );
+        });
+      }
+    }
+
     function renderProceduresView() {
+      bindCarePlanWidgetEvents();
       const doneCnt = state.procedures.filter(p => p.done).length;
       document.getElementById('proceduresSummaryPill').textContent = `${doneCnt} / ${state.procedures.length}`;
       const wrap = document.getElementById('proceduresList');
@@ -3589,10 +3625,11 @@
         const row = document.createElement('div');
         row.className = `task-item-row ${p.done ? 'completed' : ''}`;
         const left = document.createElement('div');
-        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
+        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer;';
         left.innerHTML = `
           <span class="check-circle ${p.done ? 'checked' : ''}" style="width: 21px; height: 21px; font-size: 11px;">${p.done ? '✓' : ''}</span>
-          <span class="task-label">${esc(p.name)}</span>
+          <span class="task-label" style="word-break: break-word;">${esc(p.name)}</span>
+          ${p.plannedDate ? `<span class="pill sage">📅 ${esc(p.plannedDate)}</span>` : ''}
         `;
         left.addEventListener('click', () => {
           p.done = !p.done;
@@ -3600,17 +3637,36 @@
           else saveState();
           renderProceduresView();
         });
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display: flex; align-items: center; gap: 5px; flex-shrink: 0;';
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'btn-sage';
+        plusBtn.style.cssText = 'padding: 3px 9px; font-size: 13px; font-weight: 800;';
+        plusBtn.textContent = '+';
+        plusBtn.title = 'Выбрать дату и добавить в план на месяц и день';
+        plusBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          openCarePlanWidget(p);
+        });
+
         const del = document.createElement('button');
         del.type = 'button';
-        del.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+        del.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 5px;';
         del.textContent = '✕';
-        del.addEventListener('click', () => {
+        del.addEventListener('click', ev => {
+          ev.stopPropagation();
           state.procedures = state.procedures.filter(x => x.id !== p.id);
           saveState();
           renderProceduresView();
         });
+
+        actions.appendChild(plusBtn);
+        actions.appendChild(del);
         row.appendChild(left);
-        row.appendChild(del);
+        row.appendChild(actions);
         wrap.appendChild(row);
       });
     }
@@ -4048,6 +4104,7 @@
       renderBooksList();
       renderMoviesList();
       renderBlogView();
+      syncMealPrepInputsFromState();
     }
 
     function bindStaticEvents() {
@@ -4243,43 +4300,7 @@
         const text = inp.value.trim();
         if (!date || !text) return;
 
-        const monthId = 'mp' + Date.now();
-        state.monthPlans.push({ id: monthId, date, time, text, done: false });
-
-        const targetDate = new Date(date + 'T00:00:00');
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const dayOfWeek = (todayStart.getDay() + 6) % 7;
-        const weekStart = new Date(todayStart);
-        weekStart.setDate(todayStart.getDate() - dayOfWeek);
-        const weekEnd = new Date(weekStart);
-        weekEnd.setDate(weekStart.getDate() + 6);
-
-        const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-        const dayLabel = dayNames[targetDate.getDay()] || date;
-        const formattedText = time ? `[${time}] ${text}` : text;
-
-        if (!isNaN(targetDate.getTime()) && targetDate >= weekStart && targetDate <= weekEnd) {
-          state.weekPlans.push({
-            id: 'wp' + Date.now() + '_m',
-            monthPlanId: monthId,
-            day: dayLabel,
-            text: formattedText,
-            done: false
-          });
-        }
-
-        if (!isNaN(targetDate.getTime()) && targetDate.getTime() === todayStart.getTime()) {
-          if (!Array.isArray(state.todayTasks)) {
-            state.todayTasks = [];
-          }
-          state.todayTasks.push({
-            id: 't' + Date.now() + '_m',
-            monthPlanId: monthId,
-            title: formattedText,
-            done: false
-          });
-        }
+        schedulePlanEntry(date, time, text);
 
         inp.value = '';
         if (timeEl) timeEl.value = '';
@@ -4421,7 +4442,7 @@
         state.fitnessEquipment.unshift({ id: 'fe' + Date.now(), name: inp.value.trim(), used: false });
         inp.value = '';
         saveState();
-        renderHealthView();
+        renderFitnessInventoryList();
       });
 
       document.getElementById('addProcedureForm').addEventListener('submit', e => {
@@ -4533,6 +4554,7 @@
       initHealthDateDefault();
       bindStaticEvents();
       bindFitnessEvents();
+      bindMealPrepStateSync();
       renderAllViews();
       renderFitnessView();
       if (cloudConfig.autoSync) {
@@ -4641,12 +4663,68 @@
       }
     ];
 
+
+    function schedulePlanEntry(dateStr, timeStr, rawText) {
+      const date = String(dateStr || '').trim();
+      const time = String(timeStr || '').trim();
+      const text = String(rawText || '').trim();
+      if (!date || !text) return null;
+
+      if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
+      if (!Array.isArray(state.weekPlans)) state.weekPlans = [];
+      if (!Array.isArray(state.todayTasks)) state.todayTasks = [];
+
+      const uid = 'mp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.monthPlans.push({ id: uid, date, time, text, done: false });
+
+      const targetDate = new Date(date + 'T00:00:00');
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dayOfWeek = (todayStart.getDay() + 6) % 7;
+      const weekStart = new Date(todayStart);
+      weekStart.setDate(todayStart.getDate() - dayOfWeek);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+
+      const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const dayLabel = dayNames[targetDate.getDay()] || date;
+      const formattedText = time ? `[${time}] ${text}` : text;
+
+      if (!isNaN(targetDate.getTime()) && targetDate >= weekStart && targetDate <= weekEnd) {
+        state.weekPlans.push({
+          id: 'wp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          monthPlanId: uid,
+          day: dayLabel,
+          text: formattedText,
+          done: false
+        });
+      }
+
+      if (!isNaN(targetDate.getTime()) && targetDate.getTime() === todayStart.getTime()) {
+        state.todayTasks.push({
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          monthPlanId: uid,
+          title: formattedText,
+          done: false
+        });
+      }
+
+      return { id: uid, addedToday: !isNaN(targetDate.getTime()) && targetDate.getTime() === todayStart.getTime() };
+    }
+
     function ensureFitnessState() {
       if (!Array.isArray(state.fitnessLogs)) state.fitnessLogs = [];
       if (!Array.isArray(state.activeWorkout)) state.activeWorkout = [];
       if (!Array.isArray(state.customExercises)) state.customExercises = [];
       if (typeof state.fitnessComment !== 'string') state.fitnessComment = '';
       // Migrate legacy fitnessDraft selected items if activeWorkout is empty
+      if (!state.mealPrep) {
+        try {
+          const legacyMp = JSON.parse(localStorage.getItem('my_life_meals_plan_v1') || 'null');
+          if (legacyMp && typeof legacyMp === 'object') state.mealPrep = legacyMp;
+        } catch (_) {}
+      }
+      if (!state.mealPrep) state.mealPrep = { breakfast: '', lunch: '', dinner: '', updatedAt: '' };
       if (!state.activeWorkout.length && state.fitnessDraft && typeof state.fitnessDraft === 'object') {
         FITNESS_CATALOG.forEach(group => {
           group.exercises.forEach((exText, idx) => {
@@ -4738,6 +4816,97 @@
           updateFitnessSelectedCount();
           renderActiveWorkoutWidget();
         });
+      });
+    }
+
+
+    function renderFitnessInventoryList() {
+      const countPill = document.getElementById('fitnessEquipCountPill');
+      const usedSummary = document.getElementById('fitnessEquipUsedSummary');
+      const fitWrap = document.getElementById('fitnessInventoryList');
+      if (!fitWrap) return;
+
+      const total = state.fitnessEquipment.length;
+      const usedCount = state.fitnessEquipment.filter(i => i.used).length;
+      if (countPill) countPill.textContent = `${total} поз.`;
+      if (usedSummary) usedSummary.textContent = `Задействовано: ${usedCount} из ${total}`;
+
+      fitWrap.innerHTML = '';
+      state.fitnessEquipment.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'task-item-row';
+        row.style.background = item.used ? 'var(--card-sage)' : 'var(--bg-cream)';
+
+        const left = document.createElement('div');
+        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
+        left.innerHTML = `
+          <span class="check-circle ${item.used ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${item.used ? '✓' : ''}</span>
+          <span style="font-size: 12.5px;">${esc(item.name)}</span>
+        `;
+        left.addEventListener('click', () => {
+          item.used = !item.used;
+          if (item.used) addPoints(1);
+          else saveState();
+          renderFitnessInventoryList();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+        del.textContent = '✕';
+        del.addEventListener('click', () => {
+          state.fitnessEquipment = state.fitnessEquipment.filter(x => x.id !== item.id);
+          saveState();
+          renderFitnessInventoryList();
+        });
+
+        row.appendChild(left);
+        row.appendChild(del);
+        fitWrap.appendChild(row);
+      });
+    }
+
+    function syncMealPrepInputsFromState() {
+      const mp = state.mealPrep || {};
+      const b = document.getElementById('mealBreakfastInput');
+      const l = document.getElementById('mealLunchInput');
+      const d = document.getElementById('mealDinnerInput');
+      const badge = document.getElementById('mealPrepSavedBadge');
+      if (b && document.activeElement !== b && typeof mp.breakfast === 'string') b.value = mp.breakfast;
+      if (l && document.activeElement !== l && typeof mp.lunch === 'string') l.value = mp.lunch;
+      if (d && document.activeElement !== d && typeof mp.dinner === 'string') d.value = mp.dinner;
+      if (badge && mp.updatedAt) {
+        badge.textContent = 'Синхронизировано · ' + new Date(mp.updatedAt).toTimeString().slice(0, 5);
+      }
+    }
+
+    function bindMealPrepStateSync() {
+      const b = document.getElementById('mealBreakfastInput');
+      const l = document.getElementById('mealLunchInput');
+      const d = document.getElementById('mealDinnerInput');
+      const badge = document.getElementById('mealPrepSavedBadge');
+      const onChange = () => {
+        const nowIso = new Date().toISOString();
+        state.mealPrep = {
+          breakfast: b ? b.value : '',
+          lunch: l ? l.value : '',
+          dinner: d ? d.value : '',
+          updatedAt: nowIso
+        };
+        try {
+          localStorage.setItem('my_life_meals_plan_v1', JSON.stringify(state.mealPrep));
+        } catch (_) {}
+        saveState();
+        if (badge) badge.textContent = 'Сохранено в ' + new Date().toTimeString().slice(0, 5);
+      };
+      [b, l, d].forEach(inp => {
+        if (inp && !inp.dataset.boundSync) {
+          inp.dataset.boundSync = '1';
+          inp.addEventListener('input', onChange);
+        }
       });
     }
 
@@ -4836,6 +5005,7 @@
       updateFitnessSelectedCount();
       renderActiveWorkoutWidget();
       renderFitnessHistory();
+      renderFitnessInventoryList();
     }
 
     function renderFitnessHistory() {
@@ -4934,8 +5104,8 @@
       card.id = 'fitnessAnalyticsSummaryCard';
       card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px;';
       card.innerHTML = `
-        <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">🏋️ Фитнес (анализ последних 10 тренировок)</div>
-        <div style="font-size: 13px; margin-bottom: 6px;">Тренировок в истории: <strong>${totalWorkouts}</strong> · Всего упражнений: <strong>${totalExercises}</strong></div>
+        <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">🏋️ Фитнес и Инвентарь (анализ)</div>
+        <div style="font-size: 13px; margin-bottom: 6px;">Тренировок в истории: <strong>${totalWorkouts}</strong> · Всего упражнений: <strong>${totalExercises}</strong> · Инвентарь задействован: <strong>${(state.fitnessEquipment || []).filter(x => x.used).length} / ${(state.fitnessEquipment || []).length}</strong></div>
         ${lastItemsHtml ? `<div style="font-size: 12px; color: var(--brown-muted); margin-bottom: 4px;">Последняя тренировка (${esc(lastLog.date || '')}):</div><ul style="padding-left: 18px; margin: 0; font-size: 12.5px;">${lastItemsHtml}</ul>` : '<div style="font-size: 12px; color: var(--brown-muted);">Сохранённые тренировки, подходы, вес и комментарии автоматически анализируются здесь.</div>'}
         ${lastLog && lastLog.comment ? `<div style="margin-top: 6px; font-size: 12px; color: var(--brown);"><strong>Комментарий:</strong> ${esc(lastLog.comment)}</div>` : ''}
       `;
@@ -4972,10 +5142,20 @@
             result: (it.result || '').trim()
           }));
 
+          const usedEquipNames = (state.fitnessEquipment || []).filter(x => x.used).map(x => x.name);
+          const shortExList = snapshotItems.map(it => String(it.exercise || '').split('—')[0].trim()).filter(Boolean);
+          const planSummaryText = [
+            `🏋️ Тренировка: ${shortExList.slice(0, 3).join(', ')}${shortExList.length > 3 ? ` (+${shortExList.length - 3})` : ''}`,
+            usedEquipNames.length ? `Инвентарь: ${usedEquipNames.join(', ')}` : ''
+          ].filter(Boolean).join(' · ');
+
+          const schedRes = schedulePlanEntry(dateVal, '', planSummaryText);
+
           state.fitnessLogs.push({
             id: 'fit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             date: dateVal,
             items: snapshotItems,
+            equipment: usedEquipNames,
             comment: commentVal
           });
 
@@ -4992,11 +5172,16 @@
 
           addPoints(2, '(тренировка сохранена)');
           saveState();
+          renderAllViews();
           renderFitnessView();
           if (document.getElementById('tab-analytics')?.classList.contains('active')) {
             renderAnalyticsView();
           }
-          showToast('Тренировка сохранена в историю (до 10) и отправлена в «Анализ жизни»');
+          showToast(
+            schedRes && schedRes.addedToday
+              ? 'Тренировка сохранена и добавлена в план на месяц и на сегодня!'
+              : `Тренировка сохранена и добавлена в план на месяц (${dateVal})`
+          );
         });
       }
 
