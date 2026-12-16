@@ -1550,7 +1550,191 @@
             <div id="monthPlanList"></div>
           </div>
         </div>
+<!-- ==================== ВРЕМЯ ДЛЯ ЦЕЛЕЙ НЕДЕЛИ/МЕСЯЦА И ПЕРЕНОС В ПЛАН ДНЯ ==================== -->
+<div class="card card-sage" id="periodTimeBridgeCard" style="margin-top: 16px;">
+  <div class="card-header-row">
+    <div>
+      <div class="card-title">🕒 Время целей и перенос в план дня</div>
+      <div class="card-subtitle">Время по желанию · Быстрый перевод дел из месяца в неделю и на сегодня</div>
+    </div>
+    <span class="pill sage" id="periodBridgeStatus">Готово</span>
+  </div>
 
+  <form id="periodTimedGoalForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px;">
+    <select id="periodTimedScope" class="select-field">
+      <option value="month">Месяц</option>
+      <option value="week">Неделя</option>
+    </select>
+    <input type="text" id="periodTimedText" class="input-field" placeholder="Цель или дело..." required />
+    <input type="time" id="periodTimedClock" class="input-field" title="Время (необязательно)" />
+    <button type="submit" class="btn-sage">+ Добавить</button>
+  </form>
+
+  <div class="grid-2" style="gap: 12px;">
+    <div>
+      <div style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">🌙 Из месяца</div>
+      <div id="bridgeMonthItems"></div>
+    </div>
+    <div>
+      <div style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">📅 Из недели</div>
+      <div id="bridgeWeekItems"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY = "my_life_timed_period_bridge_v1";
+  const form = document.getElementById("periodTimedGoalForm");
+  const scopeEl = document.getElementById("periodTimedScope");
+  const textEl = document.getElementById("periodTimedText");
+  const clockEl = document.getElementById("periodTimedClock");
+  const monthBox = document.getElementById("bridgeMonthItems");
+  const weekBox = document.getElementById("bridgeWeekItems");
+  const statusEl = document.getElementById("periodBridgeStatus");
+
+  function readItems() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeItems(items) {
+    localStorage.setItem(KEY, JSON.stringify(items));
+    if (statusEl) {
+      statusEl.textContent = "Сохранено · " + new Date().toTimeString().slice(0, 5);
+    }
+  }
+
+  function formatTaskLabel(item) {
+    return item.time ? `[${item.time}] ${item.text}` : item.text;
+  }
+
+  function sendToToday(item) {
+    const label = formatTaskLabel(item);
+    const dailyInput = document.getElementById("dailyTaskInput") || document.getElementById("mainPriorityInput");
+    const dailyForm = document.getElementById("dailyTaskForm");
+
+    if (dailyInput) {
+      dailyInput.value = label;
+      dailyInput.dispatchEvent(new Event("input", { bubbles: true }));
+      dailyInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    if (dailyForm && dailyInput && dailyInput.id === "dailyTaskInput") {
+      dailyForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+
+    if (typeof window.showToast === "function") {
+      window.showToast("Перенесено в план на день: " + label);
+    }
+  }
+
+  function moveMonthToWeek(id) {
+    const items = readItems();
+    const src = items.find((x) => x.id === id);
+    if (!src) return;
+    items.unshift({
+      id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      scope: "week",
+      text: src.text,
+      time: src.time || "",
+      done: false
+    });
+    writeItems(items);
+    render();
+    if (typeof window.showToast === "function") {
+      window.showToast("Добавлено в дела на неделю");
+    }
+  }
+
+  function renderList(el, items, scope) {
+    if (!el) return;
+    const list = items.filter((x) => x.scope === scope);
+    if (!list.length) {
+      el.innerHTML = `<div class="card-subtitle">Пока нет пунктов с временем/переносом.</div>`;
+      return;
+    }
+    el.innerHTML = list.map((item) => {
+      const safe = String(item.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const timeTag = item.time ? `<span class="pill sage">🕒 ${item.time}</span>` : "";
+      const toWeekBtn = scope === "month"
+        ? `<button type="button" class="btn-soft" data-act="to-week" data-id="${item.id}">В неделю</button>`
+        : "";
+      return `
+        <div class="task-item-row ${item.done ? "completed" : ""}">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <button type="button" class="check-circle ${item.done ? "checked" : ""}" data-act="done" data-id="${item.id}">${item.done ? "✓" : ""}</button>
+            <span class="task-label" style="word-break:break-word;">${safe}</span>
+            ${timeTag}
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+            ${toWeekBtn}
+            <button type="button" class="btn-soft" data-act="to-day" data-id="${item.id}">В день</button>
+            <button type="button" class="btn-soft" data-act="del" data-id="${item.id}">✕</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function render() {
+    const items = readItems();
+    renderList(monthBox, items, "month");
+    renderList(weekBox, items, "week");
+  }
+
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = (textEl ? textEl.value : "").trim();
+      if (!text) return;
+      const items = readItems();
+      items.unshift({
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        scope: scopeEl ? scopeEl.value : "month",
+        text,
+        time: clockEl ? clockEl.value : "",
+        done: false
+      });
+      writeItems(items);
+      if (textEl) textEl.value = "";
+      if (clockEl) clockEl.value = "";
+      render();
+    });
+  }
+
+  [monthBox, weekBox].forEach((box) => {
+    if (!box) return;
+    box.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-act");
+      const id = btn.getAttribute("data-id");
+      let items = readItems();
+      const found = items.find((x) => x.id === id);
+
+      if (act === "done") {
+        items = items.map((x) => (x.id === id ? { ...x, done: !x.done } : x));
+        writeItems(items);
+        render();
+      } else if (act === "del") {
+        items = items.filter((x) => x.id !== id);
+        writeItems(items);
+        render();
+      } else if (act === "to-week") {
+        moveMonthToWeek(id);
+      } else if (act === "to-day" && found) {
+        sendToToday(found);
+      }
+    });
+  });
+
+  render();
+})();
+</script>
         <!-- Hobbies & Life Ideas -->
         <div class="grid-3" style="margin-top: 16px;">
           <div class="card card-sage">
