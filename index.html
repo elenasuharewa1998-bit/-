@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Моя жизнь — Кабинет v9 (Автообновление в 00:00)</title>
+  <title>Моя жизнь — Кабинет v11 (Каскад задач и анализ тренировок)</title>
   <style>
     :root {
       --bg: #f6f2ea;
@@ -146,6 +146,12 @@
       gap: 14px;
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -253,6 +259,72 @@
       font-weight: 600;
     }
 
+    .workout-log-form {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .field-input,
+    .field-select {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .workout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
     .right-panel {
       background: #faf6ee;
       border-left: 1px solid var(--border);
@@ -356,6 +428,16 @@
       display: flex;
     }
 
+    .section-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-view.active {
+      display: flex;
+    }
+
     @media (max-width: 1024px) {
       .app {
         grid-template-columns: 1fr;
@@ -365,6 +447,10 @@
         border: none;
         border-bottom: 1px solid var(--border);
       }
+      .grid-3,
+      .workout-log-form {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -373,14 +459,15 @@
     <aside class="sidebar">
       <div>
         <div class="brand">Все в одном окне</div>
-        <div class="nav-list">
-          <button class="nav-item active" type="button">Главная / Сегодня</button>
-          <button class="nav-item" type="button">Здоровье и Уход</button>
-          <button class="nav-item" type="button">Фитнес</button>
-          <button class="nav-item" type="button">Учёба и Книги</button>
-          <button class="nav-item" type="button">Инсайты и знания</button>
-          <button class="nav-item" type="button">Блог</button>
-          <button class="nav-item" type="button">Анализ жизни</button>
+        <div class="nav-list" id="navList">
+          <button class="nav-item active" type="button" data-section="today">Главная / Сегодня</button>
+          <button class="nav-item" type="button" data-section="health">Здоровье и Уход</button>
+          <button class="nav-item" type="button" data-section="fitness">Фитнес</button>
+          <button class="nav-item" type="button" data-section="study">Учёба и Книги</button>
+          <button class="nav-item" type="button" data-section="insights">Инсайты и знания</button>
+          <button class="nav-item" type="button" data-section="blog">Блог</button>
+          <button class="nav-item" type="button" data-section="analysis">Анализ жизни</button>
+          <button class="nav-item" type="button" data-section="calendar-cascade">Месяц / Неделя / День</button>
         </div>
       </div>
       <div class="sync-box">
@@ -397,6 +484,7 @@
           <div class="date-pill" id="formattedDateLabel">Загрузка даты...</div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn" id="openAnalysisBtn" type="button">Анализ жизни</button>
           <button class="btn" id="forceResetBtn" type="button">Сбросить день сейчас</button>
         </div>
       </div>
@@ -406,63 +494,231 @@
         <button class="btn" id="dismissBannerBtn" type="button">ОК</button>
       </div>
 
-      <div class="grid-2">
+      <!-- РАЗДЕЛ: ГЛАВНАЯ / СЕГОДНЯ -->
+      <section class="section-view active" id="view-today">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Энергия (1–5)</div>
+            <div class="scale-row" id="energyScale"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Настроение (1–5)</div>
+            <div class="scale-row" id="moodScale"></div>
+          </div>
+        </div>
+
         <div class="card">
-          <div class="card-title">Энергия (1–5)</div>
-          <div class="scale-row" id="energyScale"></div>
+          <div class="card-title">★ Главное дело дня</div>
+          <div class="goal-row">
+            <button class="check-circle" id="mainGoalCheck" type="button" aria-label="Отметить главное дело">✓</button>
+            <input class="goal-input" id="mainGoalInput" type="text" placeholder="Введите главное дело на сегодня..." />
+          </div>
         </div>
+
+        <div class="grid-2">
+          <div class="card quick-card" id="fitnessCard">
+            <div>
+              <div style="font-weight: 600;">Фитнес — 30 минут</div>
+              <div style="font-size: 12px; color: var(--muted);">Таймер 30:00 · Учитывается в Анализе жизни</div>
+            </div>
+            <button class="check-circle" id="fitnessCheck" type="button" aria-label="Отметить фитнес">✓</button>
+          </div>
+
+          <div class="card quick-card" id="studyCard">
+            <div>
+              <div style="font-weight: 600;">Учёба — 1 час</div>
+              <div style="font-size: 12px; color: var(--muted);">Таймер 60:00 · Хелс-коучинг</div>
+            </div>
+            <button class="check-circle" id="studyCheck" type="button" aria-label="Отметить учёбу">✓</button>
+          </div>
+
+          <div class="card quick-card" id="meal1Card">
+            <div>
+              <div style="font-weight: 600;">Приём пищи №1</div>
+              <div style="font-size: 12px; color: var(--muted);">Отдельная отметка за 1-й приём пищи</div>
+            </div>
+            <button class="check-circle" id="meal1Check" type="button" aria-label="Отметить приём пищи №1">✓</button>
+          </div>
+
+          <div class="card quick-card" id="meal2Card">
+            <div>
+              <div style="font-weight: 600;">Приём пищи №2</div>
+              <div style="font-size: 12px; color: var(--muted);">Отдельная отметка за 2-й приём пищи</div>
+            </div>
+            <button class="check-circle" id="meal2Check" type="button" aria-label="Отметить приём пищи №2">✓</button>
+          </div>
+        </div>
+
         <div class="card">
-          <div class="card-title">Настроение (1–5)</div>
-          <div class="scale-row" id="moodScale"></div>
+          <div class="card-title">Трекеры дня</div>
+          <div class="trackers-wrap" id="trackersContainer"></div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-title">★ Главное дело дня</div>
-        <div class="goal-row">
-          <button class="check-circle" id="mainGoalCheck" type="button" aria-label="Отметить главное дело">✓</button>
-          <input class="goal-input" id="mainGoalInput" type="text" placeholder="Введите главное дело на сегодня..." />
+        <div class="card">
+          <div class="card-title">Тренировки за сегодня (синхронизируются с Анализом жизни)</div>
+          <form class="workout-log-form" id="quickWorkoutForm">
+            <select class="field-select" id="quickWorkoutProgram">
+              <option value="Программа А: Колено + Ягодицы">Программа А: Колено + Ягодицы</option>
+              <option value="Программа Б: Спина + Холка + Кор">Программа Б: Спина + Холка + Кор</option>
+              <option value="Программа В: Силовая + Стабилизация">Программа В: Силовая + Стабилизация</option>
+              <option value="Кардио / Прогулка с собакой">Кардио / Прогулка с собакой</option>
+              <option value="МФР / Растяжка">МФР / Растяжка</option>
+            </select>
+            <input class="field-input" id="quickWorkoutNote" type="text" placeholder="Заметка (резинка, диск 3 кг...)" />
+            <input class="field-input" id="quickWorkoutMinutes" type="number" min="1" max="300" value="30" />
+            <button class="btn btn-primary" type="submit">Добавить</button>
+          </form>
+          <div class="workout-list" id="todayWorkoutList"></div>
         </div>
-      </div>
+      </section>
 
-      <div class="grid-2">
-        <div class="card quick-card" id="fitnessCard">
-          <div>
-            <div style="font-weight: 600;">Фитнес — 30 минут</div>
-            <div style="font-size: 12px; color: var(--muted);">Таймер 30:00 · Движение и тонус</div>
+      <!-- РАЗДЕЛ: АНАЛИЗ ЖИЗНИ -->
+      <section class="section-view" id="view-analysis">
+        <div class="card">
+          <div class="card-title">Анализ жизни — сводка тренировок и активности</div>
+          <div class="grid-3" style="margin-top: 8px;">
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Тренировок сегодня</div>
+              <div class="kpi-value" id="kpiTodayWorkoutsCount">0</div>
+              <div class="kpi-sub" id="kpiTodayWorkoutsMinutes">0 мин</div>
+            </div>
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Тренировок за 7 дней</div>
+              <div class="kpi-value" id="kpiWeekWorkoutsCount">0</div>
+              <div class="kpi-sub" id="kpiWeekWorkoutsMinutes">0 мин</div>
+            </div>
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Прогулки и МФР / уход (7 дн.)</div>
+              <div class="kpi-value" id="kpiWalksCount">0</div>
+              <div class="kpi-sub" id="kpiMfrCount">МФР / уход: 0 дн.</div>
+            </div>
           </div>
-          <button class="check-circle" id="fitnessCheck" type="button" aria-label="Отметить фитнес">✓</button>
         </div>
 
-        <div class="card quick-card" id="studyCard">
-          <div>
-            <div style="font-weight: 600;">Учёба — 1 час</div>
-            <div style="font-size: 12px; color: var(--muted);">Таймер 60:00 · Хелс-коучинг</div>
+        <div class="card">
+          <div class="card-title">Журнал тренировок (сводка по дням)</div>
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Тренировки</th>
+                <th>Минуты</th>
+                <th>Отметка «Фитнес»</th>
+                <th>Прогулка / МФР</th>
+              </tr>
+            </thead>
+            <tbody id="analysisWorkoutsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <!-- ДОПОЛНЕНИЯ V11: МЕСЯЦ / НЕДЕЛЯ / ДЕНЬ (КАСКАДНОЕ УДАЛЕНИЕ ЗАДАЧ) И АНАЛИЗ ТРЕНИРОВОК -->
+      <section class="section-view" id="view-calendar-cascade">
+        <div class="card">
+          <div class="card-title">Каскадное управление задачами: Месяц → Неделя → День</div>
+          <p style="margin: 0 0 12px; font-size: 13px; color: var(--muted);">
+            При удалении задачи из <strong>Месяца</strong> она автоматически удаляется из <strong>Недели</strong> и из <strong>Дня</strong> (с сохранением связки по <code>id</code> / нормализованному названию).
+          </p>
+          <form class="add-task-form" id="cascadeAddTaskForm" style="margin-bottom: 14px;">
+            <input class="add-task-input" id="cascadeNewTaskInput" type="text" placeholder="Добавить задачу в Месяц, Неделю и День..." />
+            <button class="btn btn-primary" type="submit">Добавить во все уровни</button>
+          </form>
+          <div class="grid-3">
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Месяц (родительский уровень)</div>
+              <div class="task-list" id="monthTaskList"></div>
+            </div>
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Неделя</div>
+              <div class="task-list" id="weekTaskList"></div>
+            </div>
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">День (сегодня)</div>
+              <div class="task-list" id="dayCascadeTaskList"></div>
+            </div>
           </div>
-          <button class="check-circle" id="studyCheck" type="button" aria-label="Отметить учёбу">✓</button>
         </div>
 
-        <div class="card quick-card" id="meal1Card">
-          <div>
-            <div style="font-weight: 600;">Приём пищи №1</div>
-            <div style="font-size: 12px; color: var(--muted);">Отдельная отметка за 1-й приём пищи</div>
+        <div class="card">
+          <div class="card-title">Аналитика тренировок — распределение по программам и регулярность</div>
+          <div class="grid-3" style="margin-bottom: 12px;">
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Средняя длительность</div>
+              <div class="kpi-value" id="kpiAvgWorkoutMinutes">0 мин</div>
+              <div class="kpi-sub" id="kpiActiveDaysCount">Активных дней за 7 дн.: 0</div>
+            </div>
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Топ-программа (7 дн.)</div>
+              <div class="kpi-value" style="font-size: 17px;" id="kpiTopProgramName">—</div>
+              <div class="kpi-sub" id="kpiTopProgramDetails">0 сессий · 0 мин</div>
+            </div>
+            <div class="card" style="background: var(--card-soft);">
+              <div class="card-title">Баланс нагрузки и МФР</div>
+              <div class="kpi-value" id="kpiBalanceScore">0%</div>
+              <div class="kpi-sub" id="kpiBalanceHint">Добавьте тренировки для анализа</div>
+            </div>
           </div>
-          <button class="check-circle" id="meal1Check" type="button" aria-label="Отметить приём пищи №1">✓</button>
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Программа / формат тренировки</th>
+                <th>Сессий (7 дн.)</th>
+                <th>Всего минут</th>
+                <th>Доля объёма</th>
+              </tr>
+            </thead>
+            <tbody id="workoutProgramBreakdownBody"></tbody>
+          </table>
         </div>
+      </section>
 
-        <div class="card quick-card" id="meal2Card">
-          <div>
-            <div style="font-weight: 600;">Приём пищи №2</div>
-            <div style="font-size: 12px; color: var(--muted);">Отдельная отметка за 2-й приём пищи</div>
-          </div>
-          <button class="check-circle" id="meal2Check" type="button" aria-label="Отметить приём пищи №2">✓</button>
+      <!-- ПРОЧИЕ РАЗДЕЛЫ МЕНЮ -->
+      <section class="section-view" id="view-health">
+        <div class="card">
+          <div class="card-title">Здоровье и Уход</div>
+          <p style="margin: 0; font-size: 14px; color: var(--muted);">
+            Ежедневные маркеры ухода и восстановления (зелёный чай/травы, Ессентуки № 4/17, Витамин D + льняное масло, прогулка с собакой, МФР/уход) отмечаются на главной панели и автоматически попадают в «Анализ жизни».
+          </p>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="card-title">Трекеры дня</div>
-        <div class="trackers-wrap" id="trackersContainer"></div>
-      </div>
+      <section class="section-view" id="view-fitness">
+        <div class="card">
+          <div class="card-title">Фитнес — программы и учёт сессий</div>
+          <p style="margin: 0 0 12px; font-size: 14px; color: var(--muted);">
+            Любая добавленная тренировка или отметка «Фитнес — 30 минут» сразу отображается в блоке тренировок на главной и в разделе «Анализ жизни».
+          </p>
+          <div class="workout-list" id="fitnessTabWorkoutList"></div>
+        </div>
+      </section>
+
+      <section class="section-view" id="view-study">
+        <div class="card">
+          <div class="card-title">Учёба и Книги</div>
+          <p style="margin: 0; font-size: 14px; color: var(--muted);">
+            Ежедневный блок учёбы по хелс-коучингу и конспекты сбрасываются по локальной дате в 00:00.
+          </p>
+        </div>
+      </section>
+
+      <section class="section-view" id="view-insights">
+        <div class="card">
+          <div class="card-title">Инсайты и знания</div>
+          <p style="margin: 0; font-size: 14px; color: var(--muted);">
+            Связи между сном, энергией, питанием, восстановлением и тренировочной нагрузкой.
+          </p>
+        </div>
+      </section>
+
+      <section class="section-view" id="view-blog">
+        <div class="card">
+          <div class="card-title">Блог</div>
+          <p style="margin: 0; font-size: 14px; color: var(--muted);">
+            Идеи заметок и материалов на основе дневного опыта и тренировок.
+          </p>
+        </div>
+      </section>
     </main>
 
     <aside class="right-panel">
@@ -481,9 +737,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'moya_zhizn_daily_state_v9';
-    const HISTORY_PREFIX = 'moya_zhizn_daily_history_v9_';
-    const CHECK_INTERVAL_MS = 1000; // Точная проверка перехода через 00:00 каждую секунду
+    const STORAGE_KEY = 'moya_zhizn_daily_state_v10';
+    const HISTORY_PREFIX = 'moya_zhizn_daily_history_v10_';
+    const WORKOUT_LOG_KEY = 'moya_zhizn_workouts_log_v10';
+    const CHECK_INTERVAL_MS = 1000;
 
     const TRACKER_DEFS = [
       { key: 'greenTeaOrHerbs', label: 'Зелёный чай / травы' },
@@ -501,7 +758,6 @@
       { id: 't-5', title: '23:00 СОН', done: false }
     ];
 
-    // Формирует локальную дату YYYY-MM-DD строго по местному времени пользователя (без UTC-сдвига)
     function getLocalDateKey(date = new Date()) {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -570,9 +826,9 @@
       }
     }
 
-    function saveState(state) {
+    function saveState(s) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
       } catch (e) {
         console.error('Не удалось сохранить состояние в localStorage:', e);
       }
@@ -587,8 +843,39 @@
       }
     }
 
+    function loadWorkoutLog() {
+      try {
+        const raw = localStorage.getItem(WORKOUT_LOG_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveWorkoutLog(entries) {
+      try {
+        localStorage.setItem(WORKOUT_LOG_KEY, JSON.stringify(entries));
+      } catch (e) {
+        console.warn('Не удалось сохранить журнал тренировок:', e);
+      }
+    }
+
     let state = null;
     let lastKnownDateKey = null;
+    let activeSection = 'today';
+
+    function switchSection(sectionId) {
+      activeSection = sectionId;
+      document.querySelectorAll('#navList .nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.section === sectionId);
+      });
+      document.querySelectorAll('.section-view').forEach((sec) => {
+        sec.classList.toggle('active', sec.id === `view-${sectionId}`);
+      });
+      renderLifeAnalysis();
+      renderWorkoutAnalyticsInAnalysis();
+      renderCascadeColumns();
+    }
 
     function showResetNotice(message) {
       const banner = document.getElementById('resetBanner');
@@ -637,6 +924,27 @@
       mutator(state);
       state.date = getLocalDateKey(new Date());
       saveState(state);
+      renderAll();
+    }
+
+    function addWorkoutEntry(program, note, minutes) {
+      const todayKey = getLocalDateKey(new Date());
+      const cleanMin = Math.max(1, Number(minutes) || 30);
+      const entries = loadWorkoutLog();
+      entries.unshift({
+        id: `w-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: todayKey,
+        program: program || 'Тренировка',
+        note: (note || '').trim(),
+        minutes: cleanMin
+      });
+      saveWorkoutLog(entries);
+      renderAll();
+    }
+
+    function removeWorkoutEntry(id) {
+      const entries = loadWorkoutLog().filter((item) => item.id !== id);
+      saveWorkoutLog(entries);
       renderAll();
     }
 
@@ -743,6 +1051,342 @@
       });
     }
 
+    function renderWorkoutLists() {
+      const todayKey = getLocalDateKey(new Date());
+      const allWorkouts = loadWorkoutLog();
+      const todayWorkouts = allWorkouts.filter((w) => w.date === todayKey);
+
+      const renderInto = (containerId, list, emptyMsg) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        if (list.length === 0) {
+          el.innerHTML = `<div style="font-size: 13px; color: var(--muted);">${emptyMsg}</div>`;
+          return;
+        }
+        list.forEach((w) => {
+          const row = document.createElement('div');
+          row.className = 'workout-row';
+          row.innerHTML = `
+            <div>
+              <strong>${w.program}</strong> · <span>${w.minutes} мин</span>
+              ${w.note ? `<div style="font-size: 12px; color: var(--muted);">${w.note}</div>` : ''}
+            </div>
+            <button class="task-del" type="button" title="Удалить запись">×</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => removeWorkoutEntry(w.id));
+          el.appendChild(row);
+        });
+      };
+
+      renderInto('todayWorkoutList', todayWorkouts, 'Сегодня тренировок ещё не записано — добавьте выше или отметьте «Фитнес — 30 минут».');
+      renderInto('fitnessTabWorkoutList', allWorkouts, 'Записей о тренировках пока нет.');
+    }
+
+    function collectRecentDaySnapshots(daysCount = 7) {
+      const snapshots = [];
+      const now = new Date();
+      for (let i = 0; i < daysCount; i += 1) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = getLocalDateKey(d);
+        if (key === state.date) {
+          snapshots.push(state);
+        } else {
+          try {
+            const raw = localStorage.getItem(`${HISTORY_PREFIX}${key}`);
+            if (raw) {
+              snapshots.push(JSON.parse(raw));
+            }
+          } catch (e) {
+            // игнорируем повреждённые записи истории
+          }
+        }
+      }
+      return snapshots;
+    }
+
+    function renderLifeAnalysis() {
+      const todayKey = getLocalDateKey(new Date());
+      const allWorkouts = loadWorkoutLog();
+      const recentDays = collectRecentDaySnapshots(7);
+      const recentDateSet = new Set(recentDays.map((d) => d.date));
+
+      const todayLogged = allWorkouts.filter((w) => w.date === todayKey);
+      const todayQuickBonus = state.quickChecks?.fitness30 ? 1 : 0;
+      const todayCount = todayLogged.length + todayQuickBonus;
+      const todayMinutes =
+        todayLogged.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0) +
+        (state.quickChecks?.fitness30 && todayLogged.length === 0 ? 30 : 0);
+
+      const weekLogged = allWorkouts.filter((w) => recentDateSet.has(w.date));
+      const weekQuickBonus = recentDays.reduce((acc, d) => acc + (d.quickChecks?.fitness30 ? 1 : 0), 0);
+      const weekCount = weekLogged.length + weekQuickBonus;
+      const weekMinutes = weekLogged.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0);
+
+      const walksCount = recentDays.filter((d) => d.trackers?.dogWalk).length;
+      const mfrCount = recentDays.filter((d) => d.trackers?.mfrOrCare).length;
+
+      document.getElementById('kpiTodayWorkoutsCount').textContent = String(todayCount);
+      document.getElementById('kpiTodayWorkoutsMinutes').textContent = `${todayMinutes} мин`;
+      document.getElementById('kpiWeekWorkoutsCount').textContent = String(weekCount);
+      document.getElementById('kpiWeekWorkoutsMinutes').textContent = `${weekMinutes} мин`;
+      document.getElementById('kpiWalksCount').textContent = String(walksCount);
+      document.getElementById('kpiMfrCount').textContent = `МФР / уход: ${mfrCount} дн.`;
+
+      const tbody = document.getElementById('analysisWorkoutsTableBody');
+      tbody.innerHTML = '';
+
+      recentDays.forEach((daySnap) => {
+        const dayWorkouts = allWorkouts.filter((w) => w.date === daySnap.date);
+        const dayMins = dayWorkouts.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0);
+        const titles = dayWorkouts.map((w) => w.program).join(', ');
+        const quickDone = daySnap.quickChecks?.fitness30 ? '✓ Фитнес 30 мин' : '—';
+        const walkMfr = [
+          daySnap.trackers?.dogWalk ? 'Прогулка' : null,
+          daySnap.trackers?.mfrOrCare ? 'МФР/уход' : null
+        ].filter(Boolean).join(' · ') || '—';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${daySnap.date}</strong></td>
+          <td>${titles || (daySnap.quickChecks?.fitness30 ? 'Отметка «Фитнес — 30 минут»' : 'Нет записей')}</td>
+          <td>${dayMins > 0 ? `${dayMins} мин` : (daySnap.quickChecks?.fitness30 ? '30 мин' : '0 мин')}</td>
+          <td>${quickDone}</td>
+          <td>${walkMfr}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    
+    const CASCADE_KEY = 'moya_zhizn_cascade_tasks_v11';
+
+    function normalizeTaskTitle(title) {
+      return String(title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function loadCascadeTasks() {
+      try {
+        const raw = localStorage.getItem(CASCADE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+
+      const seed = (state?.tasks || []).map((t) => ({
+        id: t.id,
+        title: t.title,
+        doneMonth: false,
+        doneWeek: false,
+        doneDay: Boolean(t.done),
+        inMonth: true,
+        inWeek: true,
+        inDay: true
+      }));
+      saveCascadeTasks(seed);
+      return seed;
+    }
+
+    function saveCascadeTasks(items) {
+      try {
+        localStorage.setItem(CASCADE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function syncDayTasksFromCascade(cascadeItems) {
+      if (!state) return;
+      state.tasks = cascadeItems
+        .filter((item) => item.inDay)
+        .map((item) => ({
+          id: item.id,
+          title: item.title,
+          done: Boolean(item.doneDay)
+        }));
+      saveState(state);
+    }
+
+    function deleteTaskFromMonthCascade(targetId, targetTitle) {
+      const normTitle = normalizeTaskTitle(targetTitle);
+      const current = loadCascadeTasks();
+      const remaining = current.filter((item) => {
+        const sameId = targetId && item.id === targetId;
+        const sameTitle = normTitle && normalizeTaskTitle(item.title) === normTitle;
+        return !(sameId || sameTitle);
+      });
+      saveCascadeTasks(remaining);
+      syncDayTasksFromCascade(remaining);
+      renderAll();
+    }
+
+    function deleteTaskAtLevel(level, targetId, targetTitle) {
+      if (level === 'month') {
+        deleteTaskFromMonthCascade(targetId, targetTitle);
+        return;
+      }
+      const normTitle = normalizeTaskTitle(targetTitle);
+      const current = loadCascadeTasks().map((item) => {
+        const match = (targetId && item.id === targetId) || (normTitle && normalizeTaskTitle(item.title) === normTitle);
+        if (!match) return item;
+        if (level === 'week') return { ...item, inWeek: false };
+        if (level === 'day') return { ...item, inDay: false };
+        return item;
+      }).filter((item) => item.inMonth || item.inWeek || item.inDay);
+
+      saveCascadeTasks(current);
+      syncDayTasksFromCascade(current);
+      renderAll();
+    }
+
+    function addCascadeTask(title) {
+      const clean = String(title || '').trim();
+      if (!clean) return;
+      const current = loadCascadeTasks();
+      const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      current.push({
+        id,
+        title: clean,
+        doneMonth: false,
+        doneWeek: false,
+        doneDay: false,
+        inMonth: true,
+        inWeek: true,
+        inDay: true
+      });
+      saveCascadeTasks(current);
+      syncDayTasksFromCascade(current);
+      renderAll();
+    }
+
+    function renderCascadeColumns() {
+      const monthEl = document.getElementById('monthTaskList');
+      const weekEl = document.getElementById('weekTaskList');
+      const dayEl = document.getElementById('dayCascadeTaskList');
+      if (!monthEl || !weekEl || !dayEl) return;
+
+      const items = loadCascadeTasks();
+
+      const renderLevel = (container, level, predicate, doneField) => {
+        container.innerHTML = '';
+        const list = items.filter(predicate);
+        if (list.length === 0) {
+          container.innerHTML = '<div style="font-size: 12px; color: var(--muted);">Нет задач на этом уровне</div>';
+          return;
+        }
+        list.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = `task-item${item[doneField] ? ' done' : ''}`;
+
+          const left = document.createElement('div');
+          left.className = 'task-left';
+
+          const chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = `check-circle${item[doneField] ? ' checked' : ''}`;
+          chk.textContent = '✓';
+          chk.addEventListener('click', () => {
+            const updated = loadCascadeTasks().map((it) =>
+              it.id === item.id ? { ...it, [doneField]: !it[doneField] } : it
+            );
+            saveCascadeTasks(updated);
+            if (doneField === 'doneDay') {
+              syncDayTasksFromCascade(updated);
+            }
+            renderAll();
+          });
+
+          const span = document.createElement('span');
+          span.className = 'task-title';
+          span.textContent = item.title;
+
+          left.appendChild(chk);
+          left.appendChild(span);
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'task-del';
+          del.title = level === 'month' ? 'Удалить из Месяца, Недели и Дня' : 'Удалить задачу';
+          del.textContent = '×';
+          del.addEventListener('click', () => deleteTaskAtLevel(level, item.id, item.title));
+
+          row.appendChild(left);
+          row.appendChild(del);
+          container.appendChild(row);
+        });
+      };
+
+      renderLevel(monthEl, 'month', (i) => i.inMonth, 'doneMonth');
+      renderLevel(weekEl, 'week', (i) => i.inWeek, 'doneWeek');
+      renderLevel(dayEl, 'day', (i) => i.inDay, 'doneDay');
+    }
+
+    function renderWorkoutAnalyticsInAnalysis() {
+      const breakdownBody = document.getElementById('workoutProgramBreakdownBody');
+      if (!breakdownBody) return;
+
+      const allWorkouts = loadWorkoutLog();
+      const recentDays = collectRecentDaySnapshots(7);
+      const recentDateSet = new Set(recentDays.map((d) => d.date));
+      const weekWorkouts = allWorkouts.filter((w) => recentDateSet.has(w.date));
+
+      const totalSessions = weekWorkouts.length + recentDays.reduce((acc, d) => acc + (d.quickChecks?.fitness30 ? 1 : 0), 0);
+      const totalMinutes =
+        weekWorkouts.reduce((acc, w) => acc + (Number(w.minutes) || 0), 0) +
+        recentDays.reduce((acc, d) => acc + (d.quickChecks?.fitness30 && !weekWorkouts.some((w) => w.date === d.date) ? 30 : 0), 0);
+
+      const activeDays = new Set([
+        ...weekWorkouts.map((w) => w.date),
+        ...recentDays.filter((d) => d.quickChecks?.fitness30 || d.trackers?.dogWalk || d.trackers?.mfrOrCare).map((d) => d.date)
+      ]).size;
+
+      const avgMinutes = totalSessions > 0 ? Math.round(totalMinutes / totalSessions) : 0;
+      document.getElementById('kpiAvgWorkoutMinutes').textContent = `${avgMinutes} мин`;
+      document.getElementById('kpiActiveDaysCount').textContent = `Активных дней за 7 дн.: ${activeDays}`;
+
+      const byProgram = new Map();
+      weekWorkouts.forEach((w) => {
+        const key = w.program || 'Тренировка';
+        const prev = byProgram.get(key) || { sessions: 0, minutes: 0 };
+        byProgram.set(key, {
+          sessions: prev.sessions + 1,
+          minutes: prev.minutes + (Number(w.minutes) || 0)
+        });
+      });
+
+      const sortedPrograms = Array.from(byProgram.entries()).sort((a, b) => b[1].minutes - a[1].minutes);
+      if (sortedPrograms.length > 0) {
+        const [topName, topStats] = sortedPrograms[0];
+        document.getElementById('kpiTopProgramName').textContent = topName;
+        document.getElementById('kpiTopProgramDetails').textContent = `${topStats.sessions} сессий · ${topStats.minutes} мин`;
+      } else {
+        document.getElementById('kpiTopProgramName').textContent = '—';
+        document.getElementById('kpiTopProgramDetails').textContent = '0 сессий · 0 мин';
+      }
+
+      const mfrDays = recentDays.filter((d) => d.trackers?.mfrOrCare || /мфр|растяжк/i.test(
+        weekWorkouts.filter((w) => w.date === d.date).map((w) => w.program).join(' ')
+      )).length;
+      const balancePct = recentDays.length > 0 ? Math.min(100, Math.round((mfrDays / Math.max(1, activeDays)) * 100)) : 0;
+      document.getElementById('kpiBalanceScore').textContent = `${balancePct}%`;
+      document.getElementById('kpiBalanceHint').textContent = `Восстановление/МФР в ${mfrDays} из ${activeDays || 1} активных дн.`;
+
+      breakdownBody.innerHTML = '';
+      if (sortedPrograms.length === 0) {
+        breakdownBody.innerHTML = '<tr><td colspan="4" style="color: var(--muted);">Пока нет записанных тренировок за последние 7 дней.</td></tr>';
+      } else {
+        const denom = Math.max(1, totalMinutes);
+        sortedPrograms.forEach(([progName, stats]) => {
+          const share = Math.round((stats.minutes / denom) * 100);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${progName}</strong></td>
+            <td>${stats.sessions}</td>
+            <td>${stats.minutes} мин</td>
+            <td>${share}%</td>
+          `;
+          breakdownBody.appendChild(tr);
+        });
+      }
+    }
+
     function renderAll() {
       const now = new Date();
       document.getElementById('greetingTitle').textContent = getGreetingByHour(now.getHours());
@@ -773,7 +1417,28 @@
       renderQuickChecks();
       renderTrackers();
       renderTasks();
+      renderWorkoutLists();
+      renderLifeAnalysis();
+      renderWorkoutAnalyticsInAnalysis();
+      renderCascadeColumns();
     }
+
+    document.querySelectorAll('#navList .nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchSection(btn.dataset.section));
+    });
+
+    document.getElementById('openAnalysisBtn').addEventListener('click', () => {
+      switchSection('analysis');
+    });
+
+    document.getElementById('quickWorkoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const prog = document.getElementById('quickWorkoutProgram').value;
+      const note = document.getElementById('quickWorkoutNote').value;
+      const mins = document.getElementById('quickWorkoutMinutes').value;
+      addWorkoutEntry(prog, note, mins);
+      document.getElementById('quickWorkoutNote').value = '';
+    });
 
     document.getElementById('mainGoalCheck').addEventListener('click', () => {
       updateState((s) => {
@@ -803,6 +1468,15 @@
       input.value = '';
     });
 
+    document.getElementById('cascadeAddTaskForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('cascadeNewTaskInput');
+      if (inp && inp.value.trim()) {
+        addCascadeTask(inp.value.trim());
+        inp.value = '';
+      }
+    });
+
     document.getElementById('forceResetBtn').addEventListener('click', () => {
       syncDayState(true);
     });
@@ -811,7 +1485,6 @@
       document.getElementById('resetBanner').classList.remove('visible');
     });
 
-    // Запуск при загрузке и постоянный контроль смены локальной даты в 00:00
     syncDayState(false);
 
     window.setInterval(() => {
