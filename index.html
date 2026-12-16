@@ -1542,10 +1542,11 @@
                 <div class="card-subtitle">Важные даты и планы месяца</div>
               </div>
             </div>
-            <form id="monthPlanForm" style="display: grid; grid-template-columns: 135px 1fr auto; gap: 6px; margin-bottom: 12px;">
-              <input type="date" id="monthPlanDate" class="input-field" required />
-              <input type="text" id="monthPlanText" class="input-field" placeholder="Цель или событие месяца..." required />
-              <button type="submit" class="btn-sage">+</button>
+            <form id="monthPlanForm" style="display: grid; grid-template-columns: 125px 105px 1fr auto; gap: 6px; margin-bottom: 12px;">
+    <input type="date" id="monthPlanDate" class="input-field" required />
+    <input type="time" id="monthPlanTime" class="input-field" title="Время (необязательно)" />
+    <input type="text" id="monthPlanText" class="input-field" placeholder="Цель или событие месяца..." required />
+    <button type="submit" class="btn-sage">+</button>
             </form>
             <div id="monthPlanList"></div>
           </div>
@@ -3037,6 +3038,7 @@
         left.innerHTML = `
           <span class="check-circle ${mp.done ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${mp.done ? '✓' : ''}</span>
           <span class="pill">${esc(mp.date)}</span>
+          ${mp.time ? `<span class="pill sage">🕒 ${esc(mp.time)}</span>` : ''}
           <span class="task-label">${esc(mp.text)}</span>
         `;
         left.addEventListener('click', () => {
@@ -4128,11 +4130,46 @@
       document.getElementById('monthPlanForm').addEventListener('submit', e => {
         e.preventDefault();
         const date = document.getElementById('monthPlanDate').value;
+        const timeEl = document.getElementById('monthPlanTime');
+        const time = timeEl ? timeEl.value : '';
         const inp = document.getElementById('monthPlanText');
         const text = inp.value.trim();
         if (!date || !text) return;
-        state.monthPlans.push({ id: 'mp' + Date.now(), date, text, done: false });
+
+        state.monthPlans.push({ id: 'mp' + Date.now(), date, time, text, done: false });
+
+        const targetDate = new Date(date + 'T00:00:00');
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const dayOfWeek = (todayStart.getDay() + 6) % 7;
+        const weekStart = new Date(todayStart);
+        weekStart.setDate(todayStart.getDate() - dayOfWeek);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+
+        const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        const dayLabel = dayNames[targetDate.getDay()] || date;
+        const formattedText = time ? `[${time}] ${text}` : text;
+
+        if (!isNaN(targetDate.getTime()) && targetDate >= weekStart && targetDate <= weekEnd) {
+          state.weekPlans.push({
+            id: 'wp' + Date.now() + '_m',
+            day: dayLabel,
+            text: formattedText,
+            done: false
+          });
+        }
+
+        if (!isNaN(targetDate.getTime()) && targetDate.getTime() === todayStart.getTime()) {
+          if (Array.isArray(state.tasks)) {
+            state.tasks.push({ id: 't' + Date.now() + '_m', text: formattedText, done: false });
+          } else if (Array.isArray(state.dailyTasks)) {
+            state.dailyTasks.push({ id: 't' + Date.now() + '_m', text: formattedText, done: false });
+          }
+        }
+
         inp.value = '';
+        if (timeEl) timeEl.value = '';
         saveState();
         renderTasksViews();
       });
