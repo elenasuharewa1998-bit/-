@@ -1833,10 +1833,7 @@
           </form>
         </div>
 
-        <!-- 1. Каталог упражнений с кнопкой "+" -->
-        <div id="fitnessGroupsContainer" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px;"></div>
-
-        <!-- 2. Виджет выбранной тренировки: только выбранные упражнения, подходы, вес, итог и комментарий -->
+        <!-- 1. Виджет текущей тренировки (сверху) -->
         <div class="card card-sage" id="activeWorkoutWidgetCard" style="margin-bottom: 16px;">
           <div class="card-header-row">
             <div>
@@ -1855,6 +1852,9 @@
             <textarea id="fitnessWorkoutCommentInput" class="textarea-field" placeholder="Как прошла тренировка, самочувствие, техника, замечания..."></textarea>
           </div>
         </div>
+
+        <!-- 2. Каталог упражнений с кнопкой "+" (ниже) -->
+        <div id="fitnessGroupsContainer" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px;"></div>
 
         <!-- 3. Раскрывающаяся история последних 10 тренировок ниже на этой странице -->
         <div class="card">
