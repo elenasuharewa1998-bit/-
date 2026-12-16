@@ -1123,6 +1123,7 @@
           <button type="button" class="nav-btn" data-tab="tasks"><span class="nav-icon">✅</span>Дела и Планы</button>
           <button type="button" class="nav-btn" data-tab="nutrition"><span class="nav-icon">🥗</span>Питание и Техника</button>
           <button type="button" class="nav-btn" data-tab="health"><span class="nav-icon">🌿</span>Здоровье и Уход</button>
+          <button type="button" class="nav-btn" data-tab="fitness"><span class="nav-icon">🏋️</span>Фитнес</button>
           <button type="button" class="nav-btn" data-tab="study"><span class="nav-icon">📚</span>Учёба, Книги и Блог</button>
           <button type="button" class="nav-btn" data-tab="analytics"><span class="nav-icon">📊</span>Анализ жизни</button>
         </nav>
@@ -1790,6 +1791,71 @@
         </div>
       </section>
 
+      <!-- ==================== 4.5. ФИТНЕС ==================== -->
+      <section id="tab-fitness" class="view-section">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">🏋️ Фитнес: каталог упражнений и конструктор тренировки</div>
+              <div class="card-subtitle">Нажмите «+» напротив упражнения — оно попадёт в виджет текущей тренировки ниже, где можно указать подходы, вес (кг), итог и комментарий</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-soft" id="clearFitnessSelectionBtn">Очистить виджет тренировки</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px;">
+            <label style="font-size: 13px; color: var(--brown); font-weight: 700;">Дата тренировки:
+              <input type="date" id="fitnessDateInput" class="input-field" style="width: auto; margin-left: 4px;" />
+            </label>
+            <select id="fitnessGroupFilter" class="select-field" style="width: auto; min-width: 220px;">
+              <option value="all">Все группы мышц</option>
+              <option value="legs">Ноги</option>
+              <option value="glutes">Ягодицы</option>
+              <option value="arms">Руки и плечи</option>
+              <option value="core">Пресс и мышцы кора</option>
+              <option value="back">Спина</option>
+            </select>
+            <span class="pill sage" id="fitnessSelectedCountPill">В тренировке: 0</span>
+          </div>
+        </div>
+
+        <!-- 1. Каталог упражнений с кнопкой "+" -->
+        <div id="fitnessGroupsContainer" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px;"></div>
+
+        <!-- 2. Виджет выбранной тренировки: только выбранные упражнения, подходы, вес, итог и комментарий -->
+        <div class="card card-sage" id="activeWorkoutWidgetCard" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">📋 Виджет текущей тренировки</div>
+              <div class="card-subtitle">Здесь отображаются только выбранные через «+» упражнения</div>
+            </div>
+            <button type="button" class="btn-sage" id="saveFitnessWorkoutBtn">Сохранить в историю (последние 10) и анализ</button>
+          </div>
+
+          <div id="activeWorkoutItemsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
+
+          <div style="margin-top: 8px;">
+            <label for="fitnessWorkoutCommentInput" style="display: block; font-size: 12.5px; font-weight: 800; color: var(--brown); margin-bottom: 6px;">
+              💬 Мой комментарий к тренировке
+            </label>
+            <textarea id="fitnessWorkoutCommentInput" class="textarea-field" placeholder="Как прошла тренировка, самочувствие, техника, замечания..."></textarea>
+          </div>
+        </div>
+
+        <!-- 3. Раскрывающаяся история последних 10 тренировок ниже на этой странице -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">🗂 История последних 10 тренировок</div>
+              <div class="card-subtitle">Нажмите на строку даты, чтобы раскрыть или свернуть упражнения, подходы, кг и комментарий</div>
+            </div>
+            <span class="pill sage" id="fitnessHistoryCountPill">0 / 10</span>
+          </div>
+          <div id="fitnessHistoryList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;"></div>
+        </div>
+      </section>
+
       <!-- ==================== 5. УЧЁБА, БИБЛИОТЕКА И БЛОГ ==================== -->
       <section id="tab-study" class="view-section">
         <!-- Health Coaching Connection Cards -->
@@ -2316,7 +2382,9 @@
         fitnessEquipment: Array.isArray(parsed.fitnessEquipment) && parsed.fitnessEquipment.length
           ? parsed.fitnessEquipment
           : structuredClone(defaultState.fitnessEquipment),
-        healthLogs: { ...defaultState.healthLogs, ...(parsed.healthLogs || {}) }
+        healthLogs: { ...defaultState.healthLogs, ...(parsed.healthLogs || {}) },
+        fitnessLogs: Array.isArray(parsed.fitnessLogs) ? parsed.fitnessLogs : [],
+        fitnessDraft: (parsed.fitnessDraft && typeof parsed.fitnessDraft === 'object') ? parsed.fitnessDraft : {}
       };
     }
 
@@ -2528,6 +2596,9 @@
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabId);
       });
+      if (tabId === 'fitness') {
+        renderFitnessView();
+      }
       if (tabId === 'analytics') {
         renderAnalyticsView();
       }
@@ -2941,7 +3012,12 @@
             delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
             delBtn.textContent = '✕';
             delBtn.addEventListener('click', () => {
-              state.todayTasks = state.todayTasks.filter(x => x.id !== t.id);
+              const linkedMonthId = t.monthPlanId;
+              state.todayTasks = state.todayTasks.filter(x => x.id !== t.id && (!linkedMonthId || x.monthPlanId !== linkedMonthId));
+              if (linkedMonthId) {
+                state.monthPlans = state.monthPlans.filter(m => m.id !== linkedMonthId);
+                state.weekPlans = state.weekPlans.filter(w => w.monthPlanId !== linkedMonthId);
+              }
               saveState();
               renderTasksViews();
             });
@@ -3028,7 +3104,12 @@
         delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
-          state.weekPlans = state.weekPlans.filter(x => x.id !== wp.id);
+          const linkedMonthId = wp.monthPlanId;
+          state.weekPlans = state.weekPlans.filter(x => x.id !== wp.id && (!linkedMonthId || x.monthPlanId !== linkedMonthId));
+          if (linkedMonthId) {
+            state.monthPlans = state.monthPlans.filter(m => m.id !== linkedMonthId);
+            state.todayTasks = state.todayTasks.filter(t => t.monthPlanId !== linkedMonthId);
+          }
           saveState();
           renderTasksViews();
         });
@@ -3063,6 +3144,8 @@
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
           state.monthPlans = state.monthPlans.filter(x => x.id !== mp.id);
+          state.weekPlans = state.weekPlans.filter(w => w.monthPlanId !== mp.id);
+          state.todayTasks = state.todayTasks.filter(t => t.monthPlanId !== mp.id);
           saveState();
           renderTasksViews();
         });
@@ -3747,6 +3830,7 @@
           </ul>
         </div>
       `;
+      appendFitnessSummaryToAnalytics();
 
       document.getElementById('analyticsMetricsGrid').innerHTML = `
         <div class="task-item-row" style="flex-direction: column; align-items: flex-start;">
@@ -4146,7 +4230,8 @@
         const text = inp.value.trim();
         if (!date || !text) return;
 
-        state.monthPlans.push({ id: 'mp' + Date.now(), date, time, text, done: false });
+        const monthId = 'mp' + Date.now();
+        state.monthPlans.push({ id: monthId, date, time, text, done: false });
 
         const targetDate = new Date(date + 'T00:00:00');
         const now = new Date();
@@ -4164,6 +4249,7 @@
         if (!isNaN(targetDate.getTime()) && targetDate >= weekStart && targetDate <= weekEnd) {
           state.weekPlans.push({
             id: 'wp' + Date.now() + '_m',
+            monthPlanId: monthId,
             day: dayLabel,
             text: formattedText,
             done: false
@@ -4176,6 +4262,7 @@
           }
           state.todayTasks.push({
             id: 't' + Date.now() + '_m',
+            monthPlanId: monthId,
             title: formattedText,
             done: false
           });
@@ -4432,13 +4519,449 @@
     window.addEventListener('DOMContentLoaded', () => {
       initHealthDateDefault();
       bindStaticEvents();
+      bindFitnessEvents();
       renderAllViews();
+      renderFitnessView();
       if (cloudConfig.autoSync) {
         pullFromSupabase(true);
       } else {
         setSyncBadge('offline', '⏸ Автосинк выключен');
       }
     });
+
+    /* ==================== FITNESS MODULE (+ WIDGET, COMMENT, LAST 10 ACCORDION & ANALYTICS) ==================== */
+    const FITNESS_CATALOG = [
+      {
+        id: 'legs',
+        title: 'Ноги (квадрицепсы, задняя поверхность бедра, приводящие/отводящие, икры)',
+        exercises: [
+          'Приседания до опоры (на стул, степ-платформу или степ-платформу с блоками) — щадящий вариант для коленей и спины, помогает контролировать глубину и положение таза',
+          'Приседания с гантелями у груди (гоблет-приседания) — классика с разборными гантелями для передней поверхности бедра и корпуса',
+          'Приседания со штангой или с разборным грифом многофункционального тренажёра — нагрузка на бёдра с опорой грифа на спину/плечи',
+          'Приседания с фитнес-резинкой над коленями — добавляет боковое сопротивление, помогая удерживать колени в правильной траектории',
+          'Приседания с широкой постановкой ног (плие) с гантелей или диском — акцент на внутреннюю поверхность бедра и ягодицы',
+          'Зашагивания на степ-платформу (с гантелями или без веса) — плавное включение ног с регулируемой высотой платформы',
+          'Выпады назад (на коврике или с опорой на степ-платформу/стену) — более бережный для коленных суставов вариант выпадов',
+          'Болгарские выпады с задней ногой на степ-платформе, блоке или диване — продвинутое упражнение на баланс и мышцы бедра',
+          'Румынская тяга с гантелями или штангой — целевая проработка задней поверхности бедра при сохранении ровной спины',
+          'Румынская тяга с фитнес-резиновой петлёй под стопами — плавное сопротивление на заднюю поверхность бедра',
+          'Сгибание ног стоя с манжетой и резинкой/эспандером — изолированная работа задней поверхности бедра',
+          'Приведение бедра лёжа на боку или стоя с манжетой и резинкой — акцент на внутреннюю поверхность бедра',
+          'Подъёмы на носки стоя на полу или на степ-платформе (с гантелями или без веса) — тренировка икроножных мышц',
+          'Ходьба на поворотном степпере или шаги на степ-платформе — мягкая кардио- и выносливостная нагрузка на ноги',
+          'Прыжки на скакалке (с тросом или утяжелителями) — продвинутая нагрузка на икры и выносливость (лучше подключать после укрепления стоп и коленей)'
+        ]
+      },
+      {
+        id: 'glutes',
+        title: 'Ягодицы (большая, средняя и малая ягодичные)',
+        exercises: [
+          'Ягодичный мостик на коврике (без веса, с фитнес-резинкой, с гантелей или штангой) — базовое упражнение для ягодиц с минимальной нагрузкой на колени и поясницу',
+          'Ягодичный мостик на одной ноге на коврике — усложнённый вариант с акцентом на каждую сторону и стабилизацию таза',
+          'Подъём таза с опорой лопатками на степ-платформу (упрощённый хип-траст с гантелей/штангой/резинкой) — увеличивает амплитуду работы ягодиц',
+          '«Ракушка» (разведение согнутых ног лёжа на боку) с фитнес-резинкой — отличное упражнение для средней ягодичной мышцы и стабилизации таза',
+          'Отведение ноги в сторону стоя с фитнес-резинкой над коленями или на щиколотках — укрепляет боковую поверхность ягодиц',
+          'Отведение ноги назад / в сторону / по диагонали с манжетой на ноге и резинкой — точечная проработка ягодиц в разных углах',
+          '«Пожарный гидрант» (отведение согнутой ноги в сторону на четвереньках, с резинкой или без) — на коврике с подколенниками под коленями',
+          'Разгибание согнутой ноги вверх на четвереньках (ослиные пинки, с манжетой или резинкой) — работа на коврике с защитой колен подколенниками',
+          'Приседания в «сумо» с гантелей или с резинками тренажёра — акцент на нижнюю часть ягодиц и приводящие мышцы',
+          'Выпады в сторону (боковые выпады) с гантелями или без веса — подключают ягодицы и внутреннюю поверхность бедра',
+          'Зашагивания на высокую степ-платформу с акцентом на толчок ягодицей — высокий шаг сильнее включает ягодичные мышцы'
+        ]
+      },
+      {
+        id: 'arms',
+        title: 'Руки и плечи (бицепс, трицепс, дельты, предплечья, кисти)',
+        exercises: [
+          'Жим гантелей вверх сидя или стоя — базовое движение для передних и средних дельт',
+          'Жим штанги вверх (армейский жим) — жимовое движение с грифом и дисками',
+          'Разведение гантелей в стороны стоя или сидя — изолированная нагрузка на среднюю дельту (для красивого контура плеча)',
+          'Подъём рук вперёд с гантелями, диском или фитнес-резинкой — проработка передней поверхности плеч',
+          'Жим вверх с разборным грифом и резинками многофункционального тренажёра — плавное нарастающее сопротивление для плеч и трицепса',
+          'Сгибание рук на бицепс с гантелями (стоя, сидя или с супинацией) — классика для передней поверхности руки',
+          'Сгибание рук на бицепс с разборным грифом или штангой — базовое упражнение на бицепс',
+          'Сгибание рук на бицепс стоя на фитнес-резиновой петле — нагрузка на бицепс с помощью резиновой петли',
+          'Французский жим лёжа на коврике с гантелями или штангой — прицельная проработка трицепса',
+          'Разгибание рук из-за головы сидя или стоя с одной гантелей — растяжение и работа длинной головки трицепса',
+          'Разгибание рук в наклоне назад с гантелями — изолированный акцент на заднюю поверхность руки',
+          'Разгибание рук на трицепс с резинкой многофункционального тренажёра (через дверное крепление) — работа трицепса с тросовым/резиновым сопротивлением',
+          'Отжимания от стены, от высокой опоры (стол/диван/степ-платформа) или с колен с упорами для отжиманий — тренировка трицепса, груди и плеч с бережным положением кистей',
+          'Узкие отжимания с упорами для отжиманий (на коврике или с колен) — усиленный акцент на трицепс',
+          'Вис на распорном турнике (в спортивных перчатках) — укрепление хвата и предплечий'
+        ]
+      },
+      {
+        id: 'core',
+        title: 'Пресс и мышцы кора (прямая мышца живота, косые, поперечная мышца и глубокие стабилизаторы)',
+        exercises: [
+          'Упражнение «Мёртвый жук» на коврике — безопасная стабилизация кора и поясницы без её перегрузки',
+          'Упражнение «Птица-собака» на коврике с подколенниками — тренировка глубоких мышц кора, спины и равновесия',
+          'Классические скручивания на коврике — базовая работа прямой мышцы живота в комфортной амплитуде',
+          'Велосипед на коврике (медленный, с контролем поясницы) — вовлечение косых мышц живота и пресса',
+          'Боковые наклоны стоя с гантелей или диском — проработка косых мышц живота и боковой линии корпуса',
+          'Планка с колен на коврике (с подколенниками под коленями) — щадящий вариант для укрепления кора при слабом животе и спине',
+          'Планка с опорой предплечий или кистей на блоки для йоги или степ-платформу — облегчённый угол для освоения правильной линии тела',
+          'Классическая планка на прямых руках (с опорой на ладони или упоры для отжиманий) — статическая нагрузка на весь кор и плечевой пояс',
+          'Боковая планка на предплечье или с колена на коврике — акцент на косые мышцы и боковую стабилизацию корпуса',
+          'Повороты корпуса с резинкой многофункционального тренажёра (через дверное крепление) — антиротация и работа косых мышц живота',
+          'Повороты на поворотном степпере с удержанием нейтрального корпуса — мягкая динамическая работа мышц талии и кора',
+          'Подъём согнутых колен в висе на распорном турнике — продвинутое упражнение для нижнего отдела пресса и сгибателей бедра',
+          'Прокаты с роликом для пресса на коленях (с подколенниками и ковриком/матом) — продвинутое упражнение на весь кор (подключать после укрепления пресса и поясницы)'
+        ]
+      },
+      {
+        id: 'back',
+        title: 'Спина (широчайшие, трапециевидные, ромбовидные, разгибатели спины, задняя дельта)',
+        exercises: [
+          'Тяга к поясу с многофункциональным тренажёром (дверное крепление + резинки) — отличная горизонтальная тяга для средней части спины и осанки',
+          'Тяга одной гантели к поясу с опорой на степ-платформу или стул — разгружает поясницу за счёт опоры рукой/коленом и прорабатывает широчайшие',
+          'Тяга гантелей в наклоне стоя — базовое упражнение для толщины спины и контроля корпуса',
+          'Тяга штанги в наклоне — более плотная силовая тяга для мышц спины',
+          'Разведение рук в стороны в наклоне с гантелями или с фитнес-резинкой — акцент на заднюю поверхность плеч и межлопаточную зону',
+          'Тяга фитнес-резинки или длинной резиновой петли к груди / поясу — мягкая проработка мышц спины и раскрытие грудного отдела',
+          '«Лодочка» или мягкие подъёмы корпуса/противоположных руки и ноги лёжа на животе на коврике — аккуратное укрепление разгибателей спины в небольшой амплитуде',
+          'Шраги с гантелями или штангой — подъём плеч для трапециевидных мышц',
+          'Австралийские / горизонтальные подтягивания с резинкой или с опорой на низкий гриф — щадящий подводящий вариант для спины',
+          'Подтягивания на распорном турнике (с резиновой петлёй для облегчения или без неё) — продвинутое упражнение для широчайших мышц спины',
+          'Расслабление и мягкая мобилизация спины с массажным мячом — снятие напряжения вдоль лопаток и мышц спины после нагрузок'
+        ]
+      }
+    ];
+
+    function ensureFitnessState() {
+      if (!Array.isArray(state.fitnessLogs)) state.fitnessLogs = [];
+      if (!Array.isArray(state.activeWorkout)) state.activeWorkout = [];
+      if (typeof state.fitnessComment !== 'string') state.fitnessComment = '';
+      // Migrate legacy fitnessDraft selected items if activeWorkout is empty
+      if (!state.activeWorkout.length && state.fitnessDraft && typeof state.fitnessDraft === 'object') {
+        FITNESS_CATALOG.forEach(group => {
+          group.exercises.forEach((exText, idx) => {
+            const key = `${group.id}_${idx}`;
+            const d = state.fitnessDraft[key];
+            if (d && d.checked) {
+              state.activeWorkout.push({
+                uid: 'w_' + key + '_' + Date.now() + '_' + idx,
+                groupId: group.id,
+                groupTitle: group.title,
+                exercise: exText,
+                sets: d.sets || '',
+                weight: d.weight || '',
+                result: d.result || ''
+              });
+            }
+          });
+        });
+      }
+    }
+
+    function updateFitnessSelectedCount() {
+      ensureFitnessState();
+      const pill = document.getElementById('fitnessSelectedCountPill');
+      if (!pill) return;
+      pill.textContent = `В тренировке: ${state.activeWorkout.length}`;
+    }
+
+    function addExerciseToWorkoutWidget(group, exText) {
+      ensureFitnessState();
+      state.activeWorkout.push({
+        uid: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        groupId: group.id,
+        groupTitle: group.title,
+        exercise: exText,
+        sets: '',
+        weight: '',
+        result: ''
+      });
+      saveState();
+      updateFitnessSelectedCount();
+      renderActiveWorkoutWidget();
+      showToast('Добавлено в виджет тренировки');
+    }
+
+    function renderActiveWorkoutWidget() {
+      ensureFitnessState();
+      const listEl = document.getElementById('activeWorkoutItemsList');
+      const commentEl = document.getElementById('fitnessWorkoutCommentInput');
+      if (commentEl && document.activeElement !== commentEl) {
+        commentEl.value = state.fitnessComment || '';
+      }
+      if (!listEl) return;
+
+      if (!state.activeWorkout.length) {
+        listEl.innerHTML = '<div style="font-size: 13px; color: var(--brown-muted); background: var(--card-white); border: 1px dashed var(--border-sage); border-radius: var(--radius-md); padding: 12px;">Нажмите «+» у любого упражнения в каталоге выше — оно появится здесь с полями для подходов, веса (кг) и итога.</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.activeWorkout.map((item, idx) => `
+        <div class="task-item-row" style="background: var(--card-white); display: grid; grid-template-columns: minmax(220px, 1fr) 105px 110px 135px 36px; gap: 8px; align-items: center;">
+          <div style="font-size: 13px; line-height: 1.35;">
+            <span class="pill sage" style="margin-bottom: 3px;">${esc(item.groupTitle.split(' (')[0])}</span>
+            <div><strong>${esc(item.exercise)}</strong></div>
+          </div>
+          <input type="text" class="input-field aw-sets" data-idx="${idx}" value="${esc(item.sets || '')}" placeholder="Подходы" />
+          <input type="text" class="input-field aw-weight" data-idx="${idx}" value="${esc(item.weight || '')}" placeholder="Вес, кг" />
+          <input type="text" class="input-field aw-result" data-idx="${idx}" value="${esc(item.result || '')}" placeholder="Итог (подх.)" />
+          <button type="button" class="btn-soft aw-remove" data-idx="${idx}" title="Убрать из тренировки" style="padding: 6px; justify-content: center;">✕</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.aw-sets, .aw-weight, .aw-result').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const idx = parseInt(inp.dataset.idx, 10);
+          if (!state.activeWorkout[idx]) return;
+          if (inp.classList.contains('aw-sets')) state.activeWorkout[idx].sets = inp.value;
+          if (inp.classList.contains('aw-weight')) state.activeWorkout[idx].weight = inp.value;
+          if (inp.classList.contains('aw-result')) state.activeWorkout[idx].result = inp.value;
+          saveState();
+        });
+      });
+
+      listEl.querySelectorAll('.aw-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          state.activeWorkout.splice(idx, 1);
+          saveState();
+          updateFitnessSelectedCount();
+          renderActiveWorkoutWidget();
+        });
+      });
+    }
+
+    function renderFitnessView() {
+      ensureFitnessState();
+      const dateInp = document.getElementById('fitnessDateInput');
+      if (dateInp && !dateInp.value) {
+        dateInp.value = new Date().toISOString().slice(0, 10);
+      }
+
+      const filterEl = document.getElementById('fitnessGroupFilter');
+      const selectedGroup = filterEl ? filterEl.value : 'all';
+      const container = document.getElementById('fitnessGroupsContainer');
+
+      if (container) {
+        const groups = FITNESS_CATALOG.filter(g => selectedGroup === 'all' || g.id === selectedGroup);
+        container.innerHTML = groups.map(group => {
+          const rowsHtml = group.exercises.map((exText, idx) => {
+            const addedCount = state.activeWorkout.filter(w => w.groupId === group.id && w.exercise === exText).length;
+            return `
+              <div class="task-item-row" style="display: flex; justify-content: space-between; gap: 10px; align-items: center;">
+                <div style="font-size: 13px; line-height: 1.35; flex: 1;">${esc(exText)}</div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                  ${addedCount > 0 ? `<span class="pill sage">✓ ${addedCount}</span>` : ''}
+                  <button type="button" class="btn-sage fit-add-plus" data-group-id="${esc(group.id)}" data-ex-idx="${idx}" title="Добавить в виджет тренировки" style="padding: 5px 12px; font-size: 14px; font-weight: 800;">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="card">
+              <div class="card-header-row" style="margin-bottom: 10px;">
+                <div class="card-title" style="font-size: 16px;">${esc(group.title)}</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                ${rowsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.fit-add-plus').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const gId = btn.dataset.groupId;
+            const exIdx = parseInt(btn.dataset.exIdx, 10);
+            const grp = FITNESS_CATALOG.find(g => g.id === gId);
+            if (!grp || !grp.exercises[exIdx]) return;
+            addExerciseToWorkoutWidget(grp, grp.exercises[exIdx]);
+            renderFitnessView();
+          });
+        });
+      }
+
+      updateFitnessSelectedCount();
+      renderActiveWorkoutWidget();
+      renderFitnessHistory();
+    }
+
+    function renderFitnessHistory() {
+      ensureFitnessState();
+      const listEl = document.getElementById('fitnessHistoryList');
+      const countPill = document.getElementById('fitnessHistoryCountPill');
+      const last10 = state.fitnessLogs.slice(-10).reverse();
+      if (countPill) countPill.textContent = `${last10.length} / 10`;
+      if (!listEl) return;
+
+      if (!last10.length) {
+        listEl.innerHTML = '<div style="font-size: 13px; color: var(--brown-muted);">Пока нет сохранённых тренировок. Добавьте упражнения через «+» в виджет выше и сохраните тренировку.</div>';
+        return;
+      }
+
+      listEl.innerHTML = last10.map((entry, idx) => {
+        const isOpen = idx === 0;
+        const itemsHtml = (entry.items || []).map(it => {
+          const parts = [
+            it.sets ? `Подходы: ${it.sets}` : '',
+            it.weight ? `Вес: ${it.weight} кг` : '',
+            it.result ? `Итог: ${it.result}` : ''
+          ].filter(Boolean).join(' · ');
+          return `<li style="margin-bottom: 4px;"><strong>${esc(it.exercise)}</strong>${parts ? ` — <span style="color: var(--brown-muted);">${esc(parts)}</span>` : ''}</li>`;
+        }).join('');
+
+        return `
+          <div class="task-item-row fit-accordion-item" style="flex-direction: column; align-items: stretch; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <button type="button" class="fit-accordion-toggle" style="display: flex; align-items: center; gap: 8px; text-align: left; flex: 1; font-weight: 800; color: var(--brown);">
+                <span class="fit-acc-arrow">${isOpen ? '▾' : '▸'}</span>
+                <span class="pill sage">📅 ${esc(entry.date || '')}</span>
+                <span style="font-size: 12.5px; color: var(--brown-muted);">Упражнений: ${(entry.items || []).length}</span>
+              </button>
+              <button type="button" class="btn-soft fitness-del-log" data-id="${esc(entry.id)}" style="padding: 4px 10px; font-size: 12px;">Удалить</button>
+            </div>
+            <div class="fit-accordion-body" style="display: ${isOpen ? 'block' : 'none'}; padding-top: 6px; border-top: 1px dashed var(--border-warm);">
+              <ul style="margin: 0; padding-left: 18px; font-size: 13px;">${itemsHtml}</ul>
+              ${entry.comment ? `<div style="margin-top: 8px; padding: 8px 10px; background: var(--card-white); border-radius: var(--radius-sm); font-size: 12.5px;"><strong>💬 Комментарий:</strong> ${esc(entry.comment)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.fit-accordion-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.fit-accordion-item');
+          const body = item?.querySelector('.fit-accordion-body');
+          const arrow = btn.querySelector('.fit-acc-arrow');
+          if (!body) return;
+          const willOpen = body.style.display === 'none';
+          body.style.display = willOpen ? 'block' : 'none';
+          if (arrow) arrow.textContent = willOpen ? '▾' : '▸';
+        });
+      });
+
+      listEl.querySelectorAll('.fitness-del-log').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          state.fitnessLogs = state.fitnessLogs.filter(x => String(x.id) !== String(id));
+          saveState();
+          renderFitnessHistory();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+      });
+    }
+
+    function appendFitnessSummaryToAnalytics() {
+      ensureFitnessState();
+      const autoBox = document.getElementById('autoAnalysisBox');
+      if (!autoBox) return;
+
+      const prev = document.getElementById('fitnessAnalyticsSummaryCard');
+      if (prev) prev.remove();
+
+      const recentLogs = state.fitnessLogs.slice(-10);
+      const totalWorkouts = recentLogs.length;
+      const totalExercises = recentLogs.reduce((sum, l) => sum + ((l.items && l.items.length) || 0), 0);
+      const lastLog = totalWorkouts ? recentLogs[recentLogs.length - 1] : null;
+
+      const lastItemsHtml = lastLog && Array.isArray(lastLog.items)
+        ? lastLog.items.map(it => {
+            const nameShort = String(it.exercise || '').split('—')[0].trim();
+            const meta = [
+              it.sets && `подх: ${it.sets}`,
+              it.weight && `вес: ${it.weight} кг`,
+              it.result && `итог: ${it.result}`
+            ].filter(Boolean).join(', ');
+            return `<li>${esc(nameShort)}${meta ? ` (${esc(meta)})` : ''}</li>`;
+          }).join('')
+        : '';
+
+      const card = document.createElement('div');
+      card.id = 'fitnessAnalyticsSummaryCard';
+      card.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px;';
+      card.innerHTML = `
+        <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 4px;">🏋️ Фитнес (анализ последних 10 тренировок)</div>
+        <div style="font-size: 13px; margin-bottom: 6px;">Тренировок в истории: <strong>${totalWorkouts}</strong> · Всего упражнений: <strong>${totalExercises}</strong></div>
+        ${lastItemsHtml ? `<div style="font-size: 12px; color: var(--brown-muted); margin-bottom: 4px;">Последняя тренировка (${esc(lastLog.date || '')}):</div><ul style="padding-left: 18px; margin: 0; font-size: 12.5px;">${lastItemsHtml}</ul>` : '<div style="font-size: 12px; color: var(--brown-muted);">Сохранённые тренировки, подходы, вес и комментарии автоматически анализируются здесь.</div>'}
+        ${lastLog && lastLog.comment ? `<div style="margin-top: 6px; font-size: 12px; color: var(--brown);"><strong>Комментарий:</strong> ${esc(lastLog.comment)}</div>` : ''}
+      `;
+      autoBox.appendChild(card);
+    }
+
+    function bindFitnessEvents() {
+      const commentInp = document.getElementById('fitnessWorkoutCommentInput');
+      if (commentInp) {
+        commentInp.addEventListener('input', () => {
+          ensureFitnessState();
+          state.fitnessComment = commentInp.value;
+          saveState();
+        });
+      }
+
+      const saveBtn = document.getElementById('saveFitnessWorkoutBtn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          ensureFitnessState();
+          if (!state.activeWorkout.length) {
+            showToast('Сначала добавьте хотя бы одно упражнение через «+»');
+            return;
+          }
+          const dateVal = (document.getElementById('fitnessDateInput')?.value) || new Date().toISOString().slice(0, 10);
+          const commentVal = ((document.getElementById('fitnessWorkoutCommentInput')?.value) || state.fitnessComment || '').trim();
+
+          const snapshotItems = state.activeWorkout.map(it => ({
+            groupId: it.groupId,
+            groupTitle: it.groupTitle,
+            exercise: it.exercise,
+            sets: (it.sets || '').trim(),
+            weight: (it.weight || '').trim(),
+            result: (it.result || '').trim()
+          }));
+
+          state.fitnessLogs.push({
+            id: 'fit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: dateVal,
+            items: snapshotItems,
+            comment: commentVal
+          });
+
+          // Keep last 10 workouts
+          if (state.fitnessLogs.length > 10) {
+            state.fitnessLogs = state.fitnessLogs.slice(-10);
+          }
+
+          state.activeWorkout = [];
+          state.fitnessComment = '';
+          if (document.getElementById('fitnessWorkoutCommentInput')) {
+            document.getElementById('fitnessWorkoutCommentInput').value = '';
+          }
+
+          addPoints(2, '(тренировка сохранена)');
+          saveState();
+          renderFitnessView();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+          showToast('Тренировка сохранена в историю (до 10) и отправлена в «Анализ жизни»');
+        });
+      }
+
+      const clearBtn = document.getElementById('clearFitnessSelectionBtn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          ensureFitnessState();
+          state.activeWorkout = [];
+          state.fitnessComment = '';
+          saveState();
+          renderFitnessView();
+        });
+      }
+
+      const filterSelect = document.getElementById('fitnessGroupFilter');
+      if (filterSelect) {
+        filterSelect.addEventListener('change', renderFitnessView);
+      }
+    }
+
   </script>
 </body>
 </html>
