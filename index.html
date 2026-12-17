@@ -3114,7 +3114,12 @@
         return `${y}-${m}-${d}`;
       }
     }
-
+function getLocalDateIso(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
     function getMoscowNowParts(dateObj = new Date()) {
       const iso = getMoscowDateIso(dateObj);
       const [y, m, d] = iso.split('-').map(Number);
