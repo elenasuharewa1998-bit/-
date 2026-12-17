@@ -6264,8 +6264,15 @@
       const fitnessSummary = (state.fitnessLogs || []).slice(0, 5)
         .map(lg => `- ${lg.date}: ${(lg.items || []).map(i => `${i.name} (${i.sets || '—'} подх., ${i.weight || '—'})`).join(', ')}${lg.comment ? ` | ${lg.comment}` : ''}`)
         .join('\n') || 'Нет тренировок';
-      const mp = state.mealPrep || {};
-      const mealSummary = `Завтрак: ${mp.breakfast || '—'}, Обед: ${mp.lunch || '—'}, Ужин: ${mp.dinner || '—'}`;
+      const actualMealsSummary = (state.actualMealLogs || [])
+  .slice(0, 30)
+  .map(m =>
+    `- ${m.date} | ПЛАН: З: ${m.planned?.breakfast || '—'}, О: ${m.planned?.lunch || '—'}, У: ${m.planned?.dinner || '—'} | ФАКТ: З: ${m.actual?.breakfast || '—'}, О: ${m.actual?.lunch || '—'}, У: ${m.actual?.dinner || '—'}${m.actual?.snacks ? `, перекусы: ${m.actual.snacks}` : ''}${m.note ? ` (${m.note})` : ''}`
+  )
+  .join('\n') || 'Нет записей';
+
+const mp = state.mealPrep || {};
+const mealSummary = `Текущий план на день: Завтрак: ${mp.breakfast || '—'}, Обед: ${mp.lunch || '—'}, Ужин: ${mp.dinner || '—'}\n\nСравнение ПЛАН vs ФАКТ за последние 30 дней:\n${actualMealsSummary}`;
 
       return [
         'Проанализируй данные личного кабинета пользователя на русском языке (кратко, бережно и по делу):',
