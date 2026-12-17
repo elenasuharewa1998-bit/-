@@ -3719,6 +3719,7 @@
       const baseMerged = {
         ...structuredClone(defaultState),
         ...parsed,
+        actualMealLogs: Array.isArray(parsed.actualMealLogs) ? parsed.actualMealLogs : [],
         todayChecks: { ...defaultState.todayChecks, ...(parsed.todayChecks || {}) },
         quickChips: { ...defaultState.quickChips, ...(parsed.quickChips || {}) },
         hobbies: {
