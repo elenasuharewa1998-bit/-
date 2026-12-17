@@ -4692,7 +4692,204 @@ function getLocalDateIso(dateObj = new Date()) {
       document.getElementById('weeklyHabitsCountPill').textContent = `${checkedTotal} / ${totalSlots}`;
       renderProgressBars();
     }
+let activeMonthlyHabitOffset = 0;
 
+function getActiveMonthInfo() {
+  const now = new Date();
+  const target = new Date(now.getFullYear(), now.getMonth() + activeMonthlyHabitOffset, 1);
+  const year = target.getFullYear();
+  const month = target.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthNames = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
+  const weekDaysShort = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+  return {
+    year,
+    month,
+    daysInMonth,
+    label: `${monthNames[month]} ${year}`,
+    monthKey,
+    weekDaysShort
+  };
+}
+
+function ensureMonthlyHabitsState() {
+  if (!Array.isArray(state.monthlyHabitRows)) {
+    state.monthlyHabitRows = [];
+  }
+}
+
+function renderMonthlyHabitMatrix() {
+  const table = document.getElementById('monthlyHabitMatrix');
+  const labelEl = document.getElementById('monthlyHabitsMonthLabel');
+  const pillEl = document.getElementById('monthlyHabitsCountPill');
+  if (!table) return;
+
+  ensureMonthlyHabitsState();
+  const info = getActiveMonthInfo();
+  if (labelEl) labelEl.textContent = info.label;
+
+  const today = new Date();
+  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+  table.innerHTML = '';
+
+  const thead = document.createElement('thead');
+  const trHead = document.createElement('tr');
+
+  const thName = document.createElement('th');
+  thName.textContent = 'Привычка';
+  thName.style.cssText = 'text-align: left; min-width: 150px; position: sticky; left: 0; background: var(--card-white, #fff); z-index: 2;';
+  trHead.appendChild(thName);
+
+  for (let d = 1; d <= info.daysInMonth; d++) {
+    const dt = new Date(info.year, info.month, d);
+    const wd = info.weekDaysShort[dt.getDay()];
+    const iso = `${info.monthKey}-${String(d).padStart(2, '0')}`;
+    const isToday = iso === todayIso;
+    const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+
+    const th = document.createElement('th');
+    th.style.cssText = `min-width: 24px; padding: 3px 2px; text-align: center; font-size: 10.5px; line-height: 1.2; ${
+      isToday ? 'background: var(--sage-soft, #eef3e8); color: var(--sage, #4f6b3a); border-radius: 4px;' : ''
+    }`;
+    th.innerHTML = `<div>${d}</div><div style="font-size: 9px; font-weight: 500; opacity: ${isWeekend ? '0.9' : '0.6'}; color: ${isWeekend ? 'var(--burgundy, #7d3644)' : 'inherit'};">${wd}</div>`;
+    trHead.appendChild(th);
+  }
+
+  const thAct = document.createElement('th');
+  thAct.textContent = '';
+  thAct.style.width = '24px';
+  trHead.appendChild(thAct);
+
+  thead.appendChild(trHead);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  let totalDone = 0;
+  const totalCells = state.monthlyHabitRows.length * info.daysInMonth;
+
+  if (!state.monthlyHabitRows.length) {
+    const trEmpty = document.createElement('tr');
+    const tdEmpty = document.createElement('td');
+    tdEmpty.colSpan = info.daysInMonth + 2;
+    tdEmpty.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 10px 6px;';
+    tdEmpty.textContent = 'Пока нет привычек на месяц. Добавь первую выше.';
+    trEmpty.appendChild(tdEmpty);
+    tbody.appendChild(trEmpty);
+  } else {
+    state.monthlyHabitRows.forEach(row => {
+      if (!row.checks || typeof row.checks !== 'object') row.checks = {};
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.style.cssText = 'text-align: left; font-size: 12.5px; position: sticky; left: 0; background: var(--card-white, #fff); z-index: 1; white-space: nowrap;';
+      tdName.textContent = row.name;
+      tr.appendChild(tdName);
+
+      for (let d = 1; d <= info.daysInMonth; d++) {
+        const iso = `${info.monthKey}-${String(d).padStart(2, '0')}`;
+        const done = Boolean(row.checks[iso]);
+        if (done) totalDone++;
+
+        const td = document.createElement('td');
+        td.style.cssText = 'text-align: center; padding: 2px;';
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `habit-dot ${done ? 'done' : ''}`;
+        dot.style.cssText = `width: 18px; height: 18px; border-radius: 50%; border: 1px solid ${done ? 'var(--sage, #6b8e4e)' : 'var(--border-warm, #dfd3c3)'}; background: ${done ? 'var(--sage, #6b8e4e)' : 'transparent'}; color: #fff; font-size: 10px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;`;
+        dot.textContent = done ? '✓' : '';
+        dot.title = `${row.name} — ${iso}`;
+
+        dot.addEventListener('click', () => {
+          row.checks[iso] = !row.checks[iso];
+          saveState();
+          renderMonthlyHabitMatrix();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+
+        td.appendChild(dot);
+        tr.appendChild(td);
+      }
+
+      const tdAct = document.createElement('td');
+      tdAct.style.cssText = 'text-align: center; padding: 2px;';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = '×';
+      delBtn.title = 'Удалить привычку';
+      delBtn.style.cssText = 'font-size: 13px; color: var(--brown-muted); background: transparent; border: none; cursor: pointer; padding: 0 3px;';
+      delBtn.addEventListener('click', () => {
+        state.monthlyHabitRows = state.monthlyHabitRows.filter(x => x.id !== row.id);
+        saveState();
+        renderMonthlyHabitMatrix();
+        if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+          renderAnalyticsView();
+        }
+      });
+      tdAct.appendChild(delBtn);
+      tr.appendChild(tdAct);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  table.appendChild(tbody);
+
+  if (pillEl) {
+    const pct = totalCells ? Math.round((totalDone / totalCells) * 100) : 0;
+    pillEl.textContent = `${totalDone} / ${totalCells} (${pct}%)`;
+  }
+}
+
+function bindMonthlyHabitsEvents() {
+  const prevBtn = document.getElementById('monthPrevBtn');
+  const nextBtn = document.getElementById('monthNextBtn');
+  const form = document.getElementById('monthlyHabitAddForm');
+  const inp = document.getElementById('monthlyHabitAddInput');
+
+  if (prevBtn && !prevBtn.dataset.bound) {
+    prevBtn.dataset.bound = '1';
+    prevBtn.addEventListener('click', () => {
+      activeMonthlyHabitOffset--;
+      renderMonthlyHabitMatrix();
+    });
+  }
+  if (nextBtn && !nextBtn.dataset.bound) {
+    nextBtn.dataset.bound = '1';
+    nextBtn.addEventListener('click', () => {
+      activeMonthlyHabitOffset++;
+      renderMonthlyHabitMatrix();
+    });
+  }
+  if (form && !form.dataset.bound) {
+    form.dataset.bound = '1';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = (inp?.value || '').trim();
+      if (!name) return;
+      ensureMonthlyHabitsState();
+      state.monthlyHabitRows.push({
+        id: 'mh_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+        name,
+        checks: {}
+      });
+      if (inp) inp.value = '';
+      saveState();
+      renderMonthlyHabitMatrix();
+      if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+        renderAnalyticsView();
+      }
+    });
+  }
+}
+    
     /* ==================== PROGRESS BARS & CLOSE DAY CONFETTI ==================== */
     function renderProgressBars() {
       const studyPct = Math.min(100, Math.round((state.weeklyFocusMinutes / 180) * 100) + (state.todayChecks.study60 ? 20 : 0));
