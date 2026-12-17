@@ -1789,6 +1789,35 @@
           </div>
         </div>
 
+
+        <!-- ==================== ВИДЖЕТ ПОГОДЫ ==================== -->
+        <div class="card card-sage" id="homeWeatherCard" style="margin-top: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">🌤️ Погода</div>
+              <div class="card-subtitle" id="weatherLocationLabel">Укажите город в разделе «Здоровье» или определите геопозицию</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn-soft" id="weatherLocateBtn" title="Определить геопозицию">📍 Моя геопозиция</button>
+              <button type="button" class="btn-soft" id="weatherRefreshBtn" title="Обновить погоду">↻</button>
+            </div>
+          </div>
+          <div id="weatherContent" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span id="weatherIcon" style="font-size: 38px;">⛅</span>
+              <div>
+                <div id="weatherTemp" style="font-size: 28px; font-weight: 800; color: var(--brown); line-height: 1.1;">—°C</div>
+                <div id="weatherDesc" style="font-size: 12.5px; color: var(--brown-muted);">Нажмите «Моя геопозиция» или задайте город в «Здоровье»</div>
+              </div>
+            </div>
+            <div id="weatherDetails" style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--brown-muted);">
+              <span>💨 Ветер: — м/с</span>
+              <span>💧 Влажность: —%</span>
+              <span>🌡 Ощущается: —°C</span>
+            </div>
+          </div>
+        </div>
+
         <!-- ==================== КАЛЕНДАРЬ НА ГЛАВНОЙ ==================== -->
         <div class="card" id="homeCalendarCard" style="margin-top: 16px;">
           <div class="card-header-row">
@@ -1830,6 +1859,34 @@
             <div id="homeCalEventsList" style="display: flex; flex-direction: column; gap: 6px;"></div>
           </div>
         </div>
+
+        <!-- ==================== ЕЖЕДНЕВНЫЕ УВЕДОМЛЕНИЯ (В САМОМ НИЗУ ГЛАВНОЙ) ==================== -->
+        <div class="card" id="homeDailyNotificationsCard" style="margin-top: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">🔔 Ежедневные уведомления (по Москве)</div>
+            </div>
+            <button type="button" class="btn-soft" id="requestNotifPermBtn" style="font-size: 11.5px;">🔔 Разрешить уведомления</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--bg-cream); border: 1px solid var(--border-warm); border-radius: var(--radius-sm); padding: 10px 12px;">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                <input type="checkbox" id="dailyNotifMorningEnabled" style="width: 17px; height: 17px; accent-color: var(--sage);" />
+                Вкл
+              </label>
+              <input type="time" id="dailyNotifMorningTime" class="input-field" style="width: 115px;" value="09:00" />
+              <input type="text" id="dailyNotifMorningText" class="input-field" style="flex: 1; min-width: 180px;" value="Начни этот день!" />
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--bg-cream); border: 1px solid var(--border-warm); border-radius: var(--radius-sm); padding: 10px 12px;">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                <input type="checkbox" id="dailyNotifEveningEnabled" style="width: 17px; height: 17px; accent-color: var(--sage);" />
+                Вкл
+              </label>
+              <input type="time" id="dailyNotifEveningTime" class="input-field" style="width: 115px;" value="21:00" />
+              <input type="text" id="dailyNotifEveningText" class="input-field" style="flex: 1; min-width: 180px;" value="День подошел к концу!" />
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== 2. ДЕЛА И ПЛАНЫ (TASKS, WEEK, MONTH, BACKLOG, HOBBIES) ==================== -->
@@ -1849,6 +1906,18 @@
               <button type="submit" class="btn-sage">Добавить</button>
             </form>
             <div id="dailyTasksFullList"></div>
+
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border-warm);">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                <strong style="font-size: 13px; color: var(--brown);">🏷 Трекеры дня (отображаются на главной)</strong>
+                <span class="pill sage" id="dailyTrackersCountPill">0</span>
+              </div>
+              <form id="planDailyTrackerForm" style="display: flex; gap: 6px; margin-bottom: 8px;">
+                <input type="text" id="planDailyTrackerInput" class="input-field" placeholder="Новый трекер дня..." required />
+                <button type="submit" class="btn-sage">+</button>
+              </form>
+              <div id="planDailyTrackersList"></div>
+            </div>
           </div>
 
           <!-- Visyaki (Deferred Backlog) -->
@@ -2136,9 +2205,19 @@
             </div>
 
             <div style="background: var(--bg-cream); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 12px 14px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
-                <label for="sleepHoursInput" style="font-size: 12.5px; font-weight: 800;">😴 Часы сна:</label>
-                <input type="number" id="sleepHoursInput" step="0.5" min="0" max="16" class="input-field" style="width: 96px;" />
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px;">
+                <div>
+                  <label for="sleepStartInput" style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">🌙 Начало сна:</label>
+                  <input type="time" id="sleepStartInput" class="input-field" />
+                </div>
+                <div>
+                  <label for="sleepEndInput" style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">🌅 Окончание сна:</label>
+                  <input type="time" id="sleepEndInput" class="input-field" />
+                </div>
+                <div>
+                  <label for="sleepHoursInput" style="display: block; font-size: 11px; font-weight: 800; color: var(--brown-muted); margin-bottom: 3px;">😴 Общее время (ч):</label>
+                  <input type="number" id="sleepHoursInput" step="0.1" min="0" max="24" class="input-field" placeholder="Авто / вручную" />
+                </div>
               </div>
 
               <div class="slider-row">
@@ -2169,6 +2248,61 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- ==================== ФИЗИЧЕСКИЕ ДАННЫЕ ==================== -->
+        <div class="card" id="physicalProfileCard" style="margin-top: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">📏 Мои физические данные</div>
+              <div class="card-subtitle">Рост, возраст и город проживания — используются для анализа ИИ и виджета погоды</div>
+            </div>
+            <span class="pill sage" id="physicalProfileSavedPill">Сохранено</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end;">
+            <div>
+              <label for="profileHeightInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Рост (см)</label>
+              <input type="number" id="profileHeightInput" class="input-field" min="50" max="250" step="1" placeholder="Например: 168" />
+            </div>
+            <div>
+              <label for="profileAgeInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Возраст (лет)</label>
+              <input type="number" id="profileAgeInput" class="input-field" min="1" max="120" step="1" placeholder="Например: 30" />
+            </div>
+            <div>
+              <label for="profileCityInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--brown-muted); margin-bottom: 4px;">Город проживания</label>
+              <input type="text" id="profileCityInput" class="input-field" placeholder="Например: Иваново" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== ТАБЛИЦА ВЕСА ==================== -->
+        <div class="card" id="weightTrackerCard" style="margin-top: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">⚖️ Дневник веса</div>
+              <div class="card-subtitle">Вносите свой вес по датам — вся история хранится в «Анализе жизни» и учитывается ИИ</div>
+            </div>
+            <span class="pill sage" id="weightCountPill">0 записей</span>
+          </div>
+          <form id="addWeightForm" style="display: grid; grid-template-columns: 150px 120px 1fr auto; gap: 8px; margin-bottom: 12px; align-items: center;">
+            <input type="date" id="weightDateInput" class="input-field" required />
+            <input type="number" id="weightValueInput" class="input-field" step="0.1" min="20" max="300" placeholder="Вес (кг)" required />
+            <input type="text" id="weightNoteInput" class="input-field" placeholder="Заметка (необязательно)..." />
+            <button type="submit" class="btn-sage">+ Добавить</button>
+          </form>
+          <div style="overflow-x: auto;">
+            <table class="habit-matrix-table" style="text-align: left;">
+              <thead>
+                <tr>
+                  <th style="text-align: left; padding: 6px 8px;">Дата</th>
+                  <th style="text-align: left; padding: 6px 8px;">Вес (кг)</th>
+                  <th style="text-align: left; padding: 6px 8px;">Заметка</th>
+                  <th style="text-align: right; padding: 6px 8px;"></th>
+                </tr>
+              </thead>
+              <tbody id="weightTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- Monthly Home Care & Procedures Schedule with "+" & Planned Date Widget -->
@@ -2543,6 +2677,51 @@
           <div id="analyticsBlogPlatformsGrid" class="grid-3"></div>
         </div>
 
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">😴 Сон за последние 30 дней</div>
+              <div class="card-subtitle">Начало сна, окончание сна и общее время — учитывается в анализе ИИ</div>
+            </div>
+            <span class="pill sage" id="analyticsSleep30Pill">0 дн.</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="habit-matrix-table" style="text-align: left;">
+              <thead>
+                <tr>
+                  <th style="text-align: left; padding: 6px 8px;">Дата</th>
+                  <th style="text-align: left; padding: 6px 8px;">Начало сна</th>
+                  <th style="text-align: left; padding: 6px 8px;">Окончание сна</th>
+                  <th style="text-align: left; padding: 6px 8px;">Общее время (ч)</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsSleep30Body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">⚖️ Вес (вся история)</div>
+              <div class="card-subtitle">Полная история замеров веса — анализируется ИИ вместе со сном, фитнесом, питанием и профилем</div>
+            </div>
+            <span class="pill sage" id="analyticsWeightPill">0 записей</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="habit-matrix-table" style="text-align: left;">
+              <thead>
+                <tr>
+                  <th style="text-align: left; padding: 6px 8px;">Дата</th>
+                  <th style="text-align: left; padding: 6px 8px;">Вес (кг)</th>
+                  <th style="text-align: left; padding: 6px 8px;">Заметка</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsWeightBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="card">
             <div class="card-header-row">
@@ -2794,6 +2973,75 @@
     </div>
   </div>
 
+
+  <!-- ==================== EDIT PLAN / TASK / HOBBY MODAL ==================== -->
+  <div id="editPlanModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+        <h3 id="editPlanModalTitle" style="font-family: var(--font-serif); font-size: 24px; margin: 0;">Редактировать запись</h3>
+        <button type="button" class="btn-soft" id="closeEditPlanModalBtn">✕</button>
+      </div>
+      <form id="editPlanForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <div id="editPlanDateRow" style="display: none;">
+          <label class="field-label" for="editPlanDateInput">Дата</label>
+          <input type="date" id="editPlanDateInput" class="input-warm" style="width: 100%;" />
+        </div>
+        <div id="editPlanDayRow" style="display: none;">
+          <label class="field-label" for="editPlanDaySelect">День недели</label>
+          <select id="editPlanDaySelect" class="select-warm" style="width: 100%;">
+            <option value="Пн">Пн</option>
+            <option value="Вт">Вт</option>
+            <option value="Ср">Ср</option>
+            <option value="Чт">Чт</option>
+            <option value="Пт">Пт</option>
+            <option value="Сб">Сб</option>
+            <option value="Вс">Вс</option>
+          </select>
+        </div>
+        <div id="editPlanTimeRow" style="display: none;">
+          <label class="field-label" for="editPlanTimeInput">Время (необязательно)</label>
+          <input type="time" id="editPlanTimeInput" class="input-warm" style="width: 100%;" />
+        </div>
+        <div>
+          <label class="field-label" for="editPlanTextInput">Текст</label>
+          <input type="text" id="editPlanTextInput" class="input-warm" style="width: 100%;" required />
+        </div>
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn-ghost-sm" id="cancelEditPlanBtn">Отмена</button>
+          <button type="submit" class="btn-sage">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MONTH PLAN REMINDER MODAL ==================== -->
+  <div id="monthReminderModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header-row">
+        <div class="card-title">🔔 Напоминание о задаче</div>
+        <button type="button" class="btn-soft" id="closeMonthReminderModalBtn">✕</button>
+      </div>
+      <div id="monthReminderTaskInfo" style="font-size: 13px; font-weight: 700; color: var(--brown); margin-bottom: 12px;"></div>
+      <form id="monthReminderForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+          <input type="checkbox" id="monthReminderEnabled" style="width: 17px; height: 17px; accent-color: var(--sage);" />
+          Включить уведомление
+        </label>
+        <div>
+          <label for="monthReminderLeadSelect" style="font-size: 12px; font-weight: 800; display: block; margin-bottom: 4px;">За сколько напомнить:</label>
+          <select id="monthReminderLeadSelect" class="select-field">
+            <option value="60">За час</option>
+            <option value="120">За два часа</option>
+            <option value="1440">За день</option>
+          </select>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn-ghost-sm" id="cancelMonthReminderBtn">Отмена</button>
+          <button type="submit" class="btn-sage">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <script>
     // ==================== МОСКОВСКОЕ ВРЕМЯ (Europe/Moscow) ====================
     function getMoscowDateIso(dateObj = new Date()) {
@@ -2970,6 +3218,14 @@
         dogWalk: false,
         mfrCare: false
       },
+      dailyTrackers: [
+        { id: 'dt_tea', key: 'tea', label: '🍵 Зелёный чай / травы', done: false },
+        { id: 'dt_mineral', key: 'mineral', label: '💧 Ессентуки № 4 / № 17', done: false },
+        { id: 'dt_vitdFlax', key: 'vitdFlax', label: '☀️ Витамин D + льняное масло', done: false },
+        { id: 'dt_dogWalk', key: 'dogWalk', label: '🐕 Прогулка с собакой (10:00–11:00)', done: false },
+        { id: 'dt_mfrCare', key: 'mfrCare', label: '🌿 МФР / уход', done: false }
+      ],
+      geminiApiKey: '',
       weeklyFocusMinutes: 30,
       habitRows: [
         { id: 'h_wake', name: 'Подъём до 8:30', days: [true, true, true, false, false, false, false] },
@@ -3069,6 +3325,21 @@
         { id: 'vit3', name: 'Ессентуки № 4 / № 17', taken: true },
         { id: 'vit4', name: 'Зелёный чай / травы', taken: false }
       ],
+      physicalProfile: {
+        height: '',
+        age: '',
+        city: ''
+      },
+      weightLogs: [],
+      weatherLocation: {
+        lat: null,
+        lon: null,
+        city: ''
+      },
+      dailyNotifications: {
+        morning: { enabled: true, time: '09:00', text: 'Начни этот день!', lastSentDate: '' },
+        evening: { enabled: true, time: '21:00', text: 'День подошел к концу!', lastSentDate: '' }
+      },
       healthLogs: {
         '2026-12-10': { sleepHours: 7.5, knee: 4, back: 4, throat: 5, fatigue: 2, wake: 4, energy: 4, mood: 4 },
         '2026-12-11': { sleepHours: 8.0, knee: 4, back: 4, throat: 5, fatigue: 2, wake: 5, energy: 4, mood: 5 },
@@ -3371,6 +3642,26 @@
         flowers: { ...defPets.flowers, ...(rawPets.flowers || {}) }
       };
 
+      const normalizedDailyTrackers = (() => {
+        if (Array.isArray(parsed.dailyTrackers) && parsed.dailyTrackers.length) {
+          return parsed.dailyTrackers
+            .filter(item => item && String(item.label || '').trim())
+            .map((item, idx) => ({
+              id: String(item.id || ('dt_' + idx + '_' + Date.now())),
+              key: item.key ? String(item.key) : '',
+              label: String(item.label).trim(),
+              done: Boolean(item.done)
+            }));
+        }
+        const rawChips = parsed.quickChips || {};
+        return QUICK_TRACKER_DEFS.map(def => ({
+          id: 'dt_' + def.key,
+          key: def.key,
+          label: def.label,
+          done: Boolean(rawChips[def.key])
+        }));
+      })();
+
       const baseMerged = {
         ...structuredClone(defaultState),
         ...parsed,
@@ -3386,13 +3677,22 @@
         fitnessEquipment: Array.isArray(parsed.fitnessEquipment) && parsed.fitnessEquipment.length
           ? parsed.fitnessEquipment
           : structuredClone(defaultState.fitnessEquipment),
+        physicalProfile: { ...defaultState.physicalProfile, ...(parsed.physicalProfile || {}) },
+        weightLogs: Array.isArray(parsed.weightLogs) ? parsed.weightLogs : [],
+        weatherLocation: { ...defaultState.weatherLocation, ...(parsed.weatherLocation || {}) },
+        dailyNotifications: {
+          morning: { ...defaultState.dailyNotifications.morning, ...(parsed.dailyNotifications?.morning || {}) },
+          evening: { ...defaultState.dailyNotifications.evening, ...(parsed.dailyNotifications?.evening || {}) }
+        },
         healthLogs: { ...defaultState.healthLogs, ...(parsed.healthLogs || {}) },
         petsAndFlowers: mergedPets,
         fitnessLogs: Array.isArray(parsed.fitnessLogs) ? parsed.fitnessLogs : [],
         fitnessDraft: (parsed.fitnessDraft && typeof parsed.fitnessDraft === 'object') ? parsed.fitnessDraft : {},
         knowledgeTopics: mergedTopics,
         knowledgeItems: mergedKnowledge,
-        blogPlatforms: mergedPlatforms
+        blogPlatforms: mergedPlatforms,
+        dailyTrackers: normalizedDailyTrackers,
+        geminiApiKey: typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : ''
       };
       delete baseMerged.studyLinks;
       delete baseMerged.blogPosts;
@@ -3790,24 +4090,106 @@
         container.appendChild(card);
       });
 
-      // Quick Daily Trackers
+      // Quick Daily Trackers (editable, addable, deletable)
+      if (!Array.isArray(state.dailyTrackers)) {
+        state.dailyTrackers = QUICK_TRACKER_DEFS.map(def => ({
+          id: 'dt_' + def.key,
+          key: def.key,
+          label: def.label,
+          done: Boolean(state.quickChips?.[def.key])
+        }));
+      }
+      const syncQuickChipsMap = () => {
+        const map = {};
+        state.dailyTrackers.forEach(tr => {
+          map[tr.key || tr.id] = Boolean(tr.done);
+        });
+        state.quickChips = map;
+      };
+      syncQuickChipsMap();
+
       const chipsWrap = document.getElementById('quickChipsContainer');
       chipsWrap.innerHTML = '<span style="font-size: 11px; font-weight: 800; color: var(--brown-muted); align-self: center; margin-right: 2px;">Трекеры дня:</span>';
-      QUICK_TRACKER_DEFS.forEach(def => {
-        const active = !!state.quickChips[def.key];
+      state.dailyTrackers.forEach(tr => {
+        const active = Boolean(tr.done);
+        const pillWrap = document.createElement('span');
+        pillWrap.style.cssText = 'display: inline-flex; align-items: center; gap: 2px; background: var(--bg-cream); border: 1px solid var(--border-warm); border-radius: var(--radius-pill); padding: 2px 6px 2px 2px;';
+        if (active) {
+          pillWrap.style.background = 'var(--sage-soft)';
+          pillWrap.style.borderColor = 'var(--sage)';
+        }
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `chip-btn ${active ? 'active' : ''}`;
-        btn.textContent = `${active ? '✓ ' : ''}${def.label}`;
+        btn.style.cssText = 'border: none; background: transparent; padding: 4px 6px;';
+        btn.textContent = `${active ? '✓ ' : ''}${tr.label}`;
         btn.addEventListener('click', () => {
-          const next = !state.quickChips[def.key];
-          state.quickChips[def.key] = next;
+          const next = !tr.done;
+          tr.done = next;
+          syncQuickChipsMap();
           if (next) addPoints(1);
           else saveState();
           renderHomeFocusTiles();
+          renderDailyTrackersInPlans();
         });
-        chipsWrap.appendChild(btn);
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.style.cssText = 'font-size: 11px; color: var(--brown-muted); padding: 0 3px;';
+        editBtn.textContent = '✎';
+        editBtn.title = 'Редактировать трекер дня';
+        editBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const updated = prompt('Изменить трекер дня:', tr.label);
+          if (updated === null) return;
+          const clean = updated.trim();
+          if (!clean) return;
+          tr.label = clean;
+          saveState();
+          renderHomeFocusTiles();
+          renderDailyTrackersInPlans();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'font-size: 11px; color: var(--brown-muted); padding: 0 3px;';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Удалить трекер дня';
+        delBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          state.dailyTrackers = state.dailyTrackers.filter(x => x.id !== tr.id);
+          syncQuickChipsMap();
+          saveState();
+          renderHomeFocusTiles();
+          renderDailyTrackersInPlans();
+        });
+
+        pillWrap.appendChild(btn);
+        pillWrap.appendChild(editBtn);
+        pillWrap.appendChild(delBtn);
+        chipsWrap.appendChild(pillWrap);
       });
+
+      const addChipBtn = document.createElement('button');
+      addChipBtn.type = 'button';
+      addChipBtn.className = 'chip-btn';
+      addChipBtn.textContent = '+ Трекер';
+      addChipBtn.addEventListener('click', () => {
+        const name = prompt('Название нового трекера дня:');
+        if (!name || !name.trim()) return;
+        state.dailyTrackers.push({
+          id: 'dt_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+          key: '',
+          label: name.trim(),
+          done: false
+        });
+        syncQuickChipsMap();
+        saveState();
+        renderHomeFocusTiles();
+        renderDailyTrackersInPlans();
+      });
+      chipsWrap.appendChild(addChipBtn);
 
       renderNutritionMealsSync();
       renderProgressBars();
@@ -3831,6 +4213,76 @@
         b2.classList.toggle('checked', m2);
         b2.textContent = m2 ? '✓' : '';
       }
+    }
+
+    function renderDailyTrackersInPlans() {
+      const wrap = document.getElementById('planDailyTrackersList');
+      const pill = document.getElementById('dailyTrackersCountPill');
+      if (!wrap) return;
+      if (!Array.isArray(state.dailyTrackers)) state.dailyTrackers = [];
+      if (pill) pill.textContent = `${state.dailyTrackers.filter(x => x.done).length} / ${state.dailyTrackers.length}`;
+      wrap.innerHTML = '';
+      if (!state.dailyTrackers.length) {
+        wrap.innerHTML = '<div style="font-size: 12px; color: var(--brown-muted);">Нет трекеров дня</div>';
+        return;
+      }
+      state.dailyTrackers.forEach(tr => {
+        const row = document.createElement('div');
+        row.className = `task-item-row ${tr.done ? 'completed' : ''}`;
+        const left = document.createElement('div');
+        left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer;';
+        left.innerHTML = `
+          <span class="check-circle ${tr.done ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${tr.done ? '✓' : ''}</span>
+          <span class="task-label" style="word-break: break-word;">${esc(tr.label)}</span>
+        `;
+        left.addEventListener('click', () => {
+          tr.done = !tr.done;
+          state.quickChips[tr.key || tr.id] = Boolean(tr.done);
+          if (tr.done) addPoints(1);
+          else saveState();
+          renderDailyTrackersInPlans();
+          renderHomeFocusTiles();
+        });
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+        editBtn.textContent = '✎';
+        editBtn.title = 'Редактировать трекер дня';
+        editBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const updated = prompt('Изменить трекер дня:', tr.label);
+          if (updated === null) return;
+          const clean = updated.trim();
+          if (!clean) return;
+          tr.label = clean;
+          saveState();
+          renderDailyTrackersInPlans();
+          renderHomeFocusTiles();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Удалить трекер дня';
+        delBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          state.dailyTrackers = state.dailyTrackers.filter(x => x.id !== tr.id);
+          saveState();
+          renderDailyTrackersInPlans();
+          renderHomeFocusTiles();
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(left);
+        row.appendChild(actions);
+        wrap.appendChild(row);
+      });
     }
 
     /* ==================== FOCUS TIMER ==================== */
@@ -3930,7 +4382,7 @@
       table.innerHTML = '';
 
       const thead = document.createElement('thead');
-      thead.innerHTML = `<tr><th>Привычка</th>${days.map(d => `<th>${d}</th>`).join('')}</tr>`;
+      thead.innerHTML = `<tr><th>Привычка</th>${days.map(d => `<th>${d}</th>`).join('')}<th></th></tr>`;
       table.appendChild(thead);
 
       const tbody = document.createElement('tbody');
@@ -3956,9 +4408,76 @@
           td.appendChild(dot);
           tr.appendChild(td);
         });
+
+        const tdAct = document.createElement('td');
+        tdAct.style.whiteSpace = 'nowrap';
+        const editHBtn = document.createElement('button');
+        editHBtn.type = 'button';
+        editHBtn.style.cssText = 'font-size: 11.5px; color: var(--brown-muted); padding: 0 3px;';
+        editHBtn.textContent = '✎';
+        editHBtn.title = 'Редактировать привычку';
+        editHBtn.addEventListener('click', () => {
+          const updated = prompt('Название привычки:', row.name);
+          if (updated === null) return;
+          const clean = updated.trim();
+          if (!clean) return;
+          row.name = clean;
+          saveState();
+          renderWeeklyHabitMatrix();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+
+        const delHBtn = document.createElement('button');
+        delHBtn.type = 'button';
+        delHBtn.style.cssText = 'font-size: 11.5px; color: var(--brown-muted); padding: 0 3px;';
+        delHBtn.textContent = '✕';
+        delHBtn.title = 'Удалить привычку';
+        delHBtn.addEventListener('click', () => {
+          state.habitRows = state.habitRows.filter(x => x.id !== row.id);
+          saveState();
+          renderWeeklyHabitMatrix();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+
+        tdAct.appendChild(editHBtn);
+        tdAct.appendChild(delHBtn);
+        tr.appendChild(tdAct);
         tbody.appendChild(tr);
       });
       table.appendChild(tbody);
+
+      let addForm = document.getElementById('addHabitRowForm');
+      if (!addForm) {
+        addForm = document.createElement('form');
+        addForm.id = 'addHabitRowForm';
+        addForm.style.cssText = 'display: flex; gap: 6px; margin-top: 10px;';
+        addForm.innerHTML = `
+          <input type="text" id="newHabitRowInput" class="input-field" placeholder="Новая привычка на неделю..." required />
+          <button type="submit" class="btn-sage">+</button>
+        `;
+        addForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('newHabitRowInput');
+          const val = (inp?.value || '').trim();
+          if (!val) return;
+          state.habitRows.push({
+            id: 'h_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+            name: val,
+            days: [false, false, false, false, false, false, false]
+          });
+          inp.value = '';
+          saveState();
+          renderWeeklyHabitMatrix();
+          if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+            renderAnalyticsView();
+          }
+        });
+        table.parentElement.parentElement.appendChild(addForm);
+      }
 
       document.getElementById('weeklyHabitsCountPill').textContent = `${checkedTotal} / ${totalSlots}`;
       renderProgressBars();
@@ -4060,8 +4579,30 @@
             if (t.done) addPoints(1);
             else saveState();
             renderTasksViews();
+      renderDailyTrackersInPlans();
           });
           row.appendChild(left);
+
+          const actionsWrap = document.createElement('div');
+          actionsWrap.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+          editBtn.textContent = '✎';
+          editBtn.title = 'Редактировать дело';
+          editBtn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            openEditPlanModal({
+              kind: 'today',
+              id: t.id,
+              modalTitle: 'Редактировать дело дня',
+              showTime: true,
+              time: taskTime,
+              text: cleanTaskTitle
+            });
+          });
+          actionsWrap.appendChild(editBtn);
 
           if (allowDelete) {
             const delBtn = document.createElement('button');
@@ -4078,8 +4619,9 @@
               saveState();
               renderTasksViews();
             });
-            row.appendChild(delBtn);
+            actionsWrap.appendChild(delBtn);
           }
+          row.appendChild(actionsWrap);
           targetEl.appendChild(row);
         });
       };
@@ -4101,6 +4643,20 @@
 
         const actions = document.createElement('div');
         actions.style.cssText = 'display: flex; align-items: center; gap: 5px;';
+
+        const editVisBtn = document.createElement('button');
+        editVisBtn.type = 'button';
+        editVisBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 5px;';
+        editVisBtn.textContent = '✎';
+        editVisBtn.title = 'Редактировать запись';
+        editVisBtn.addEventListener('click', () => {
+          openEditPlanModal({
+            kind: 'visyak',
+            id: v.id,
+            modalTitle: 'Редактировать запись',
+            text: v.text
+          });
+        });
 
         const promoteBtn = document.createElement('button');
         promoteBtn.type = 'button';
@@ -4125,6 +4681,7 @@
           renderTasksViews();
         });
 
+        actions.appendChild(editVisBtn);
         actions.appendChild(promoteBtn);
         actions.appendChild(delBtn);
         row.appendChild(titleSpan);
@@ -4156,9 +4713,31 @@
           else saveState();
           renderTasksViews();
         });
+        const wpActions = document.createElement('div');
+        wpActions.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+        const editWpBtn = document.createElement('button');
+        editWpBtn.type = 'button';
+        editWpBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+        editWpBtn.textContent = '✎';
+        editWpBtn.title = 'Редактировать цель на неделю';
+        editWpBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          openEditPlanModal({
+            kind: 'week',
+            id: wp.id,
+            modalTitle: 'Редактировать цель на неделю',
+            showDay: true,
+            showTime: true,
+            day: wp.day,
+            time: weekTime,
+            text: cleanWeekText
+          });
+        });
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
           const linkedMonthId = wp.monthPlanId;
@@ -4170,8 +4749,10 @@
           saveState();
           renderTasksViews();
         });
+        wpActions.appendChild(editWpBtn);
+        wpActions.appendChild(delBtn);
         row.appendChild(left);
-        row.appendChild(delBtn);
+        row.appendChild(wpActions);
         weekEl.appendChild(row);
       });
 
@@ -4195,9 +4776,45 @@
           else saveState();
           renderTasksViews();
         });
+        const mpActions = document.createElement('div');
+        mpActions.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+        const bellMpBtn = document.createElement('button');
+        bellMpBtn.type = 'button';
+        const hasRem = !!(mp.reminder && mp.reminder.enabled);
+        bellMpBtn.style.cssText = 'font-size: 13px; padding: 2px 6px; border-radius: 8px;' + (hasRem ? ' background: var(--sage-soft); color: var(--khaki-dark);' : ' color: var(--brown-muted);');
+        bellMpBtn.textContent = '🔔';
+        bellMpBtn.title = hasRem
+          ? `Напоминание: ${mp.reminder.leadMinutes === 1440 ? 'за день' : mp.reminder.leadMinutes === 120 ? 'за два часа' : 'за час'}`
+          : 'Настроить напоминание';
+        bellMpBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          openMonthReminderModal(mp.id);
+        });
+        mpActions.appendChild(bellMpBtn);
+
+        const editMpBtn = document.createElement('button');
+        editMpBtn.type = 'button';
+        editMpBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+        editMpBtn.textContent = '✎';
+        editMpBtn.title = 'Редактировать цель на месяц';
+        editMpBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          openEditPlanModal({
+            kind: 'month',
+            id: mp.id,
+            modalTitle: 'Редактировать цель на месяц',
+            showDate: true,
+            showTime: true,
+            date: mp.date || '',
+            time: mp.time || '',
+            text: mp.text || ''
+          });
+        });
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
           const formattedTarget = mp.time ? `[${mp.time}] ${mp.text}` : mp.text;
@@ -4216,8 +4833,10 @@
           renderTasksViews();
           renderHomeCalendarWidget();
         });
+        mpActions.appendChild(editMpBtn);
+        mpActions.appendChild(delBtn);
         row.appendChild(left);
-        row.appendChild(delBtn);
+        row.appendChild(mpActions);
         monthEl.appendChild(row);
       });
 
@@ -4228,26 +4847,43 @@
     }
 
     function renderHobbiesAndIdeas() {
-      const renderSimpleList = (elId, arr, onToggle, onDelete) => {
+      const renderSimpleList = (elId, arr, onToggle, onEdit, onDelete) => {
         const wrap = document.getElementById(elId);
         wrap.innerHTML = '';
         arr.forEach(item => {
           const row = document.createElement('div');
           row.className = `task-item-row ${item.done ? 'completed' : ''}`;
           const left = document.createElement('div');
-          left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;';
+          left.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer;';
           left.innerHTML = `
             <span class="check-circle ${item.done ? 'checked' : ''}" style="width: 20px; height: 20px; font-size: 11px;">${item.done ? '✓' : ''}</span>
-            <span class="task-label">${esc(item.text)}</span>
+            <span class="task-label" style="word-break: break-word;">${esc(item.text)}</span>
           `;
           left.addEventListener('click', () => onToggle(item));
+
+          const actions = document.createElement('div');
+          actions.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+          editBtn.textContent = '✎';
+          editBtn.title = 'Редактировать';
+          editBtn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            onEdit(item);
+          });
+
           const del = document.createElement('button');
           del.type = 'button';
-          del.style.cssText = 'font-size: 12px; color: var(--brown-muted);';
+          del.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
           del.textContent = '✕';
           del.addEventListener('click', () => onDelete(item));
+
+          actions.appendChild(editBtn);
+          actions.appendChild(del);
           row.appendChild(left);
-          row.appendChild(del);
+          row.appendChild(actions);
           wrap.appendChild(row);
         });
       };
@@ -4256,6 +4892,7 @@
         'hobbyDoingList',
         state.hobbies.doing,
         it => { it.done = !it.done; if (it.done) addPoints(1); else saveState(); renderHobbiesAndIdeas(); },
+        it => openEditPlanModal({ kind: 'hobbyDoing', id: it.id, modalTitle: 'Редактировать хобби', text: it.text }),
         it => { state.hobbies.doing = state.hobbies.doing.filter(x => x.id !== it.id); saveState(); renderHobbiesAndIdeas(); }
       );
 
@@ -4263,6 +4900,7 @@
         'hobbyIdeasList',
         state.hobbies.ideas,
         it => { it.done = !it.done; saveState(); renderHobbiesAndIdeas(); },
+        it => openEditPlanModal({ kind: 'hobbyIdea', id: it.id, modalTitle: 'Редактировать идею для хобби', text: it.text }),
         it => { state.hobbies.ideas = state.hobbies.ideas.filter(x => x.id !== it.id); saveState(); renderHobbiesAndIdeas(); }
       );
 
@@ -4270,6 +4908,7 @@
         'lifeIdeasList',
         state.lifeIdeas,
         it => { it.done = !it.done; saveState(); renderHobbiesAndIdeas(); },
+        it => openEditPlanModal({ kind: 'lifeIdea', id: it.id, modalTitle: 'Редактировать идею для жизни', text: it.text }),
         it => { state.lifeIdeas = state.lifeIdeas.filter(x => x.id !== it.id); saveState(); renderHobbiesAndIdeas(); }
       );
     }
@@ -4681,12 +5320,27 @@
       renderHealthLogForm();
     }
 
+    function calcSleepHoursFromTimes(startStr, endStr) {
+      if (!startStr || !endStr) return null;
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      if (!Number.isFinite(sh) || !Number.isFinite(sm) || !Number.isFinite(eh) || !Number.isFinite(em)) return null;
+      let startMin = sh * 60 + sm;
+      let endMin = eh * 60 + em;
+      if (endMin < startMin) endMin += 24 * 60;
+      return Math.round(((endMin - startMin) / 60) * 10) / 10;
+    }
+
     function renderHealthLogForm() {
       const todayIso = getMoscowDateIso();
       const dateKey = document.getElementById('healthLogDate').value || todayIso;
-      const entry = state.healthLogs[dateKey] || { sleepHours: 7.5, knee: 4, back: 4, throat: 5, fatigue: 2, wake: 4, energy: state.energy, mood: state.mood };
+      const entry = state.healthLogs[dateKey] || { sleepStart: '', sleepEnd: '', sleepHours: 7.5, knee: 4, back: 4, throat: 5, fatigue: 2, wake: 4, energy: state.energy, mood: state.mood };
 
-      document.getElementById('sleepHoursInput').value = entry.sleepHours;
+      const startEl = document.getElementById('sleepStartInput');
+      const endEl = document.getElementById('sleepEndInput');
+      if (startEl) startEl.value = entry.sleepStart || '';
+      if (endEl) endEl.value = entry.sleepEnd || '';
+      document.getElementById('sleepHoursInput').value = entry.sleepHours !== undefined ? entry.sleepHours : '';
       ['knee', 'back', 'throat', 'fatigue', 'wake'].forEach(f => {
         const cap = f.charAt(0).toUpperCase() + f.slice(1);
         document.getElementById(`well${cap}`).value = entry[f];
@@ -4694,9 +5348,18 @@
       });
     }
 
-    function saveHealthDayMetrics() {
+    function saveHealthDayMetrics(autoCalcSleep = false) {
       const dateKey = document.getElementById('healthLogDate').value || getMoscowDateIso();
-      const sleepHours = parseFloat(document.getElementById('sleepHoursInput').value) || 0;
+      const sleepStart = document.getElementById('sleepStartInput')?.value || '';
+      const sleepEnd = document.getElementById('sleepEndInput')?.value || '';
+      const hoursEl = document.getElementById('sleepHoursInput');
+      if (autoCalcSleep && sleepStart && sleepEnd) {
+        const computed = calcSleepHoursFromTimes(sleepStart, sleepEnd);
+        if (computed !== null && hoursEl) {
+          hoursEl.value = computed;
+        }
+      }
+      const sleepHours = parseFloat(hoursEl?.value) || 0;
       const knee = parseInt(document.getElementById('wellKnee').value, 10);
       const back = parseInt(document.getElementById('wellBack').value, 10);
       const throat = parseInt(document.getElementById('wellThroat').value, 10);
@@ -4710,6 +5373,8 @@
       document.getElementById('wellWakeVal').textContent = wake;
 
       state.healthLogs[dateKey] = {
+        sleepStart,
+        sleepEnd,
         sleepHours,
         knee,
         back,
@@ -4720,6 +5385,9 @@
         mood: state.mood
       };
       saveState();
+      if (document.getElementById('tab-analytics')?.classList.contains('active')) {
+        renderSleep30AnalyticsBlock();
+      }
     }
 
     function renderHealthView() {
@@ -4777,6 +5445,8 @@
         fitWrap.appendChild(row);
       });
 
+      renderPhysicalProfileView();
+      renderWeightTable();
       renderProceduresView();
       renderPetsAndFlowersView();
     }
@@ -5503,8 +6173,165 @@
         </div>
       `;
 
+      renderSleep30AnalyticsBlock();
+      renderWeightAnalyticsBlock();
+      renderHabitsBreakdownAndGeminiBlock(avgSleep, avgWell, habitPct);
       renderSleepWellbeingSvg(entries);
       renderHabitsEnergySvg();
+    }
+
+    function buildGeminiAnalysisPrompt(avgSleep, avgWell, habitPct) {
+      const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      const trackersSummary = (state.dailyTrackers || [])
+        .map(t => `- ${t.label}: ${t.done ? 'выполнено сегодня' : 'не выполнено сегодня'}`)
+        .join('\n') || 'Нет трекеров дня';
+
+      const habitsSummary = (state.habitRows || [])
+        .map(r => {
+          const activeDays = r.days.map((d, i) => d ? days[i] : null).filter(Boolean);
+          return `- ${r.name}: ${activeDays.length}/7 дн. (${activeDays.length ? activeDays.join(', ') : 'нет отметок'})`;
+        })
+        .join('\n') || 'Нет привычек';
+
+      const prof = state.physicalProfile || {};
+      const profileSummary = `Рост: ${prof.height || 'не указан'} см, Возраст: ${prof.age || 'не указан'}, Город: ${prof.city || 'не указан'}`;
+      const sleep30Summary = Object.entries(state.healthLogs || {})
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, 30)
+        .map(([d, v]) => `- ${d}: ${v.sleepStart || '—'} – ${v.sleepEnd || '—'} (${v.sleepHours ?? '—'} ч)`)
+        .join('\n') || 'Нет записей';
+      const weightSummary = (state.weightLogs || [])
+        .slice()
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 30)
+        .map(w => `- ${w.date}: ${w.weight} кг${w.note ? ` (${w.note})` : ''}`)
+        .join('\n') || 'Нет записей';
+      const fitnessSummary = (state.fitnessLogs || []).slice(0, 5)
+        .map(lg => `- ${lg.date}: ${(lg.items || []).map(i => `${i.name} (${i.sets || '—'} подх., ${i.weight || '—'})`).join(', ')}${lg.comment ? ` | ${lg.comment}` : ''}`)
+        .join('\n') || 'Нет тренировок';
+      const mp = state.mealPrep || {};
+      const mealSummary = `Завтрак: ${mp.breakfast || '—'}, Обед: ${mp.lunch || '—'}, Ужин: ${mp.dinner || '—'}`;
+
+      return [
+        'Проанализируй данные личного кабинета пользователя на русском языке (кратко, бережно и по делу):',
+        `1. Физические данные:\n${profileSummary}`,
+        `2. Трекеры дня (сегодня):\n${trackersSummary}`,
+        `3. Трекер привычек за неделю (общая регулярность ${habitPct}%):\n${habitsSummary}`,
+        `4. Сон за последние 7 дней: среднее ${avgSleep} ч; индекс самочувствия: ${avgWell}/5; текущая энергия: ${state.energy}/5; настроение: ${state.mood}/5.`,
+        `5. Сон за последние 30 дней:\n${sleep30Summary}`,
+        `6. История веса:\n${weightSummary}`,
+        `7. Последние тренировки (фитнес):\n${fitnessSummary}`,
+        `8. Питание (план на день):\n${mealSummary}`,
+        'Дай: 1) комплексный анализ здоровья (сон, вес, фитнес, питание, профиль, привычки), 2) что уже хорошо получается, 3) 2–3 практичных шага на ближайшие дни.'
+      ].join('\n\n');
+    }
+
+    async function runGeminiLifeAnalysis(avgSleep, avgWell, habitPct) {
+      const keyInput = document.getElementById('geminiApiKeyInput');
+      const apiKey = (keyInput ? keyInput.value : state.geminiApiKey || '').trim();
+      state.geminiApiKey = apiKey;
+      try { localStorage.setItem('my_life_gemini_api_key', apiKey); } catch (e) {}
+      saveState();
+
+      const outEl = document.getElementById('geminiAnalysisResult');
+      if (!outEl) return;
+
+      if (!apiKey) {
+        outEl.innerHTML = '<div style="color: var(--burgundy); font-weight: 700;">Введите API-ключ Google Gemini для запуска анализа.</div>';
+        return;
+      }
+
+      outEl.innerHTML = '<div style="color: var(--brown-muted); font-weight: 700;">⏳ Google Gemini анализирует привычки и трекеры дня...</div>';
+
+      try {
+        const promptText = buildGeminiAnalysisPrompt(avgSleep, avgWell, habitPct);
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          }
+        );
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || 'Ответ получен, но текст пуст.';
+        outEl.innerHTML = `<div style="white-space: pre-line; line-height: 1.5; color: var(--brown);">${esc(text)}</div>`;
+      } catch (err) {
+        outEl.innerHTML = `<div style="color: var(--burgundy); font-weight: 700;">Не удалось выполнить запрос к Google Gemini (${esc(err.message || 'ошибка сети')}). Проверьте ключ и доступ к сети.</div>`;
+      }
+    }
+
+    function renderHabitsBreakdownAndGeminiBlock(avgSleep, avgWell, habitPct) {
+      const autoBox = document.getElementById('autoAnalysisBox');
+      if (!autoBox) return;
+
+      const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      const habitBreakdownHtml = (state.habitRows || []).map(r => {
+        const cnt = r.days.filter(Boolean).length;
+        const pct = Math.round((cnt / 7) * 100);
+        const activeList = r.days.map((d, i) => d ? days[i] : null).filter(Boolean).join(', ') || 'нет отметок';
+        return `<li style="margin-bottom: 4px;"><strong>${esc(r.name)}</strong>: ${cnt}/7 (${pct}%) — <em>${esc(activeList)}</em></li>`;
+      }).join('') || '<li>Привычки пока не добавлены</li>';
+
+      const trackersDone = (state.dailyTrackers || []).filter(t => t.done).length;
+      const trackersTotal = (state.dailyTrackers || []).length;
+      const savedKey = state.geminiApiKey || (localStorage.getItem('my_life_gemini_api_key') || '');
+
+      let geminiBlock = document.getElementById('geminiHabitTrackerAnalysisCard');
+      if (!geminiBlock) {
+        geminiBlock = document.createElement('div');
+        geminiBlock.id = 'geminiHabitTrackerAnalysisCard';
+        geminiBlock.style.cssText = 'background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 12px;';
+        geminiBlock.innerHTML = `
+          <div style="font-weight: 800; color: var(--brown); margin-bottom: 6px;">📊 Анализ привычек и трекеров дня</div>
+          <div id="habitBreakdownListWrap" style="font-size: 12.5px; margin-bottom: 10px;"></div>
+          <div style="border-top: 1px dashed var(--border-warm); padding-top: 10px;">
+            <div style="font-weight: 800; color: var(--khaki-dark); margin-bottom: 6px;">✨ Анализ ИИ (Google Gemini)</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+              <input type="password" id="geminiApiKeyInput" class="input-field" style="flex: 1; min-width: 180px;" placeholder="Google Gemini API Key..." />
+              <button type="button" class="btn-sage" id="runGeminiAnalysisBtn">Анализировать с Gemini</button>
+            </div>
+            <div id="geminiAnalysisResult" style="font-size: 12.5px; color: var(--brown-muted);">Нажмите «Анализировать с Gemini», чтобы получить разбор привычек и трекеров дня.</div>
+          </div>
+        `;
+        autoBox.appendChild(geminiBlock);
+
+        const runBtn = geminiBlock.querySelector('#runGeminiAnalysisBtn');
+        runBtn.addEventListener('click', () => {
+          const curEntries = Object.entries(state.healthLogs).sort((a, b) => a[0].localeCompare(b[0])).slice(-7);
+          const curSleep = curEntries.length
+            ? (curEntries.reduce((acc, [, v]) => acc + (Number(v.sleepHours) || 0), 0) / curEntries.length).toFixed(1)
+            : '0.0';
+          const curWell = curEntries.length
+            ? (curEntries.reduce((acc, [, v]) => {
+                const sc = ((v.knee || 0) + (v.back || 0) + (v.throat || 0) + (v.wake || 0) + (6 - (v.fatigue || 3))) / 5;
+                return acc + sc;
+              }, 0) / curEntries.length).toFixed(1)
+            : '0.0';
+          const totSlots = state.habitRows.length * 7;
+          const dnSlots = state.habitRows.reduce((s, r) => s + r.days.filter(Boolean).length, 0);
+          const hPct = Math.round((dnSlots / Math.max(1, totSlots)) * 100);
+          runGeminiLifeAnalysis(curSleep, curWell, hPct);
+        });
+      }
+
+      const keyInp = document.getElementById('geminiApiKeyInput');
+      if (keyInp && document.activeElement !== keyInp) {
+        keyInp.value = savedKey;
+      }
+
+      const listWrap = document.getElementById('habitBreakdownListWrap');
+      if (listWrap) {
+        listWrap.innerHTML = `
+          <div style="margin-bottom: 6px; color: var(--brown-muted);">Трекеры дня сегодня: <strong>${trackersDone} / ${trackersTotal}</strong> · Привычки недели: <strong>${habitPct}%</strong></div>
+          <ul style="padding-left: 18px; margin: 0;">${habitBreakdownHtml}</ul>
+        `;
+      }
     }
 
 
@@ -5779,6 +6606,198 @@
       });
     }
 
+
+    // ==================== EDIT TASKS, PLANS & HOBBIES ====================
+    let editingPlanContext = null;
+
+    function openEditPlanModal(ctx) {
+      editingPlanContext = ctx;
+      const titleEl = document.getElementById('editPlanModalTitle');
+      const dateRow = document.getElementById('editPlanDateRow');
+      const dayRow = document.getElementById('editPlanDayRow');
+      const timeRow = document.getElementById('editPlanTimeRow');
+      const dateInp = document.getElementById('editPlanDateInput');
+      const daySel = document.getElementById('editPlanDaySelect');
+      const timeInp = document.getElementById('editPlanTimeInput');
+      const textInp = document.getElementById('editPlanTextInput');
+
+      if (titleEl) titleEl.textContent = ctx.modalTitle || 'Редактировать запись';
+      if (dateRow) dateRow.style.display = ctx.showDate ? '' : 'none';
+      if (dayRow) dayRow.style.display = ctx.showDay ? '' : 'none';
+      if (timeRow) timeRow.style.display = ctx.showTime ? '' : 'none';
+
+      if (dateInp) dateInp.value = ctx.date || '';
+      if (daySel && ctx.day) daySel.value = ctx.day;
+      if (timeInp) timeInp.value = ctx.time || '';
+      if (textInp) textInp.value = ctx.text || '';
+
+      openModal('editPlanModal');
+      setTimeout(() => { if (textInp) textInp.focus(); }, 30);
+    }
+
+    function applyEditedPlanItem(ctx, updated) {
+      if (!ctx || !updated) return;
+      const cleanText = String(updated.text || '').trim();
+      if (!cleanText) return;
+      const cleanTime = String(updated.time || '').trim();
+      const cleanDate = String(updated.date || '').trim();
+      const cleanDay = String(updated.day || '').trim();
+      const todayIso = getMoscowDateIso();
+      const currentWeekKey = getWeekKeyForDate(todayIso);
+
+      if (ctx.kind === 'today') {
+        const task = (state.todayTasks || []).find(t => t && t.id === ctx.id);
+        if (!task) return;
+        task.title = cleanText;
+        task.time = cleanTime;
+        if (task.monthPlanId) {
+          const mp = (state.monthPlans || []).find(m => m && m.id === task.monthPlanId);
+          if (mp) {
+            mp.text = cleanText;
+            mp.time = cleanTime;
+          }
+          (state.weekPlans || []).forEach(w => {
+            if (w && w.monthPlanId === task.monthPlanId) {
+              w.text = cleanText;
+              w.time = cleanTime;
+            }
+          });
+          (state.todayTasks || []).forEach(t => {
+            if (t && t.id !== task.id && t.monthPlanId === task.monthPlanId) {
+              t.title = cleanText;
+              t.time = cleanTime;
+            }
+          });
+        }
+      } else if (ctx.kind === 'week') {
+        const wp = (state.weekPlans || []).find(w => w && w.id === ctx.id);
+        if (!wp) return;
+        wp.day = cleanDay || wp.day;
+        wp.time = cleanTime;
+        wp.text = cleanText;
+        if (wp.monthPlanId) {
+          const mp = (state.monthPlans || []).find(m => m && m.id === wp.monthPlanId);
+          if (mp) {
+            mp.text = cleanText;
+            mp.time = cleanTime;
+          }
+          (state.todayTasks || []).forEach(t => {
+            if (t && t.monthPlanId === wp.monthPlanId) {
+              t.title = cleanText;
+              t.time = cleanTime;
+            }
+          });
+        }
+      } else if (ctx.kind === 'month') {
+        const mp = (state.monthPlans || []).find(m => m && m.id === ctx.id);
+        if (!mp) return;
+        const nextDate = cleanDate || mp.date;
+        mp.date = nextDate;
+        mp.time = cleanTime;
+        mp.text = cleanText;
+
+        if (!Array.isArray(state.weekPlans)) state.weekPlans = [];
+        if (!Array.isArray(state.todayTasks)) state.todayTasks = [];
+
+        const targetWeekKey = getWeekKeyForDate(nextDate);
+        const shouldBeInWeek = !!(currentWeekKey && targetWeekKey === currentWeekKey);
+        const existingWeek = state.weekPlans.find(w => w && w.monthPlanId === mp.id);
+
+        if (shouldBeInWeek) {
+          const dayShort = getWeekdayRuShort(nextDate);
+          if (existingWeek) {
+            existingWeek.day = dayShort;
+            existingWeek.time = cleanTime;
+            existingWeek.text = cleanText;
+          } else {
+            state.weekPlans.push({
+              id: 'wp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+              day: dayShort,
+              time: cleanTime,
+              text: cleanText,
+              done: !!mp.done,
+              monthPlanId: mp.id
+            });
+          }
+        } else if (existingWeek) {
+          state.weekPlans = state.weekPlans.filter(w => w.monthPlanId !== mp.id);
+        }
+
+        const shouldBeToday = nextDate === todayIso;
+        const existingToday = state.todayTasks.find(t => t && t.monthPlanId === mp.id);
+        if (shouldBeToday) {
+          if (existingToday) {
+            existingToday.title = cleanText;
+            existingToday.time = cleanTime;
+          } else {
+            state.todayTasks.unshift({
+              id: 't_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+              title: cleanText,
+              time: cleanTime,
+              done: !!mp.done,
+              monthPlanId: mp.id
+            });
+          }
+        } else if (existingToday) {
+          state.todayTasks = state.todayTasks.filter(t => t.monthPlanId !== mp.id);
+        }
+      } else if (ctx.kind === 'visyak') {
+        const item = (state.visyaki || []).find(v => v && v.id === ctx.id);
+        if (item) item.text = cleanText;
+      } else if (ctx.kind === 'hobbyDoing') {
+        const item = (state.hobbies?.doing || []).find(h => h && h.id === ctx.id);
+        if (item) item.text = cleanText;
+      } else if (ctx.kind === 'hobbyIdea') {
+        const item = (state.hobbies?.ideas || []).find(h => h && h.id === ctx.id);
+        if (item) item.text = cleanText;
+      } else if (ctx.kind === 'lifeIdea') {
+        const item = (state.lifeIdeas || []).find(l => l && l.id === ctx.id);
+        if (item) item.text = cleanText;
+      }
+
+      saveState();
+      renderTasksViews();
+      renderHomeCalendarWidget();
+      renderHobbiesAndIdeas();
+      updateBannerAndCorgi();
+      showToast('Изменения сохранены');
+    }
+
+    function bindEditPlanModalEvents() {
+      const form = document.getElementById('editPlanForm');
+      const closeBtn = document.getElementById('closeEditPlanModalBtn');
+      const cancelBtn = document.getElementById('cancelEditPlanBtn');
+
+      if (closeBtn && !closeBtn.dataset.boundEdit) {
+        closeBtn.dataset.boundEdit = '1';
+        closeBtn.addEventListener('click', () => closeModal('editPlanModal'));
+      }
+      if (cancelBtn && !cancelBtn.dataset.boundEdit) {
+        cancelBtn.dataset.boundEdit = '1';
+        cancelBtn.addEventListener('click', () => closeModal('editPlanModal'));
+      }
+      if (form && !form.dataset.boundEdit) {
+        form.dataset.boundEdit = '1';
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          if (!editingPlanContext) return;
+          const dateVal = document.getElementById('editPlanDateInput')?.value || '';
+          const dayVal = document.getElementById('editPlanDaySelect')?.value || '';
+          const timeVal = document.getElementById('editPlanTimeInput')?.value || '';
+          const textVal = document.getElementById('editPlanTextInput')?.value || '';
+          if (!textVal.trim()) return;
+          applyEditedPlanItem(editingPlanContext, {
+            date: dateVal,
+            day: dayVal,
+            time: timeVal,
+            text: textVal
+          });
+          editingPlanContext = null;
+          closeModal('editPlanModal');
+        });
+      }
+    }
+
     /* ==================== JSON EXPORT / IMPORT & CLOUD MODAL ==================== */
     function openModal(id) {
       if (id === 'cloudModal') {
@@ -5848,6 +6867,7 @@
       renderHomeCalendarWidget();
       renderMedCareTopWidget();
       renderCollegeAttendanceWidget();
+      if (typeof renderDailyNotificationsCard === 'function') renderDailyNotificationsCard();
     }
 
     /* ==================== EVENT LISTENERS ==================== */
@@ -6198,7 +7218,9 @@
 
       // Health logs & vitamins
       document.getElementById('healthLogDate').addEventListener('change', renderHealthLogForm);
-      document.getElementById('sleepHoursInput').addEventListener('change', saveHealthDayMetrics);
+      document.getElementById('sleepStartInput')?.addEventListener('change', () => saveHealthDayMetrics(true));
+      document.getElementById('sleepEndInput')?.addEventListener('change', () => saveHealthDayMetrics(true));
+      document.getElementById('sleepHoursInput').addEventListener('change', () => saveHealthDayMetrics(false));
       ['knee', 'back', 'throat', 'fatigue', 'wake'].forEach(f => {
         const cap = f.charAt(0).toUpperCase() + f.slice(1);
         document.getElementById(`well${cap}`).addEventListener('input', saveHealthDayMetrics);
@@ -6587,6 +7609,28 @@
             renderHomeCalendarWidget();
           });
 
+          const calActions = document.createElement('div');
+          calActions.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+          const editCalBtn = document.createElement('button');
+          editCalBtn.type = 'button';
+          editCalBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+          editCalBtn.textContent = '✎';
+          editCalBtn.title = 'Редактировать запись';
+          editCalBtn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            openEditPlanModal({
+              kind: 'month',
+              id: mp.id,
+              modalTitle: 'Редактировать событие / цель',
+              showDate: true,
+              showTime: true,
+              date: mp.date || '',
+              time: mp.time || '',
+              text: mp.text || ''
+            });
+          });
+
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
@@ -6601,8 +7645,10 @@
             renderHomeCalendarWidget();
           });
 
+          calActions.appendChild(editCalBtn);
+          calActions.appendChild(delBtn);
           row.appendChild(left);
-          row.appendChild(delBtn);
+          row.appendChild(calActions);
           eventsList.appendChild(row);
         });
       }
@@ -7665,15 +8711,513 @@
       }
     }
 
+
+    /* ==================== ФИЗИЧЕСКИЕ ДАННЫЕ ==================== */
+    function ensurePhysicalProfileState() {
+      if (!state.physicalProfile || typeof state.physicalProfile !== 'object') {
+        state.physicalProfile = { height: '', age: '', city: '' };
+      }
+    }
+
+    function renderPhysicalProfileView() {
+      ensurePhysicalProfileState();
+      const hEl = document.getElementById('profileHeightInput');
+      const aEl = document.getElementById('profileAgeInput');
+      const cEl = document.getElementById('profileCityInput');
+      if (hEl && document.activeElement !== hEl) hEl.value = state.physicalProfile.height || '';
+      if (aEl && document.activeElement !== aEl) aEl.value = state.physicalProfile.age || '';
+      if (cEl && document.activeElement !== cEl) cEl.value = state.physicalProfile.city || '';
+    }
+
+    function bindPhysicalProfileEvents() {
+      ensurePhysicalProfileState();
+      const pairs = [
+        ['profileHeightInput', 'height'],
+        ['profileAgeInput', 'age'],
+        ['profileCityInput', 'city']
+      ];
+      pairs.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.boundProfile) {
+          el.dataset.boundProfile = '1';
+          const handler = () => {
+            ensurePhysicalProfileState();
+            state.physicalProfile[key] = el.value.trim();
+            saveState();
+            if (key === 'city' && el.value.trim()) {
+              clearTimeout(window.__weatherCityTimer);
+              window.__weatherCityTimer = setTimeout(() => fetchWeatherByCity(el.value.trim()), 900);
+            }
+          };
+          el.addEventListener('input', handler);
+          el.addEventListener('change', handler);
+        }
+      });
+    }
+
+    /* ==================== ДНЕВНИК ВЕСА ==================== */
+    function ensureWeightLogsState() {
+      if (!Array.isArray(state.weightLogs)) state.weightLogs = [];
+    }
+
+    function renderWeightTable() {
+      ensureWeightLogsState();
+      const tbody = document.getElementById('weightTableBody');
+      const pill = document.getElementById('weightCountPill');
+      const sorted = [...state.weightLogs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (pill) pill.textContent = `${sorted.length} записей`;
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: left; color: var(--brown-muted); padding: 8px;">Пока нет записей о весе</td></tr>';
+        return;
+      }
+      sorted.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align: left; padding: 6px 8px; white-space: nowrap;">${esc(item.date || '')}</td>
+          <td style="text-align: left; padding: 6px 8px; font-weight: 800;">${esc(item.weight)} кг</td>
+          <td style="text-align: left; padding: 6px 8px; color: var(--brown-muted);">${esc(item.note || '—')}</td>
+          <td style="text-align: right; padding: 6px 8px;"></td>
+        `;
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Удалить запись';
+        delBtn.addEventListener('click', () => {
+          state.weightLogs = state.weightLogs.filter(x => x.id !== item.id);
+          saveState();
+          renderWeightTable();
+          renderWeightAnalyticsBlock();
+        });
+        tr.lastElementChild.appendChild(delBtn);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function bindWeightFormEvents() {
+      const form = document.getElementById('addWeightForm');
+      const dateInp = document.getElementById('weightDateInput');
+      if (dateInp && !dateInp.value) dateInp.value = getMoscowDateIso();
+      if (form && !form.dataset.boundWeight) {
+        form.dataset.boundWeight = '1';
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          ensureWeightLogsState();
+          const dVal = (document.getElementById('weightDateInput')?.value || '').trim();
+          const wVal = parseFloat(document.getElementById('weightValueInput')?.value);
+          const nVal = (document.getElementById('weightNoteInput')?.value || '').trim();
+          if (!dVal || !Number.isFinite(wVal)) return;
+          state.weightLogs.push({
+            id: 'wl_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+            date: dVal,
+            weight: wVal,
+            note: nVal
+          });
+          saveState();
+          renderWeightTable();
+          renderWeightAnalyticsBlock();
+          document.getElementById('weightValueInput').value = '';
+          document.getElementById('weightNoteInput').value = '';
+          showToast(`Вес ${wVal} кг сохранён`);
+        });
+      }
+    }
+
+    /* ==================== АНАЛИЗ СНА (30 ДНЕЙ) И ВЕСА ==================== */
+    function renderSleep30AnalyticsBlock() {
+      const tbody = document.getElementById('analyticsSleep30Body');
+      const pill = document.getElementById('analyticsSleep30Pill');
+      if (!tbody) return;
+      const entries30 = Object.entries(state.healthLogs || {})
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, 30);
+      if (pill) pill.textContent = `${entries30.length} дн.`;
+      tbody.innerHTML = '';
+      if (!entries30.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: left; color: var(--brown-muted); padding: 8px;">Нет данных о сне</td></tr>';
+        return;
+      }
+      entries30.forEach(([dateStr, v]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align: left; padding: 6px 8px; white-space: nowrap;">${esc(dateStr)}</td>
+          <td style="text-align: left; padding: 6px 8px;">${esc(v.sleepStart || '—')}</td>
+          <td style="text-align: left; padding: 6px 8px;">${esc(v.sleepEnd || '—')}</td>
+          <td style="text-align: left; padding: 6px 8px; font-weight: 800;">${esc(v.sleepHours !== undefined ? v.sleepHours : '—')} ч</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderWeightAnalyticsBlock() {
+      ensureWeightLogsState();
+      const tbody = document.getElementById('analyticsWeightBody');
+      const pill = document.getElementById('analyticsWeightPill');
+      const sorted = [...state.weightLogs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (pill) pill.textContent = `${sorted.length} записей`;
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: left; color: var(--brown-muted); padding: 8px;">Нет записей о весе</td></tr>';
+        return;
+      }
+      sorted.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align: left; padding: 6px 8px; white-space: nowrap;">${esc(item.date || '')}</td>
+          <td style="text-align: left; padding: 6px 8px; font-weight: 800;">${esc(item.weight)} кг</td>
+          <td style="text-align: left; padding: 6px 8px; color: var(--brown-muted);">${esc(item.note || '—')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ==================== ВИДЖЕТ ПОГОДЫ (OPEN-METEO) ==================== */
+    function weatherCodeToInfo(code) {
+      if (code === 0) return { icon: '☀️', text: 'Ясно' };
+      if (code === 1 || code === 2) return { icon: '⛅', text: 'Переменная облачность' };
+      if (code === 3) return { icon: '☁️', text: 'Пасмурно' };
+      if (code === 45 || code === 48) return { icon: '🌫️', text: 'Туман' };
+      if (code >= 51 && code <= 67) return { icon: '🌧️', text: 'Дождь' };
+      if (code >= 71 && code <= 77) return { icon: '❄️', text: 'Снег' };
+      if (code >= 80 && code <= 82) return { icon: '🌦️', text: 'Ливень' };
+      if (code >= 85 && code <= 86) return { icon: '🌨️', text: 'Снегопад' };
+      if (code >= 95) return { icon: '⛈️', text: 'Гроза' };
+      return { icon: '🌤️', text: 'Погода' };
+    }
+
+    async function fetchWeatherByCoords(lat, lon, labelText = '') {
+      const tempEl = document.getElementById('weatherTemp');
+      const descEl = document.getElementById('weatherDesc');
+      const iconEl = document.getElementById('weatherIcon');
+      const detailsEl = document.getElementById('weatherDetails');
+      const locEl = document.getElementById('weatherLocationLabel');
+      if (descEl) descEl.textContent = 'Загружаем погоду...';
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=auto`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        const cur = data.current;
+        if (!cur) throw new Error('Нет данных');
+        const info = weatherCodeToInfo(cur.weather_code);
+        if (iconEl) iconEl.textContent = info.icon;
+        if (tempEl) tempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
+        if (descEl) descEl.textContent = info.text;
+        if (locEl && labelText) locEl.textContent = `📍 ${labelText}`;
+        if (detailsEl) {
+          detailsEl.innerHTML = `
+            <span>💨 Ветер: ${cur.wind_speed_10m} м/с</span>
+            <span>💧 Влажность: ${cur.relative_humidity_2m}%</span>
+            <span>🌡 Ощущается: ${Math.round(cur.apparent_temperature)}°C</span>
+          `;
+        }
+      } catch (e) {
+        if (descEl) descEl.textContent = 'Не удалось загрузить погоду';
+      }
+    }
+
+    async function fetchWeatherByCity(cityName) {
+      const clean = String(cityName || '').trim();
+      if (!clean) return;
+      try {
+        const geoResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=1&language=ru&format=json`);
+        if (!geoResp.ok) throw new Error('Geo error');
+        const geoData = await geoResp.json();
+        const hit = geoData?.results?.[0];
+        if (!hit) {
+          const descEl = document.getElementById('weatherDesc');
+          if (descEl) descEl.textContent = `Город «${clean}» не найден`;
+          return;
+        }
+        state.weatherLocation = { lat: hit.latitude, lon: hit.longitude, city: hit.name || clean };
+        saveState();
+        await fetchWeatherByCoords(hit.latitude, hit.longitude, hit.name || clean);
+      } catch (e) {
+        const descEl = document.getElementById('weatherDesc');
+        if (descEl) descEl.textContent = 'Ошибка поиска города';
+      }
+    }
+
+    async function resolveCityNameByCoords(lat, lon) {
+      try {
+        const resp = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=ru`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const name = data.city || data.locality || data.principalSubdivision || '';
+          if (name) return String(name).trim();
+        }
+      } catch (e) {}
+      try {
+        const resp2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ru`);
+        if (resp2.ok) {
+          const data2 = await resp2.json();
+          const addr = data2?.address || {};
+          const name2 = addr.city || addr.town || addr.village || addr.municipality || addr.state || '';
+          if (name2) return String(name2).trim();
+        }
+      } catch (e) {}
+      return 'Моя геопозиция';
+    }
+
+    function requestWeatherGeolocation() {
+      if (!navigator.geolocation) {
+        showToast('Геолокация не поддерживается браузером');
+        return;
+      }
+      const descEl = document.getElementById('weatherDesc');
+      if (descEl) descEl.textContent = 'Определяем геопозицию...';
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude, longitude } = pos.coords;
+          const cityName = await resolveCityNameByCoords(latitude, longitude);
+          state.weatherLocation = { lat: latitude, lon: longitude, city: cityName };
+          saveState();
+          await fetchWeatherByCoords(latitude, longitude, cityName);
+        },
+        () => {
+          if (descEl) descEl.textContent = 'Доступ к геопозиции отклонён. Укажите город в разделе «Здоровье».';
+          showToast('Не удалось определить геопозицию');
+        },
+        { timeout: 10000 }
+      );
+    }
+
+    function bindWeatherWidgetEvents() {
+      const locBtn = document.getElementById('weatherLocateBtn');
+      const refBtn = document.getElementById('weatherRefreshBtn');
+      if (locBtn && !locBtn.dataset.boundWeather) {
+        locBtn.dataset.boundWeather = '1';
+        locBtn.addEventListener('click', requestWeatherGeolocation);
+      }
+      if (refBtn && !refBtn.dataset.boundWeather) {
+        refBtn.dataset.boundWeather = '1';
+        refBtn.addEventListener('click', () => {
+          if (state.weatherLocation?.lat != null && state.weatherLocation?.lon != null) {
+            fetchWeatherByCoords(state.weatherLocation.lat, state.weatherLocation.lon, state.weatherLocation.city || 'Моя геопозиция');
+          } else if (state.physicalProfile?.city) {
+            fetchWeatherByCity(state.physicalProfile.city);
+          } else {
+            requestWeatherGeolocation();
+          }
+        });
+      }
+      if (state.weatherLocation?.lat != null && state.weatherLocation?.lon != null) {
+        fetchWeatherByCoords(state.weatherLocation.lat, state.weatherLocation.lon, state.weatherLocation.city || 'Моя геопозиция');
+      } else if (state.physicalProfile?.city) {
+        fetchWeatherByCity(state.physicalProfile.city);
+      }
+    }
+
+    /* ==================== УВЕДОМЛЕНИЯ (ПЛАН НА МЕСЯЦ + ЕЖЕДНЕВНЫЕ 09:00 / 21:00 МСК) ==================== */
+    let activeReminderMonthId = null;
+
+    function ensureDailyNotificationsState() {
+      if (!state.dailyNotifications || typeof state.dailyNotifications !== 'object') {
+        state.dailyNotifications = structuredClone(defaultState.dailyNotifications);
+      }
+      state.dailyNotifications.morning = { ...defaultState.dailyNotifications.morning, ...(state.dailyNotifications.morning || {}) };
+      state.dailyNotifications.evening = { ...defaultState.dailyNotifications.evening, ...(state.dailyNotifications.evening || {}) };
+    }
+
+    function sendUserNotification(title, body) {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (e) {}
+      }
+      showToast(`${title}: ${body}`);
+    }
+
+    function getMoscowTimeHHMM(dateObj = new Date()) {
+      try {
+        return new Intl.DateTimeFormat('ru-RU', {
+          timeZone: 'Europe/Moscow',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(dateObj);
+      } catch (e) {
+        const utcMs = dateObj.getTime() + dateObj.getTimezoneOffset() * 60000;
+        const msk = new Date(utcMs + 3 * 3600000);
+        return `${String(msk.getHours()).padStart(2, '0')}:${String(msk.getMinutes()).padStart(2, '0')}`;
+      }
+    }
+
+    function openMonthReminderModal(mpId) {
+      const mp = (state.monthPlans || []).find(x => x.id === mpId);
+      if (!mp) return;
+      activeReminderMonthId = mpId;
+      const infoEl = document.getElementById('monthReminderTaskInfo');
+      const enEl = document.getElementById('monthReminderEnabled');
+      const leadEl = document.getElementById('monthReminderLeadSelect');
+      if (infoEl) infoEl.textContent = `${mp.date || ''}${mp.time ? ' ' + mp.time : ''} — ${mp.text || ''}`;
+      if (enEl) enEl.checked = !(mp.reminder && mp.reminder.enabled === false);
+      if (leadEl) leadEl.value = String((mp.reminder && mp.reminder.leadMinutes) || 60);
+      openModal('monthReminderModal');
+    }
+
+    function renderDailyNotificationsCard() {
+      ensureDailyNotificationsState();
+      const m = state.dailyNotifications.morning;
+      const e = state.dailyNotifications.evening;
+      const mEn = document.getElementById('dailyNotifMorningEnabled');
+      const mTm = document.getElementById('dailyNotifMorningTime');
+      const mTx = document.getElementById('dailyNotifMorningText');
+      const eEn = document.getElementById('dailyNotifEveningEnabled');
+      const eTm = document.getElementById('dailyNotifEveningTime');
+      const eTx = document.getElementById('dailyNotifEveningText');
+      if (mEn) mEn.checked = !!m.enabled;
+      if (mTm && document.activeElement !== mTm) mTm.value = m.time || '09:00';
+      if (mTx && document.activeElement !== mTx) mTx.value = m.text || 'Начни этот день!';
+      if (eEn) eEn.checked = !!e.enabled;
+      if (eTm && document.activeElement !== eTm) eTm.value = e.time || '21:00';
+      if (eTx && document.activeElement !== eTx) eTx.value = e.text || 'День подошел к концу!';
+    }
+
+    function checkScheduledNotifications() {
+      ensureDailyNotificationsState();
+      const nowMs = Date.now();
+      const mskIso = getMoscowDateIso();
+      const mskHHMM = getMoscowTimeHHMM();
+
+      ['morning', 'evening'].forEach(key => {
+        const cfg = state.dailyNotifications[key];
+        if (!cfg || !cfg.enabled) return;
+        if (cfg.time === mskHHMM && cfg.lastSentDate !== mskIso) {
+          cfg.lastSentDate = mskIso;
+          saveState();
+          sendUserNotification('Моя жизнь', cfg.text || (key === 'morning' ? 'Начни этот день!' : 'День подошел к концу!'));
+        }
+      });
+
+      let monthChanged = false;
+      (state.monthPlans || []).forEach(mp => {
+        if (!mp || mp.done || !mp.reminder || !mp.reminder.enabled || mp.reminder.notified || !mp.date) return;
+        const timeStr = mp.time || '09:00';
+        const targetMs = Date.parse(`${mp.date}T${timeStr}:00+03:00`);
+        if (!Number.isFinite(targetMs)) return;
+        const leadMs = (Number(mp.reminder.leadMinutes) || 60) * 60000;
+        if (nowMs >= targetMs - leadMs && nowMs <= targetMs + 86400000) {
+          mp.reminder.notified = true;
+          monthChanged = true;
+          sendUserNotification('Напоминание о деле', `${mp.text} (${mp.date}${mp.time ? ' ' + mp.time : ''})`);
+        }
+      });
+      if (monthChanged) saveState();
+    }
+
+    function bindNotificationsEvents() {
+      ensureDailyNotificationsState();
+      const permBtn = document.getElementById('requestNotifPermBtn');
+      if (permBtn && !permBtn.dataset.boundNotif) {
+        permBtn.dataset.boundNotif = '1';
+        permBtn.addEventListener('click', () => {
+          if (typeof Notification === 'undefined') {
+            showToast('Браузер не поддерживает уведомления');
+            return;
+          }
+          Notification.requestPermission().then(res => {
+            showToast(res === 'granted' ? 'Уведомления разрешены' : 'Уведомления не разрешены');
+          });
+        });
+      }
+
+      const closeBtn = document.getElementById('closeMonthReminderModalBtn');
+      const cancelBtn = document.getElementById('cancelMonthReminderBtn');
+      const remForm = document.getElementById('monthReminderForm');
+      if (closeBtn) closeBtn.addEventListener('click', () => closeModal('monthReminderModal'));
+      if (cancelBtn) cancelBtn.addEventListener('click', () => closeModal('monthReminderModal'));
+      if (remForm && !remForm.dataset.boundNotif) {
+        remForm.dataset.boundNotif = '1';
+        remForm.addEventListener('submit', ev => {
+          ev.preventDefault();
+          const mp = (state.monthPlans || []).find(x => x.id === activeReminderMonthId);
+          if (!mp) return;
+          const enabled = !!document.getElementById('monthReminderEnabled')?.checked;
+          const leadMinutes = Number(document.getElementById('monthReminderLeadSelect')?.value) || 60;
+          mp.reminder = { enabled, leadMinutes, notified: false };
+          if (enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+          saveState();
+          renderTasksViews();
+          closeModal('monthReminderModal');
+          showToast(enabled ? 'Напоминание сохранено' : 'Напоминание выключено');
+        });
+      }
+
+      const bindDailyRow = (prefix, key) => {
+        const en = document.getElementById(`dailyNotif${prefix}Enabled`);
+        const tm = document.getElementById(`dailyNotif${prefix}Time`);
+        const tx = document.getElementById(`dailyNotif${prefix}Text`);
+        if (en && !en.dataset.boundNotif) {
+          en.dataset.boundNotif = '1';
+          en.addEventListener('change', () => {
+            state.dailyNotifications[key].enabled = en.checked;
+            saveState();
+          });
+        }
+        if (tm && !tm.dataset.boundNotif) {
+          tm.dataset.boundNotif = '1';
+          tm.addEventListener('change', () => {
+            state.dailyNotifications[key].time = tm.value;
+            state.dailyNotifications[key].lastSentDate = '';
+            saveState();
+          });
+        }
+        if (tx && !tx.dataset.boundNotif) {
+          tx.dataset.boundNotif = '1';
+          tx.addEventListener('input', () => {
+            state.dailyNotifications[key].text = tx.value;
+            saveState();
+          });
+        }
+      };
+      bindDailyRow('Morning', 'morning');
+      bindDailyRow('Evening', 'evening');
+      renderDailyNotificationsCard();
+      checkScheduledNotifications();
+      setInterval(checkScheduledNotifications, 30000);
+    }
+
     /* ==================== INITIALIZATION ==================== */
     document.addEventListener('DOMContentLoaded', async () => {
       bindAllEvents();
+      const pDtForm = document.getElementById('planDailyTrackerForm');
+      if (pDtForm && !pDtForm.dataset.boundPlanDt) {
+        pDtForm.dataset.boundPlanDt = '1';
+        pDtForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('planDailyTrackerInput');
+          const val = (inp?.value || '').trim();
+          if (!val) return;
+          if (!Array.isArray(state.dailyTrackers)) state.dailyTrackers = [];
+          state.dailyTrackers.push({
+            id: 'dt_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+            key: '',
+            label: val,
+            done: false
+          });
+          inp.value = '';
+          saveState();
+          renderDailyTrackersInPlans();
+          renderHomeFocusTiles();
+        });
+      }
       bindMealPrepEvents();
       bindHomeCalendarEvents();
+      bindEditPlanModalEvents();
       bindMedCareTopWidgetEvents();
       bindFitnessEvents();
       bindCollegeAttendanceEvents();
       bindPetsAndFlowersEvents();
+      bindPhysicalProfileEvents();
+      bindWeightFormEvents();
+      bindWeatherWidgetEvents();
+      bindNotificationsEvents();
       initHealthDateDefault();
       renderAllViews();
 
