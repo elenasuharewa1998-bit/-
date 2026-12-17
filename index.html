@@ -9775,6 +9775,8 @@ function bindActualMealsEvents() {
     /* ==================== INITIALIZATION ==================== */
     document.addEventListener('DOMContentLoaded', async () => {
       bindAllEvents();
+      bindMonthlyHabitsEvents();
+  renderMonthlyHabitMatrix();
       const pDtForm = document.getElementById('planDailyTrackerForm');
       if (pDtForm && !pDtForm.dataset.boundPlanDt) {
         pDtForm.dataset.boundPlanDt = '1';
