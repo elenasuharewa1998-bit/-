@@ -4673,7 +4673,40 @@ function getLocalDateIso(dateObj = new Date()) {
             });
           });
           actionsWrap.appendChild(editBtn);
+const moveBtn = document.createElement('button');
+moveBtn.type = 'button';
+moveBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
+moveBtn.textContent = 'Перенести';
+moveBtn.title = 'Перенести дело в план недели';
+moveBtn.addEventListener('click', (ev) => {
+  ev.stopPropagation();
 
+  if (!Array.isArray(state.weekPlans)) state.weekPlans = [];
+
+  const textToMove = cleanTaskTitle || t.text || t.title || '';
+  const alreadyInWeek = state.weekPlans.some(w =>
+    (t.monthPlanId && w.monthPlanId === t.monthPlanId) ||
+    (w.text && textToMove && w.text.trim() === textToMove.trim())
+  );
+
+  if (!alreadyInWeek && textToMove) {
+    state.weekPlans.push({
+      id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      text: taskTime ? `${textToMove} (${taskTime})` : textToMove,
+      done: false,
+      monthPlanId: t.monthPlanId || null
+    });
+  }
+
+  state.todayTasks = state.todayTasks.filter(x => x.id !== t.id);
+
+  saveState();
+  renderTasksViews();
+  if (typeof renderDailyTrackersInPlans === 'function') {
+    renderDailyTrackersInPlans();
+  }
+});
+actionsWrap.appendChild(moveBtn);
           if (allowDelete) {
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
