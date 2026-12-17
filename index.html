@@ -6651,6 +6651,13 @@ actionsWrap.appendChild(moveCalBtn);
           return `- ${r.name}: ${activeDays.length}/7 дн. (${activeDays.length ? activeDays.join(', ') : 'нет отметок'})`;
         })
         .join('\n') || 'Нет привычек';
+      const mInfoAI = getActiveMonthInfo();
+  const monthlyHabitsSummary = (state.monthlyHabitRows || []).map(r => {
+    const checks = r.checks || {};
+    const cnt = Object.keys(checks).filter(k => k.startsWith(mInfoAI.monthKey) && checks[k]).length;
+    const pct = Math.round((cnt / mInfoAI.daysInMonth) * 100);
+    return `- ${r.name}: ${cnt}/${mInfoAI.daysInMonth} дн. (${pct}%)`;
+  }).join('\n') || 'Нет записей';
 
       const prof = state.physicalProfile || {};
       const profileSummary = `Рост: ${prof.height || 'не указан'} см, Возраст: ${prof.age || 'не указан'}, Город: ${prof.city || 'не указан'}`;
