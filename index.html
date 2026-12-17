@@ -1696,6 +1696,32 @@
             </div>
 
             <!-- Bottom Summary Row -->
+            <!-- Monthly Habits Tracker -->
+        <div class="card" id="monthlyHabitsCard" style="margin-top: 14px;">
+          <div class="card-header-row" style="align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="card-title">📅 Привычки на месяц</div>
+              <div style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--brown);">
+                <button type="button" class="chip-btn" id="monthPrevBtn" style="padding: 2px 7px; font-size: 13px;" title="Предыдущий месяц">‹</button>
+                <strong id="monthlyHabitsMonthLabel" style="min-width: 110px; text-align: center;"></strong>
+                <button type="button" class="chip-btn" id="monthNextBtn" style="padding: 2px 7px; font-size: 13px;" title="Следующий месяц">›</button>
+              </div>
+            </div>
+            <span class="pill" id="monthlyHabitsCountPill">0%</span>
+          </div>
+
+          <form id="monthlyHabitAddForm" style="display: flex; gap: 6px; margin-bottom: 10px; max-width: 340px;">
+            <input type="text" id="monthlyHabitAddInput" class="input-field" placeholder="Новая привычка на месяц..." style="padding: 5px 8px; font-size: 12.5px;" required />
+            <button type="submit" class="btn-sage" style="padding: 5px 10px; font-size: 12.5px; white-space: nowrap;">+</button>
+          </form>
+
+          <div style="overflow-x: auto;">
+            <table class="habit-matrix-table" id="monthlyHabitMatrix"></table>
+          </div>
+          <div style="font-size: 11px; color: var(--brown-muted); margin-top: 6px;">
+            Привычки автоматически переносятся на следующий месяц. Ненужную можно убрать по «×».
+          </div>
+        </div>
             <div class="bottom-summary-grid">
               <div class="card">
                 <div class="card-header-row" style="margin-bottom: 8px;">
