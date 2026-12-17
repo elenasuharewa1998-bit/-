@@ -7520,7 +7520,129 @@
         }
       });
     }
+/* ==================== ФАКТИЧЕСКОЕ ПИТАНИЕ (30 ДНЕЙ) ==================== */
+function ensureActualMealsState() {
+  if (!Array.isArray(state.actualMealLogs)) state.actualMealLogs = [];
+}
 
+function pruneActualMeals30Days() {
+  ensureActualMealsState();
+  const todayUtc = parseIsoDateToMoscowUtcDate(getMoscowDateIso());
+  if (!todayUtc) return;
+  const cutoffMs = todayUtc.getTime() - 29 * 24 * 60 * 60 * 1000;
+  state.actualMealLogs = state.actualMealLogs
+    .filter(item => {
+      if (!item || !item.date) return false;
+      const d = parseIsoDateToMoscowUtcDate(item.date);
+      return d && d.getTime() >= cutoffMs;
+    })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .slice(0, 30);
+}
+
+function renderActualMealsWidget() {
+  ensureActualMealsState();
+  pruneActualMeals30Days();
+  if (typeof ensureMealPrepState === 'function') ensureMealPrepState();
+
+  const dateInp = document.getElementById('actualMealDateInput');
+  const pill = document.getElementById('actualMealsCountPill');
+  const hint = document.getElementById('actualMealPlannedHint');
+  const listEl = document.getElementById('actualMealsHistoryList');
+  if (!dateInp || !listEl) return;
+
+  if (!dateInp.value) dateInp.value = getMoscowDateIso();
+  const selectedDate = dateInp.value;
+  const existing = state.actualMealLogs.find(x => x.date === selectedDate);
+
+  document.getElementById('actualBreakfastInput').value = existing?.actual?.breakfast || '';
+  document.getElementById('actualLunchInput').value = existing?.actual?.lunch || '';
+  document.getElementById('actualDinnerInput').value = existing?.actual?.dinner || '';
+  document.getElementById('actualSnacksInput').value = existing?.actual?.snacks || '';
+  document.getElementById('actualMealNoteInput').value = existing?.note || '';
+
+  if (pill) pill.textContent = `${state.actualMealLogs.length} / 30 дн.`;
+  if (hint) {
+    const p = existing?.planned || state.mealPrep || {};
+    hint.textContent = `План: З: ${p.breakfast || '—'} · О: ${p.lunch || '—'} · У: ${p.dinner || '—'}`;
+  }
+
+  if (!state.actualMealLogs.length) {
+    listEl.innerHTML = '<div style="font-size: 12px; color: var(--brown-muted);">Пока нет сохранённых дней.</div>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+  state.actualMealLogs.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'task-item-row';
+    row.style.cssText = 'flex-direction: column; align-items: stretch; gap: 4px; background: #ffffff; margin-bottom: 0;';
+    row.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <strong style="font-size: 12.5px;">📅 ${esc(item.date)}</strong>
+        <button type="button" class="btn-soft" data-del-actual="${esc(item.date)}" style="padding: 2px 7px; font-size: 11px;">✕</button>
+      </div>
+      <div style="font-size: 11.5px; color: var(--brown-muted);">
+        <strong>План:</strong> З: ${esc(item.planned?.breakfast || '—')} | О: ${esc(item.planned?.lunch || '—')} | У: ${esc(item.planned?.dinner || '—')}
+      </div>
+      <div style="font-size: 11.5px; color: var(--brown);">
+        <strong>Факт:</strong> З: ${esc(item.actual?.breakfast || '—')} | О: ${esc(item.actual?.lunch || '—')} | У: ${esc(item.actual?.dinner || '—')}${item.actual?.snacks ? ` | Перекусы: ${esc(item.actual.snacks)}` : ''}
+      </div>
+      ${item.note ? `<div style="font-size: 11px; color: var(--khaki-dark); font-style: italic;">«${esc(item.note)}»</div>` : ''}
+    `;
+    row.querySelector('[data-del-actual]')?.addEventListener('click', () => {
+      state.actualMealLogs = state.actualMealLogs.filter(x => x.date !== item.date);
+      saveState();
+      renderActualMealsWidget();
+    });
+    listEl.appendChild(row);
+  });
+}
+
+function bindActualMealsEvents() {
+  const dateInp = document.getElementById('actualMealDateInput');
+  const saveBtn = document.getElementById('saveActualMealBtn');
+
+  if (dateInp && !dateInp.dataset.boundActual) {
+    dateInp.dataset.boundActual = '1';
+    dateInp.addEventListener('change', renderActualMealsWidget);
+  }
+
+  if (saveBtn && !saveBtn.dataset.boundActual) {
+    saveBtn.dataset.boundActual = '1';
+    saveBtn.addEventListener('click', () => {
+      ensureActualMealsState();
+      if (typeof ensureMealPrepState === 'function') ensureMealPrepState();
+      const dateVal = (document.getElementById('actualMealDateInput')?.value || '').trim() || getMoscowDateIso();
+      const existingIdx = state.actualMealLogs.findIndex(x => x.date === dateVal);
+      const prevPlanned = existingIdx >= 0 ? state.actualMealLogs[existingIdx].planned : null;
+
+      const entry = {
+        date: dateVal,
+        planned: prevPlanned || {
+          breakfast: (state.mealPrep?.breakfast || '').trim(),
+          lunch: (state.mealPrep?.lunch || '').trim(),
+          dinner: (state.mealPrep?.dinner || '').trim()
+        },
+        actual: {
+          breakfast: (document.getElementById('actualBreakfastInput')?.value || '').trim(),
+          lunch: (document.getElementById('actualLunchInput')?.value || '').trim(),
+          dinner: (document.getElementById('actualDinnerInput')?.value || '').trim(),
+          snacks: (document.getElementById('actualSnacksInput')?.value || '').trim()
+        },
+        note: (document.getElementById('actualMealNoteInput')?.value || '').trim()
+      };
+
+      if (existingIdx >= 0) state.actualMealLogs[existingIdx] = entry;
+      else state.actualMealLogs.unshift(entry);
+
+      pruneActualMeals30Days();
+      saveState();
+      renderActualMealsWidget();
+      showToast(`Фактическое питание за ${dateVal} сохранено`);
+    });
+  }
+}
     /* ==================== КАЛЕНДАРЬ НА ГЛАВНОЙ + СИНХРОНИЗАЦИЯ С ПЛАНАМИ ==================== */
     const _mskInit = getMoscowNowParts();
     let homeCalYear = _mskInit.year;
