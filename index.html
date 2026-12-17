@@ -6751,6 +6751,13 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
         const activeList = r.days.map((d, i) => d ? days[i] : null).filter(Boolean).join(', ') || 'нет отметок';
         return `<li style="margin-bottom: 4px;"><strong>${esc(r.name)}</strong>: ${cnt}/7 (${pct}%) — <em>${esc(activeList)}</em></li>`;
       }).join('') || '<li>Привычки пока не добавлены</li>';
+      const mInfo = getActiveMonthInfo();
+  const monthlyBreakdownHtml = (state.monthlyHabitRows || []).map(r => {
+    const checks = r.checks || {};
+    const cnt = Object.keys(checks).filter(k => k.startsWith(mInfo.monthKey) && checks[k]).length;
+    const pct = Math.round((cnt / mInfo.daysInMonth) * 100);
+    return `<li style="margin-bottom: 4px;"><strong>${esc(r.name)}</strong>: ${cnt}/${mInfo.daysInMonth} (${pct}%)</li>`;
+  }).join('') || '<li>Привычки на месяц пока не добавлены</li>';
 
       const trackersDone = (state.dailyTrackers || []).filter(t => t.done).length;
       const trackersTotal = (state.dailyTrackers || []).length;
