@@ -6896,7 +6896,7 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download =my-life-cabinet-${getLocalDateIso()}.json;
+      a.download = `my-life-cabinet-${getLocalDateIso()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Резервная копия JSON скачана');
