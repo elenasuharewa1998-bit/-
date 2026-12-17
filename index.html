@@ -4130,35 +4130,150 @@ function getLocalDateIso(dateObj = new Date()) {
     }
 
     function renderHomeFocusTiles() {
-      const tiles = [
-        { key: 'fitness30', title: '🏃 Фитнес — 30 минут', sub: 'Таймер 30:00 · Движение и тонус', burgundy: false },
-        { key: 'study60', title: '📚 Учёба — 1 час', sub: 'Таймер 60:00 · Хелс-коучинг', burgundy: false },
-        { key: 'meal1', title: '🍳 Приём пищи №1', sub: 'Отдельная отметка за 1-й приём пищи', burgundy: true },
-        { key: 'meal2', title: '🥗 Приём пищи №2', sub: 'Отдельная отметка за 2-й приём пищи', burgundy: true }
-      ];
+  const DEFAULT_FOCUS_TILES = [
+    { key: 'fitness30', title: '🏃 Фитнес — 30 минут', sub: 'Таймер 30:00 · Движение и тонус', burgundy: false },
+    { key: 'study60', title: '📚 Учёба — 1 час', sub: 'Таймер 60:00 · Хелс-коучинг', burgundy: false },
+    { key: 'meal1', title: '🍳 Приём пищи №1', sub: 'Отдельная отметка за 1-й приём пищи', burgundy: true },
+    { key: 'meal2', title: '🥗 Приём пищи №2', sub: 'Отдельная отметка за 2-й приём пищи', burgundy: true }
+  ];
 
-      const container = document.getElementById('homeFocusTiles');
-      container.innerHTML = '';
-      tiles.forEach(t => {
-        const isDone = !!state.todayChecks[t.key];
-        const card = document.createElement('div');
-        card.className = `focus-tile ${isDone ? 'done' : ''}`;
-        card.innerHTML = `
-          <div>
-            <div class="focus-tile-title">${t.title}</div>
-            <div class="focus-tile-sub">${t.sub}</div>
-          </div>
-          <span class="check-circle ${t.burgundy ? 'burgundy-check' : ''} ${isDone ? 'checked' : ''}">${isDone ? '✓' : ''}</span>
-        `;
-        card.addEventListener('click', () => {
-          const next = !state.todayChecks[t.key];
-          state.todayChecks[t.key] = next;
-          if (next) addPoints(1);
-          else saveState();
-          renderHomeFocusTiles();
-        });
-        container.appendChild(card);
-      });
+  if (!Array.isArray(state.focusTiles)) {
+    state.focusTiles = DEFAULT_FOCUS_TILES.map(t => ({ ...t }));
+  }
+
+  const container = document.getElementById('homeFocusTiles');
+  if (!container) return;
+  container.innerHTML = '';
+
+  state.focusTiles.forEach(t => {
+    const isDone = !!state.todayChecks[t.key];
+    const card = document.createElement('div');
+    card.className = `focus-tile ${isDone ? 'done' : ''}`;
+    card.style.position = 'relative';
+
+    const textWrap = document.createElement('div');
+    textWrap.style.cssText = 'min-width: 0; padding-right: 4px;';
+    textWrap.innerHTML = `
+      <div class="focus-tile-title">${t.title}</div>
+      <div class="focus-tile-sub">${t.sub || ''}</div>
+    `;
+
+    const rightWrap = document.createElement('div');
+    rightWrap.style.cssText = 'display: flex; align-items: center; gap: 6px; flex-shrink: 0;';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = '×';
+    delBtn.title = 'Удалить плитку';
+    delBtn.style.cssText = 'font-size: 14px; line-height: 1; color: var(--brown-muted); background: transparent; border: none; padding: 2px 4px; cursor: pointer;';
+    delBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      state.focusTiles = state.focusTiles.filter(x => x.key !== t.key);
+      saveState();
+      renderHomeFocusTiles();
+    });
+
+    const check = document.createElement('span');
+    check.className = `check-circle ${t.burgundy ? 'burgundy-check' : ''} ${isDone ? 'checked' : ''}`;
+    check.textContent = isDone ? '✓' : '';
+
+    rightWrap.appendChild(delBtn);
+    rightWrap.appendChild(check);
+
+    card.appendChild(textWrap);
+    card.appendChild(rightWrap);
+
+    card.addEventListener('click', () => {
+      const next = !state.todayChecks[t.key];
+      state.todayChecks[t.key] = next;
+      if (next) addPoints(1);
+      else saveState();
+      renderHomeFocusTiles();
+    });
+
+    container.appendChild(card);
+  });
+
+  // Кнопка и компактная форма добавления новой плитки
+  const addWrapId = 'homeFocusTilesAddWrap';
+  let addWrap = document.getElementById(addWrapId);
+  if (!addWrap) {
+    addWrap = document.createElement('div');
+    addWrap.id = addWrapId;
+    addWrap.style.cssText = 'margin-top: 8px;';
+    container.insertAdjacentElement('afterend', addWrap);
+  }
+  addWrap.innerHTML = '';
+
+  const openAddBtn = document.createElement('button');
+  openAddBtn.type = 'button';
+  openAddBtn.className = 'chip-btn';
+  openAddBtn.textContent = '+ Плитка';
+  openAddBtn.style.cssText = 'font-size: 11.5px; padding: 3px 10px;';
+
+  const form = document.createElement('form');
+  form.style.cssText = 'display: none; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px;';
+
+  const titleInp = document.createElement('input');
+  titleInp.type = 'text';
+  titleInp.className = 'input-field';
+  titleInp.placeholder = 'Название (например, 💧 Вода)';
+  titleInp.style.cssText = 'flex: 1; min-width: 140px; padding: 5px 8px; font-size: 12px;';
+
+  const subInp = document.createElement('input');
+  subInp.type = 'text';
+  subInp.className = 'input-field';
+  subInp.placeholder = 'Подпись (необязательно)';
+  subInp.style.cssText = 'flex: 1; min-width: 140px; padding: 5px 8px; font-size: 12px;';
+
+  const submitBtn = document.createElement('button');
+  submitBtn.type = 'submit';
+  submitBtn.className = 'btn-sage';
+  submitBtn.textContent = 'Добавить';
+  submitBtn.style.cssText = 'padding: 5px 10px; font-size: 12px;';
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'chip-btn';
+  cancelBtn.textContent = 'Отмена';
+  cancelBtn.style.cssText = 'padding: 5px 8px; font-size: 12px;';
+
+  openAddBtn.addEventListener('click', () => {
+    openAddBtn.style.display = 'none';
+    form.style.display = 'flex';
+    titleInp.focus();
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    form.style.display = 'none';
+    openAddBtn.style.display = 'inline-flex';
+    titleInp.value = '';
+    subInp.value = '';
+  });
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const title = (titleInp.value || '').trim();
+    if (!title) return;
+    const sub = (subInp.value || '').trim();
+    state.focusTiles.push({
+      key: 'tile_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+      title,
+      sub,
+      burgundy: false
+    });
+    saveState();
+    renderHomeFocusTiles();
+  });
+
+  form.appendChild(titleInp);
+  form.appendChild(subInp);
+  form.appendChild(submitBtn);
+  form.appendChild(cancelBtn);
+
+  addWrap.appendChild(openAddBtn);
+  addWrap.appendChild(form);
+}
 
       // Quick Daily Trackers (editable, addable, deletable)
       if (!Array.isArray(state.dailyTrackers)) {
