@@ -2019,6 +2019,59 @@
 
       <!-- ==================== 3. ПИТАНИЕ И ТЕХНИКА ==================== -->
       <section id="tab-nutrition" class="view-section">
+       <!-- ==================== ВИДЖЕТ: ЧТО Я РЕАЛЬНО ЕЛА ЗА ДЕНЬ (30 ДНЕЙ) ==================== -->
+<div class="card card-sage" id="actualMealsCard" style="margin-bottom: 16px;">
+  <div class="card-header-row">
+    <div>
+      <div class="card-title">📝 Что я реально ела за день</div>
+      <div class="card-subtitle">Хранится 30 дней и сравнивается с планом в анализе ИИ</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <input type="date" id="actualMealDateInput" class="input-field" style="width: auto;" />
+      <span class="pill sage" id="actualMealsCountPill">0 / 30 дн.</span>
+    </div>
+  </div>
+
+  <div class="grid-3" style="gap: 10px; margin-bottom: 10px;">
+    <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 10px 12px;">
+      <label for="actualBreakfastInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 5px;">
+        ☀️ Завтрак (факт)
+      </label>
+      <input type="text" id="actualBreakfastInput" class="input-field" placeholder="Что реально съела..." />
+    </div>
+    <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 10px 12px;">
+      <label for="actualLunchInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 5px;">
+        🌤️ Обед (факт)
+      </label>
+      <input type="text" id="actualLunchInput" class="input-field" placeholder="Что реально съела..." />
+    </div>
+    <div style="background: var(--card-white); border: 1px solid var(--border-sage); border-radius: var(--radius-md); padding: 10px 12px;">
+      <label for="actualDinnerInput" style="display: block; font-size: 11.5px; font-weight: 800; color: var(--khaki-dark); margin-bottom: 5px;">
+        🌙 Ужин (факт)
+      </label>
+      <input type="text" id="actualDinnerInput" class="input-field" placeholder="Что реально съела..." />
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap: 10px; margin-bottom: 12px;">
+    <input type="text" id="actualSnacksInput" class="input-field" style="background: var(--card-white);" placeholder="🍪 Перекусы / напитки / сладкое..." />
+    <input type="text" id="actualMealNoteInput" class="input-field" style="background: var(--card-white);" placeholder="💬 Комментарий (голод, срыв, замена, самочувствие)..." />
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+    <span style="font-size: 11.5px; color: var(--brown-muted);" id="actualMealPlannedHint">
+      План с главной автоматически сохранится вместе с днём
+    </span>
+    <button type="button" class="btn-sage" id="saveActualMealBtn">💾 Сохранить день</button>
+  </div>
+
+  <details style="margin-top: 12px; border-top: 1px dashed var(--border-sage); padding-top: 10px;">
+    <summary style="cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--brown);">
+      📚 История за последние 30 дней (нажмите, чтобы раскрыть)
+    </summary>
+    <div id="actualMealsHistoryList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 280px; overflow-y: auto;"></div>
+  </details>
+</div>
         <div class="card" style="margin-bottom: 16px;">
           <div class="card-header-row">
             <div>
