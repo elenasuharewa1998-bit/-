@@ -3630,11 +3630,11 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return cloneDefaultState();
         const parsed = JSON.parse(raw);
         return mergeWithDefaults(parsed);
       } catch (e) {
-        return structuredClone(defaultState);
+        return cloneDefaultState();
       }
     }
 
@@ -3725,21 +3725,21 @@
       })();
 
       const baseMerged = {
-        ...structuredClone(defaultState),
+        ...cloneDefaultState(),
         ...parsed,
         actualMealLogs: Array.isArray(parsed.actualMealLogs) ? parsed.actualMealLogs : [],
         todayChecks: { ...defaultState.todayChecks, ...(parsed.todayChecks || {}) },
         quickChips: { ...defaultState.quickChips, ...(parsed.quickChips || {}) },
         hobbies: {
-          doing: Array.isArray(parsed.hobbies?.doing) ? parsed.hobbies.doing : structuredClone(defaultState.hobbies.doing),
-          ideas: Array.isArray(parsed.hobbies?.ideas) ? parsed.hobbies.ideas : structuredClone(defaultState.hobbies.ideas)
+          doing: Array.isArray(parsed.hobbies?.doing) ? parsed.hobbies.doing : cloneDefaultState().hobbies.doing,
+          ideas: Array.isArray(parsed.hobbies?.ideas) ? parsed.hobbies.ideas : cloneDefaultState().hobbies.ideas
         },
         kitchenAppliances: Array.isArray(parsed.kitchenAppliances) && parsed.kitchenAppliances.length
           ? parsed.kitchenAppliances
-          : structuredClone(defaultState.kitchenAppliances),
+          : cloneDefaultState().kitchenAppliances,
         fitnessEquipment: Array.isArray(parsed.fitnessEquipment) && parsed.fitnessEquipment.length
           ? parsed.fitnessEquipment
-          : structuredClone(defaultState.fitnessEquipment),
+          : cloneDefaultState().fitnessEquipment,
         physicalProfile: { ...defaultState.physicalProfile, ...(parsed.physicalProfile || {}) },
         weightLogs: Array.isArray(parsed.weightLogs) ? parsed.weightLogs : [],
         weatherLocation: { ...defaultState.weatherLocation, ...(parsed.weatherLocation || {}) },
