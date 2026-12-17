@@ -6811,6 +6811,8 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
         listWrap.innerHTML = `
           <div style="margin-bottom: 6px; color: var(--brown-muted);">Трекеры дня сегодня: <strong>${trackersDone} / ${trackersTotal}</strong> · Привычки недели: <strong>${habitPct}%</strong></div>
           <ul style="padding-left: 18px; margin: 0;">${habitBreakdownHtml}</ul>
+          <div style="margin: 8px 0 4px; color: var(--brown-muted);">Привычки за месяц (${mInfo.label}):</div>
+        <ul style="padding-left: 18px; margin: 0;">${monthlyBreakdownHtml}</ul>
         `;
       }
     }
