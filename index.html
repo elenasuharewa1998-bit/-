@@ -3619,6 +3619,14 @@
       }
     }
 
+  function cloneDefaultState() {
+  if (typeof structuredClone === "function") {
+    try {
+      return structuredClone(defaultState);
+    } catch (_) {}
+  }
+  return JSON.parse(JSON.stringify(defaultState));
+} 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
