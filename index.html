@@ -3670,7 +3670,7 @@ function getLocalDateIso(dateObj = new Date()) {
             fileName: '',
             fileMime: '',
             fileDataUrl: '',
-            createdAt: getMoscowDateIso()
+            createdAt: getLocalDateIso(),
           }));
         } else {
           mergedKnowledge = structuredClone(defaultState.knowledgeItems);
@@ -4098,7 +4098,7 @@ function getLocalDateIso(dateObj = new Date()) {
         btn.textContent = String(n);
         btn.addEventListener('click', () => {
           state.energy = n;
-          const todayIso = getMoscowDateIso();
+          const todayIso = getLocalDateIso();
           if (state.healthLogs[todayIso]) state.healthLogs[todayIso].energy = n;
           saveState();
           renderHomeHeaderAndScales();
@@ -4117,7 +4117,7 @@ function getLocalDateIso(dateObj = new Date()) {
         btn.textContent = String(n);
         btn.addEventListener('click', () => {
           state.mood = n;
-          const todayIso = getMoscowDateIso();
+          const todayIso = getLocalDateIso();
           if (state.healthLogs[todayIso]) state.healthLogs[todayIso].mood = n;
           saveState();
           renderHomeHeaderAndScales();
@@ -5335,7 +5335,7 @@ function getLocalDateIso(dateObj = new Date()) {
         addToMonthBtn.dataset.boundPetBtn = '1';
         addToMonthBtn.addEventListener('click', () => {
           ensurePetsAndFlowersState();
-          const fallbackDate = getMoscowDateIso();
+          const fallbackDate = getLocalDateIso();
           const p = state.petsAndFlowers;
 
           const petTasks = [
@@ -5381,7 +5381,7 @@ function getLocalDateIso(dateObj = new Date()) {
 
     function initHealthDateDefault() {
       const dateInp = document.getElementById('healthLogDate');
-      const todayIso = getMoscowDateIso();
+      const todayIso = getLocalDateIso();
       if (!dateInp.value) {
         dateInp.value = todayIso;
       }
@@ -5400,7 +5400,7 @@ function getLocalDateIso(dateObj = new Date()) {
     }
 
     function renderHealthLogForm() {
-      const todayIso = getMoscowDateIso();
+      const todayIso = getLocalDateIso();
       const dateKey = document.getElementById('healthLogDate').value || todayIso;
       const entry = state.healthLogs[dateKey] || { sleepStart: '', sleepEnd: '', sleepHours: 7.5, knee: 4, back: 4, throat: 5, fatigue: 2, wake: 4, energy: state.energy, mood: state.mood };
 
@@ -5417,7 +5417,7 @@ function getLocalDateIso(dateObj = new Date()) {
     }
 
     function saveHealthDayMetrics(autoCalcSleep = false) {
-      const dateKey = document.getElementById('healthLogDate').value || getMoscowDateIso();
+      const dateKey = document.getElementById('healthLogDate').value || getLocalDateIso();
       const sleepStart = document.getElementById('sleepStartInput')?.value || '';
       const sleepEnd = document.getElementById('sleepEndInput')?.value || '';
       const hoursEl = document.getElementById('sleepHoursInput');
@@ -5532,7 +5532,7 @@ function getLocalDateIso(dateObj = new Date()) {
 
       titleEl.textContent = `✨ ${proc.name}`;
       if (!dateEl.value) {
-        dateEl.value = getMoscowDateIso();
+        dateEl.value = getLocalDateIso();
       }
       if (timeEl) timeEl.value = '';
       if (noteEl) noteEl.value = '';
@@ -6095,7 +6095,7 @@ function getLocalDateIso(dateObj = new Date()) {
           const nextDiff = nextCurr - nextPrev;
           p.prevSubscribers = nextPrev;
           p.currSubscribers = nextCurr;
-          p.updatedAt = getMoscowDateIso();
+          p.updatedAt = getLocalDateIso();
           recordPlatformMonthSubs(p, nextCurr, nextDiff);
           saveState();
           renderBlogView();
@@ -6717,7 +6717,7 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
       const cleanTime = String(updated.time || '').trim();
       const cleanDate = String(updated.date || '').trim();
       const cleanDay = String(updated.day || '').trim();
-      const todayIso = getMoscowDateIso();
+      const todayIso = getLocalDateIso();
       const currentWeekKey = getWeekKeyForDate(todayIso);
 
       if (ctx.kind === 'today') {
@@ -6896,7 +6896,7 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `my-life-cabinet-${getMoscowDateIso()}.json`;
+      a.download =my-life-cabinet-${getLocalDateIso()}.json;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Резервная копия JSON скачана');
@@ -7423,7 +7423,7 @@ renderActualMealsWidget();
           fileName: att ? att.fileName : '',
           fileMime: att ? att.fileMime : '',
           fileDataUrl: att ? att.fileDataUrl : '',
-          createdAt: getMoscowDateIso()
+          createdAt: getLocalDateIso()
         });
 
         saveState();
@@ -7549,7 +7549,7 @@ function ensureActualMealsState() {
 
 function pruneActualMeals30Days() {
   ensureActualMealsState();
-  const todayUtc = parseIsoDateToMoscowUtcDate(getMoscowDateIso());
+  const todayUtc = parseIsoDateToMoscowUtcDate(getLocalDateIso());
   if (!todayUtc) return;
   const cutoffMs = todayUtc.getTime() - 29 * 24 * 60 * 60 * 1000;
   state.actualMealLogs = state.actualMealLogs
@@ -7573,7 +7573,7 @@ function renderActualMealsWidget() {
   const listEl = document.getElementById('actualMealsHistoryList');
   if (!dateInp || !listEl) return;
 
-  if (!dateInp.value) dateInp.value = getMoscowDateIso();
+  if (!dateInp.value) dateInp.value = getLocalDateIso();
   const selectedDate = dateInp.value;
   const existing = state.actualMealLogs.find(x => x.date === selectedDate);
 
@@ -7635,7 +7635,7 @@ function bindActualMealsEvents() {
     saveBtn.addEventListener('click', () => {
       ensureActualMealsState();
       if (typeof ensureMealPrepState === 'function') ensureMealPrepState();
-      const dateVal = (document.getElementById('actualMealDateInput')?.value || '').trim() || getMoscowDateIso();
+      const dateVal = (document.getElementById('actualMealDateInput')?.value || '').trim() || getLocalDateIso();
       const existingIdx = state.actualMealLogs.findIndex(x => x.date === dateVal);
       const prevPlanned = existingIdx >= 0 ? state.actualMealLogs[existingIdx].planned : null;
 
@@ -7689,7 +7689,7 @@ function bindActualMealsEvents() {
     function schedulePlanEntry(dateStr, timeStr, rawText) {
       const cleanText = String(rawText || '').trim();
       if (!dateStr || !cleanText) return { addedToday: false };
-      const todayIso = getMoscowDateIso();
+      const todayIso = getLocalDateIso();
       const isToday = dateStr === todayIso;
       const planId = 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6);
 
@@ -8011,7 +8011,7 @@ function bindActualMealsEvents() {
         const form = document.getElementById(cfg.formId);
         const dateInp = document.getElementById(cfg.dateId);
         if (dateInp && !dateInp.value) {
-          dateInp.value = getMoscowDateIso();
+          dateInp.value = getLocalDateIso();
         }
         if (form && !form.dataset.boundMed) {
           form.dataset.boundMed = '1';
@@ -8033,7 +8033,7 @@ function bindActualMealsEvents() {
             });
 
             // Если дата сегодня — добавляем в план на сегодня, иначе в план на месяц
-            const todayIso = getMoscowDateIso();
+            const todayIso = getLocalDateIso();
             if (dVal === todayIso) {
               if (!Array.isArray(state.todayTasks)) state.todayTasks = [];
               state.todayTasks.unshift({ id: 't_' + Date.now(), linkedPlanId: medId, title: planLabel, done: false });
@@ -8142,7 +8142,7 @@ function bindActualMealsEvents() {
       if (!Array.isArray(state.fitnessLogs)) state.fitnessLogs = [];
       if (!state.fitnessDraft || typeof state.fitnessDraft !== 'object') {
         state.fitnessDraft = {
-          date: getMoscowDateIso(),
+          date: getLocalDateIso(),
           selectedExercises: [],
           comment: ''
         };
@@ -8299,7 +8299,7 @@ function bindActualMealsEvents() {
       const dateEl = document.getElementById('fitnessDateInput');
 
       if (dateEl && !dateEl.value) {
-        dateEl.value = state.fitnessDraft.date || getMoscowDateIso();
+        dateEl.value = state.fitnessDraft.date || getLocalDateIso();
       }
       if (commentEl && document.activeElement !== commentEl) {
         commentEl.value = state.fitnessDraft.comment || '';
@@ -8582,7 +8582,7 @@ function bindActualMealsEvents() {
       const dateInp = document.getElementById('fitnessDateInput');
       if (dateInp && !dateInp.dataset.boundFit) {
         dateInp.dataset.boundFit = '1';
-        dateInp.value = state.fitnessDraft.date || getMoscowDateIso();
+        dateInp.value = state.fitnessDraft.date || getLocalDateIso();
         dateInp.addEventListener('change', () => {
           state.fitnessDraft.date = dateInp.value;
           saveState();
@@ -8646,8 +8646,7 @@ function bindActualMealsEvents() {
         saveBtn.addEventListener('click', () => {
           const items = state.fitnessDraft.selectedExercises || [];
           const comment = (document.getElementById('fitnessWorkoutCommentInput')?.value || '').trim();
-          const dateVal = (document.getElementById('fitnessDateInput')?.value || '').trim() || getMoscowDateIso();
-
+          const dateVal = (document.getElementById('fitnessDateInput')?.value || '').trim() || getLocalDateIso();
           if (!items.length && !comment) {
             showToast('Добавьте хотя бы одно упражнение или комментарий');
             return;
@@ -8680,7 +8679,7 @@ function bindActualMealsEvents() {
     }
 
     function getCurrentMonthKey() {
-      return getMoscowDateIso().slice(0, 7);
+      return getLocalDateIso().slice(0, 7);
     }
 
     function pruneOldCollegeLessons() {
@@ -8998,7 +8997,7 @@ function bindActualMealsEvents() {
     function bindWeightFormEvents() {
       const form = document.getElementById('addWeightForm');
       const dateInp = document.getElementById('weightDateInput');
-      if (dateInp && !dateInp.value) dateInp.value = getMoscowDateIso();
+      if (dateInp && !dateInp.value) dateInp.value = getLocalDateIso();
       if (form && !form.dataset.boundWeight) {
         form.dataset.boundWeight = '1';
         form.addEventListener('submit', e => {
