@@ -10512,5 +10512,93 @@ if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.l
  });
 })();
 </script>
+ <script>
+(function initScrollAndTabRestore() {
+  const SCROLL_KEY = 'life_cabinet_scroll_y_v1';
+  const TAB_KEY = 'life_cabinet_active_tab_v1';
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    const tab = btn.getAttribute('data-tab');
+    if (tab) {
+      try { localStorage.setItem(TAB_KEY, tab); } catch (_) {}
+    }
+  });
+
+  let saveTimer = null;
+  const saveScroll = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const mainEl = document.querySelector('.main-content, main, .app-main');
+      const payload = {
+        winY: window.scrollY || window.pageYOffset || 0,
+        mainY: mainEl ? mainEl.scrollTop : 0,
+        ts: Date.now(),
+      };
+      try { localStorage.setItem(SCROLL_KEY, JSON.stringify(payload)); } catch (_) {}
+    }, 120);
+  };
+
+  window.addEventListener('scroll', saveScroll, { passive: true });
+  document.addEventListener('scroll', saveScroll, true);
+  window.addEventListener('beforeunload', () => {
+    clearTimeout(saveTimer);
+    const mainEl = document.querySelector('.main-content, main, .app-main');
+    const payload = {
+      winY: window.scrollY || window.pageYOffset || 0,
+      mainY: mainEl ? mainEl.scrollTop : 0,
+      ts: Date.now(),
+    };
+    try { localStorage.setItem(SCROLL_KEY, JSON.stringify(payload)); } catch (_) {}
+  });
+
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+
+  const restore = () => {
+    let savedTab = null;
+    try { savedTab = localStorage.getItem(TAB_KEY); } catch (_) {}
+
+    if (savedTab) {
+      const tabBtn = document.querySelector(`[data-tab="${savedTab}"]`);
+      if (tabBtn && !tabBtn.classList.contains('active')) {
+        tabBtn.click();
+      }
+    }
+
+    let raw = null;
+    try { raw = localStorage.getItem(SCROLL_KEY); } catch (_) {}
+    if (!raw) return;
+
+    let data = null;
+    try { data = JSON.parse(raw); } catch (_) {}
+    if (!data) return;
+
+    const mainEl = document.querySelector('.main-content, main, .app-main');
+    const applyPositions = () => {
+      if (typeof data.winY === 'number') {
+        window.scrollTo(0, data.winY);
+      }
+      if (mainEl && typeof data.mainY === 'number') {
+        mainEl.scrollTop = data.mainY;
+      }
+    };
+
+    requestAnimationFrame(() => {
+      applyPositions();
+      setTimeout(applyPositions, 150);
+      setTimeout(applyPositions, 500);
+    });
+  };
+
+  if (document.readyState === 'complete') {
+    restore();
+  } else {
+    window.addEventListener('load', restore, { once: true });
+  }
+})();
+</script>
 </body>
 </html>
