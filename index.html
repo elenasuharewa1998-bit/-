@@ -10216,7 +10216,12 @@ function bindActualMealsEvents() {
 
  const actions = document.createElement('div');
  actions.style.cssText = 'display:flex; align-items:center; gap:4px; flex-shrink:0;';
-
+  const calBtn = document.createElement('button');
+  calBtn.type = 'button';
+  calBtn.className = 'btn-sage';
+  calBtn.style.cssText = 'padding:3px 8px; font-size:12px; font-weight:800;';
+  calBtn.textContent = '+';
+  calBtn.title = 'Перенести в календарь';
  calBtn.addEventListener('click', ev => {
   ev.stopPropagation();
   const todayIso = typeof getLocalDateIso === 'function' ? getLocalDateIso() : new Date().toISOString().slice(0, 10);
