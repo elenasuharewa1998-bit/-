@@ -10156,11 +10156,13 @@ function renderBalanceWheelSvg(st) {
         const lbl = grid.querySelector(`[data-wheel-val="${sp}"]`);
         if (lbl) lbl.textContent = `${v} / 10`;
         const total = BALANCE_SPHERES.reduce((acc, s) => acc + (Number(st.balanceWheel[s]) || 5), 0);
- if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.length).toFixed(1)} / 10`;
- safeSave();
- });
- });
- }
+if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.length).toFixed(1)} / 10`;
+      safeSave();
+      renderBalanceWheelSvg(st);
+    });
+  });
+  renderBalanceWheelSvg(st);
+}
 
  // 2. Рендер Жизненных целей
  function renderLifeGoals() {
