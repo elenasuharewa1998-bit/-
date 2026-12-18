@@ -11437,6 +11437,233 @@ const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
     if (btn) btn.disabled = false;
   }
 }
+  (function () {
+  if (window.__bonusPatchV3Installed) return;
+  window.__bonusPatchV3Installed = true;
+
+  const BONUS_KEY = 'bonus_awarded_v3';
+  const todayIso = () => new Date().toISOString().slice(0, 10);
+
+  const RULES = {
+    insight: 1,
+    bookAdded: 2,
+    bookFinished: 3,
+    movieWatched: 1,
+    goalCompleted: 5,
+    newHabit: 2,
+    monthHabitDay: 1,
+    foodLog: 1,
+    weightLog: 1,
+    college: 2,
+    sleep8h: 2,
+    sleepBefore23: 2,
+    wakeBefore830: 1,
+    bodyCare: 1,
+    homePets: 1,
+    reflection: 2,
+    doctorLab: 3,
+    contentBlog: 2,
+  };
+
+  function loadAwarded() {
+    try { return JSON.parse(localStorage.getItem(BONUS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveAwarded(map) {
+    try { localStorage.setItem(BONUS_KEY, JSON.stringify(map)); }
+    catch {}
+  }
+
+  function awardOnce(code, pts) {
+    if (!pts || typeof window.addPoints !== 'function') return false;
+    const map = loadAwarded();
+    if (map[code]) return false;
+    map[code] = Date.now();
+    saveAwarded(map);
+    window.addPoints(pts);
+    return true;
+  }
+
+  function parseTimeToMinutes(str) {
+    if (!str || typeof str !== 'string') return null;
+    const m = str.trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = Number(m[1]), min = Number(m[2]);
+    if (h > 23 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function isSleepBefore23(bedtimeStr) {
+    const mins = parseTimeToMinutes(bedtimeStr);
+    if (mins === null) return false;
+    return mins <= 23 * 60 || mins <= 4 * 60;
+  }
+
+  function isWakeBefore830(wakeStr) {
+    const mins = parseTimeToMinutes(wakeStr);
+    if (mins === null) return false;
+    return mins <= 8 * 60 + 30;
+  }
+
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function listSig(arr) {
+    return Array.isArray(arr)
+      ? arr.map((x, i) => hashStr(JSON.stringify(x ?? i)))
+      : [];
+  }
+
+  function collectDoneIds(arr, fallbackPrefix) {
+    const set = new Set();
+    if (!Array.isArray(arr)) return set;
+    arr.forEach((item, i) => {
+      if (!item || typeof item !== 'object') return;
+      const done = Boolean(
+        item.done ||
+        item.completed ||
+        item.finished ||
+        item.watched ||
+        item.status === 'done' ||
+        item.status === 'completed' ||
+        item.status === 'finished' ||
+        item.status === 'watched'
+      );
+      if (done) {
+        const key = item.id ?? item.title ?? item.name ?? `${fallbackPrefix}_${i}`;
+        set.add(String(key));
+      }
+    });
+    return set;
+  }
+
+  function extractSignals(state) {
+    const s = state || {};
+    const iso = todayIso();
+
+    const monthChecks = new Set();
+    const matrix = s.monthlyHabitMatrix || s.monthHabits || [];
+    if (Array.isArray(matrix)) {
+      matrix.forEach((row, idx) => {
+        const rid = row?.id ?? row?.name ?? idx;
+        const checks = row?.checks || {};
+        Object.entries(checks).forEach(([dateKey, val]) => {
+          if (val) monthChecks.add(`${rid}:${dateKey}`);
+        });
+      });
+    }
+
+    const sleepEntry = s.sleepLog?.[iso] || s.sleep?.[iso] || s.sleep || {};
+    const sleepHours = Number(sleepEntry.hours ?? sleepEntry.duration ?? s.sleepHours ?? 0);
+    const bedTime = sleepEntry.bedTime ?? sleepEntry.sleepTime ?? s.bedTime ?? '';
+    const wakeTime = sleepEntry.wakeTime ?? s.wakeTime ?? '';
+
+    const booksArr = s.books || s.booksList || [];
+    const moviesArr = s.movies || s.moviesList || [];
+    const goalsArr = s.goals || s.goalsList || s.goalsBlock || [];
+
+    return {
+      iso,
+      monthChecks,
+      habitsCount: Array.isArray(matrix) ? matrix.length : 0,
+      insights: listSig(s.insights || s.insightsList),
+      books: listSig(booksArr),
+      booksDone: collectDoneIds(booksArr, 'book'),
+      moviesDone: collectDoneIds(moviesArr, 'movie'),
+      goalsDone: collectDoneIds(goalsArr, 'goal'),
+      foodDayPresent: Boolean(s.foodLog?.[iso] || s.nutritionLog?.[iso]),
+      weightDayPresent: Boolean(s.weightLog?.[iso] || s.weight?.[iso]),
+      collegeDayPresent: Boolean(s.collegeLog?.[iso] || s.classesLog?.[iso]),
+      sleep8h: sleepHours > 8,
+      sleepBefore23: isSleepBefore23(bedTime),
+      wakeBefore830: isWakeBefore830(wakeTime),
+      bodyCareSig: hashStr(JSON.stringify(s.careLog?.[iso] || s.bodyCare?.[iso] || '')),
+      homePetsSig: hashStr(JSON.stringify(s.petsLog?.[iso] || s.homeLog?.[iso] || '')),
+      reflectionSig: hashStr(JSON.stringify(s.reflection?.[iso] || s.weeklyReview?.[iso] || '')),
+      doctors: listSig(s.doctorsLog || s.medicalVisits || s.labTests),
+      contentItems: listSig(s.contentPosts || s.blogPosts || s.contentTracker),
+    };
+  }
+
+  function diffNewItems(prevArr, curArr, prefix, pts) {
+    const prevSet = new Set(prevArr || []);
+    curArr.forEach((sig) => {
+      if (!prevSet.has(sig)) awardOnce(`${prefix}:${sig}`, pts);
+    });
+  }
+
+  function diffDoneIds(prevSet, curSet, prefix, pts) {
+    curSet.forEach((id) => {
+      if (!prevSet.has(id)) awardOnce(`${prefix}_done:${id}`, pts);
+    });
+  }
+
+  if (typeof window.saveState === 'function') {
+    const origSaveState = window.saveState;
+    let inSave = false;
+    let prev = extractSignals(window.state);
+
+    window.saveState = function (...args) {
+      if (inSave) return origSaveState.apply(this, args);
+      inSave = true;
+      let result;
+      try {
+        result = origSaveState.apply(this, args);
+        const cur = extractSignals(window.state);
+        const d = cur.iso;
+
+        diffNewItems(prev.insights, cur.insights, 'insight', RULES.insight);
+        diffNewItems(prev.books, cur.books, 'book_add', RULES.bookAdded);
+        diffDoneIds(prev.booksDone, cur.booksDone, 'book', RULES.bookFinished);
+        diffDoneIds(prev.moviesDone, cur.moviesDone, 'movie', RULES.movieWatched);
+        diffDoneIds(prev.goalsDone, cur.goalsDone, 'goal', RULES.goalCompleted);
+        diffNewItems(prev.doctors, cur.doctors, 'doc_lab', RULES.doctorLab);
+        diffNewItems(prev.contentItems, cur.contentItems, 'blog', RULES.contentBlog);
+
+        if (cur.habitsCount > prev.habitsCount) {
+          awardOnce(`new_habit:${cur.habitsCount}`, RULES.newHabit);
+        }
+
+        cur.monthChecks.forEach((key) => {
+          if (!prev.monthChecks.has(key)) {
+            awardOnce(`mhabit:${key}`, RULES.monthHabitDay);
+          }
+        });
+
+        if (cur.foodDayPresent && !prev.foodDayPresent) awardOnce(`food:${d}`, RULES.foodLog);
+        if (cur.weightDayPresent && !prev.weightDayPresent) awardOnce(`weight:${d}`, RULES.weightLog);
+        if (cur.collegeDayPresent && !prev.collegeDayPresent) awardOnce(`college:${d}`, RULES.college);
+
+        if (cur.sleep8h) awardOnce(`sleep_8h:${d}`, RULES.sleep8h);
+        if (cur.sleepBefore23) awardOnce(`sleep_23:${d}`, RULES.sleepBefore23);
+        if (cur.wakeBefore830) awardOnce(`wake_830:${d}`, RULES.wakeBefore830);
+
+        const emptyHash = hashStr('""');
+        if (cur.bodyCareSig !== prev.bodyCareSig && cur.bodyCareSig !== emptyHash) {
+          awardOnce(`care:${d}:${cur.bodyCareSig}`, RULES.bodyCare);
+        }
+        if (cur.homePetsSig !== prev.homePetsSig && cur.homePetsSig !== emptyHash) {
+          awardOnce(`home_pets:${d}:${cur.homePetsSig}`, RULES.homePets);
+        }
+        if (cur.reflectionSig !== prev.reflectionSig && cur.reflectionSig !== emptyHash) {
+          awardOnce(`reflect:${d}:${cur.reflectionSig}`, RULES.reflection);
+        }
+
+        prev = cur;
+      } finally {
+        inSave = false;
+      }
+      return result;
+    };
+  }
+})();
 </script>
 </body>
 </html>
