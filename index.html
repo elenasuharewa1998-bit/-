@@ -4135,9 +4135,13 @@ function getSupabaseHeaders(extra = {}) {
  const leftPct = 6 + ratio * 78;
  document.getElementById('corgiRunnerBox').style.left = `${leftPct}%`;
 
- const goalPct = Math.min(100, Math.round((state.points / Math.max(1, state.goalTargetPoints)) * 100));
- document.getElementById('goalPointsHeadline').textContent = `${state.points} / ${state.goalTargetPoints} баллов`;
- document.getElementById('goalPointsBar').style.width = `${goalPct}%`;
+ const wishList = Array.isArray(state.wishlist) ? state.wishlist : (Array.isArray(state.rewards) ? state.rewards : []);
+const wishSum = wishList.reduce((sum, item) => sum + (Number(item.cost ?? item.points ?? item.price) || 0), 0);
+const dynamicGoal = wishSum > 0 ? wishSum : (state.goalTargetPoints || 100);
+
+const goalPct = Math.min(100, Math.round((state.points / Math.max(1, dynamicGoal)) * 100));
+document.getElementById('goalPointsHeadline').textContent = `${state.points} / ${dynamicGoal} баллов`;
+document.getElementById('goalPointsBar').style.width = `${goalPct}%`;
  }
 
  function renderQuoteBar() {
