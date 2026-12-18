@@ -10217,20 +10217,52 @@ function bindActualMealsEvents() {
  const actions = document.createElement('div');
  actions.style.cssText = 'display:flex; align-items:center; gap:4px; flex-shrink:0;';
 
- const calBtn = document.createElement('button');
- calBtn.type = 'button';
- calBtn.className = 'btn-sage';
- calBtn.style.cssText = 'padding:3px 8px; font-size:12px; font-weight:800;';
- calBtn.textContent = '+';
- calBtn.title = 'Перенести в календарь на сегодня';
  calBtn.addEventListener('click', ev => {
- ev.stopPropagation();
- const todayIso = typeof getLocalDateIso === 'function' ? getLocalDateIso() : new Date().toISOString().slice(0, 10);
- if (typeof schedulePlanEntry === 'function') {
- schedulePlanEntry(todayIso, '', `🐾 ${item.text}`);
- safeSave();
- if (typeof renderTasksViews === 'function') renderTasksViews();
- if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
+  ev.stopPropagation();
+  const todayIso = typeof getLocalDateIso === 'function' ? getLocalDateIso() : new Date().toISOString().slice(0, 10);
+  const cur = (item.plannedDate || todayIso).trim();
+  const iso = prompt('На какую дату запланировать? (ГГГГ-ММ-ДД)', cur);
+  if (!iso) return;
+  const clean = iso.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) { if (typeof showToast === 'function') showToast('Неверный формат даты'); return; }
+
+  item.plannedDate = clean;
+  if (typeof saveState === 'function') saveState();
+
+  // 1) Цели на месяц
+  if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
+  const petTitle = `🐾 ${item.text || ''}`;
+  const existsMonth = state.monthPlans.some(p => p && p.text === petTitle && p.date === clean);
+  if (!existsMonth) {
+    state.monthPlans.push({
+      id: 'mp_pet_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+      date: clean,
+      text: petTitle,
+      done: false,
+      linkedPetId: item.id
+    });
+  }
+
+  // 2) Если дата — сегодня, задачи на день
+  if (clean === todayIso) {
+    if (!Array.isArray(state.todayTasks)) state.todayTasks = [];
+    const existsToday = state.todayTasks.some(t => t && t.title === petTitle && t.linkedPetId === item.id);
+    if (!existsToday) {
+      state.todayTasks.push({
+        id: 't_pet_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
+        title: petTitle,
+        done: false,
+        linkedPetId: item.id
+      });
+    }
+  }
+
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderTasksViews === 'function') renderTasksViews();
+  if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
+  if (typeof renderMiniPetTasks === 'function') renderMiniPetTasks();
+  if (typeof showToast === 'function') showToast(`Запланировано на ${clean}`);
+});
  if (typeof showToast === 'function') showToast('Добавлено в календарь и на сегодня');
  }
  });
