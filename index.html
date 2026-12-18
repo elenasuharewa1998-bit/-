@@ -10233,51 +10233,17 @@ function bindActualMealsEvents() {
   calBtn.title = 'Перенести в календарь';
  calBtn.addEventListener('click', ev => {
   ev.stopPropagation();
+  const panel = document.getElementById('miniPetDatePanel');
+  const inp = document.getElementById('miniPetDateInput');
+  const lbl = document.getElementById('miniPetDateTaskLabel');
+  if (!panel || !inp) return;
   const todayIso = typeof getLocalDateIso === 'function' ? getLocalDateIso() : new Date().toISOString().slice(0, 10);
-  const cur = (item.plannedDate || todayIso).trim();
-  const iso = prompt('На какую дату запланировать? (ГГГГ-ММ-ДД)', cur);
-  if (!iso) return;
-  const clean = iso.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) { if (typeof showToast === 'function') showToast('Неверный формат даты'); return; }
-
-  item.plannedDate = clean;
-  if (typeof saveState === 'function') saveState();
-
-  // 1) Цели на месяц
-  if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
-  const petTitle = `🐾 ${item.text || ''}`;
-  const existsMonth = state.monthPlans.some(p => p && p.text === petTitle && p.date === clean);
-  if (!existsMonth) {
-    state.monthPlans.push({
-      id: 'mp_pet_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
-      date: clean,
-      text: petTitle,
-      done: false,
-      linkedPetId: item.id
-    });
-  }
-
-  // 2) Если дата — сегодня, задачи на день
-  if (clean === todayIso) {
-    if (!Array.isArray(state.todayTasks)) state.todayTasks = [];
-    const existsToday = state.todayTasks.some(t => t && t.title === petTitle && t.linkedPetId === item.id);
-    if (!existsToday) {
-      state.todayTasks.push({
-        id: 't_pet_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5),
-        title: petTitle,
-        done: false,
-        linkedPetId: item.id
-      });
-    }
-  }
-
-  if (typeof saveState === 'function') saveState();
-  if (typeof renderTasksViews === 'function') renderTasksViews();
-  if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
-  if (typeof renderMiniPetTasks === 'function') renderMiniPetTasks();
-  if (typeof showToast === 'function') showToast(`Запланировано на ${clean}`);
+  inp.value = (item.plannedDate || todayIso).trim();
+  if (lbl) lbl.textContent = `Задача: ${item.text || ''}`;
+  panel.dataset.petId = item.id;
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
-
   
  const delBtn = document.createElement('button');
  delBtn.type = 'button';
