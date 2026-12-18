@@ -11302,30 +11302,6 @@ function getSupabaseAuthSession() {
   });
 })();
 </script>
- <script>
-(function stretchSidebar() {
-  function apply() {
-    // Находим левую колонку по блоку «Supabase Cloud»
-    const cloudEl = Array.from(document.querySelectorAll('div, section, aside')).find(
-      (el) => /supabase cloud/i.test(el.textContent || '') && el.textContent.length < 300
-    );
-    if (!cloudEl) return;
-
-    // Поднимаемся к контейнеру всего левого меню
-    const sidebar =
-      cloudEl.closest('aside, nav, .sidebar, .left-panel, .menu-panel') ||
-      cloudEl.parentElement?.parentElement;
-    if (!sidebar) return;
-
-    sidebar.style.minHeight = '100vh'; // тянет колонку минимум на всю высоту экрана
-    sidebar.style.display = 'flex';
-    sidebar.style.flexDirection = 'column';
-  }
-
-  window.addEventListener('load', () => setTimeout(apply, 400));
-  document.addEventListener('click', () => setTimeout(apply, 200));
-})();
-</script>
 </body>
 </html>
 </body>
