@@ -10802,5 +10802,227 @@ if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.l
   });
 })();
 </script>
+ <script>
+(function initLifeHistoryAndDiff() {
+  const HISTORY_KEY = 'life_cabinet_history_v1';
+  const MAX_SNAPSHOTS = 30;
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveHistory(arr) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(-MAX_SNAPSHOTS)));
+    } catch (_) {}
+  }
+
+  // Делаем лёгкий слепок без тяжёлых строк, чтобы не забивать память
+  function buildCompactSnapshot() {
+    const base =
+      typeof window.collectLifeSnapshot === 'function'
+        ? window.collectLifeSnapshot()
+        : { collectedAt: new Date().toISOString() };
+
+    const wheel = base.balanceWheelDom || base.balanceWheel || {};
+    const goalsCount = base.stateSummary?.goalsCount ?? null;
+    const tasksCount = base.stateSummary?.tasksCount ?? null;
+    const petsCount = base.stateSummary?.petsCount ?? null;
+
+    // Вытаскиваем короткие заголовки/темы из инсайтов и целей, чтобы ИИ видел "исходя из чего"
+    const sectionsBrief = (base.sections || []).map((s) => ({
+      title: s.title,
+      text: (s.text || '').slice(0, 400),
+    }));
+
+    return {
+      date: new Date().toISOString().slice(0, 10), // YYYY-MM-DD
+      ts: Date.now(),
+      balanceWheel: wheel,
+      counts: { goalsCount, tasksCount, petsCount },
+      sectionsBrief,
+    };
+  }
+
+  // Считаем разницу между прошлым и текущим снимком
+  function computeDiff(prev, curr) {
+    if (!prev) {
+      return {
+        hasPrevious: false,
+        message: 'Это первый снимок в истории. Начиная со следующего дня/запуска здесь появится сравнение «было → стало».',
+      };
+    }
+
+    const wheelDiff = [];
+    const allSpheres = new Set([
+      ...Object.keys(prev.balanceWheel || {}),
+      ...Object.keys(curr.balanceWheel || {}),
+    ]);
+
+    allSpheres.forEach((sp) => {
+      const oldVal = Number(prev.balanceWheel?.[sp]);
+      const newVal = Number(curr.balanceWheel?.[sp]);
+      if (!Number.isFinite(oldVal) || !Number.isFinite(newVal)) return;
+      const delta = +(newVal - oldVal).toFixed(1);
+      if (delta !== 0) {
+        wheelDiff.push({ sphere: sp, was: oldVal, now: newVal, delta });
+      }
+    });
+
+    return {
+      hasPrevious: true,
+      fromDate: prev.date,
+      toDate: curr.date,
+      wheelChanges: wheelDiff,
+      countsChange: {
+        goals:
+          prev.counts?.goalsCount != null && curr.counts?.goalsCount != null
+            ? curr.counts.goalsCount - prev.counts.goalsCount
+            : null,
+        tasks:
+          prev.counts?.tasksCount != null && curr.counts?.tasksCount != null
+            ? curr.counts.tasksCount - prev.counts.tasksCount
+            : null,
+      },
+    };
+  }
+
+  // Сохраняем снимок: если за сегодня уже есть — обновляем его, иначе добавляем новый
+  function recordSnapshot() {
+    const history = loadHistory();
+    const curr = buildCompactSnapshot();
+    const last = history[history.length - 1];
+
+    if (last && last.date === curr.date) {
+      history[history.length - 1] = curr;
+    } else {
+      history.push(curr);
+    }
+    saveHistory(history);
+
+    // Для сравнения берём предыдущий день (если он есть)
+    const prev = history.length >= 2 ? history[history.length - 2] : null;
+    return { prev, curr, diff: computeDiff(prev, curr), totalSnapshots: history.length };
+  }
+
+  function buildComparisonPrompt(prev, curr, diff) {
+    const lines = [];
+    lines.push('=== ЗАДАЧА ДЛЯ ИИ: АНАЛИЗ ДИНАМИКИ «БЫЛО → СТАЛО» ===');
+    lines.push(
+      'Сравни два состояния моей жизни ниже. Покажи: 1) что изменилось и в какую сторону (рост/просадка); 2) исходя из каких целей, задач и инсайтов это произошло; 3) какие скрытые связи между сферами ты видишь; 4) 3 конкретных микро-шага на следующую неделю.'
+    );
+    lines.push('');
+
+    if (!diff.hasPrevious) {
+      lines.push(diff.message);
+    } else {
+      lines.push(`Период сравнения: ${diff.fromDate} → ${diff.toDate}`);
+      if (diff.wheelChanges.length) {
+        lines.push('Изменения по колесу баланса:');
+        diff.wheelChanges.forEach((c) => {
+          const sign = c.delta > 0 ? '+' : '';
+          lines.push(`- ${c.sphere}: ${c.was} → ${c.now} (${sign}${c.delta})`);
+        });
+      } else {
+        lines.push('Изменения по колесу баланса: без изменений.');
+      }
+      if (diff.countsChange.goals !== null || diff.countsChange.tasks !== null) {
+        lines.push(
+          `Изменения по счётчикам: цели (${diff.countsChange.goals ?? 0}), задачи (${diff.countsChange.tasks ?? 0}).`
+        );
+      }
+    }
+
+    lines.push('');
+    lines.push('--- ТЕКУЩЕЕ СОСТОЯНИЕ ---');
+    lines.push(JSON.stringify(curr, null, 2).slice(0, 4500));
+
+    if (prev) {
+      lines.push('');
+      lines.push('--- ПРОШЛОЕ СОСТОЯНИЕ ---');
+      lines.push(JSON.stringify(prev, null, 2).slice(0, 3500));
+    }
+
+    return lines.join('\n');
+  }
+
+  // Добавляем кнопку «Сравнить было → стало (для ИИ)» рядом с блоком анализа
+  function attachCompareButton() {
+    const container =
+      document.getElementById('lifeAnalysisResult') ||
+      document.getElementById('lifeAiAnalysis') ||
+      document.getElementById('aiLifeAnalysisBox') ||
+      document.getElementById('lifeAnalysisCard') ||
+      Array.from(document.querySelectorAll('.card, section')).find((el) =>
+        /анализ жизни/i.test(el.querySelector('.card-title, h2, h3')?.textContent || '')
+      );
+
+    if (!container || container.querySelector('#compareLifeHistoryBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'compareLifeHistoryBtn';
+    btn.className = 'btn-soft';
+    btn.style.marginTop = '8px';
+    btn.style.marginLeft = '8px';
+    btn.textContent = 'Сравнить «было → стало» (для ИИ)';
+
+    btn.addEventListener('click', async () => {
+      const { prev, curr, diff, totalSnapshots } = recordSnapshot();
+      const promptText = buildComparisonPrompt(prev, curr, diff);
+
+      let out = container.querySelector('#lifeHistoryDiffOutput');
+      if (!out) {
+        out = document.createElement('div');
+        out.id = 'lifeHistoryDiffOutput';
+        out.style.cssText =
+          'margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.8);border:1px solid rgba(0,0,0,0.08);font-size:13px;line-height:1.45;white-space:pre-wrap;';
+        container.appendChild(out);
+      }
+
+      const header = diff.hasPrevious
+        ? `Сохранено снимков: ${totalSnapshots}. Сравнение: ${diff.fromDate} → ${diff.toDate}\n`
+        : `Сохранено снимков: ${totalSnapshots}. ${diff.message}\n`;
+
+      const changesText =
+        diff.hasPrevious && diff.wheelChanges.length
+          ? diff.wheelChanges
+              .map((c) => `• ${c.sphere}: ${c.was} → ${c.now} (${c.delta > 0 ? '+' : ''}${c.delta})`)
+              .join('\n')
+          : '• По колесу баланса пока без изменений.';
+
+      out.textContent = `${header}${changesText}\n\nПромпт для ИИ скопирован в буфер обмена — просто вставь в чат!`;
+
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch (_) {}
+    });
+
+    container.appendChild(btn);
+  }
+
+  // Автоматически фиксируем сегодняшний снимок при открытии кабинета
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      recordSnapshot();
+      attachCompareButton();
+    }, 800);
+  });
+
+  // На случай если вкладка «Анализ жизни» рендерится позже
+  document.addEventListener('click', () => {
+    setTimeout(attachCompareButton, 300);
+  });
+
+  window.recordLifeSnapshot = recordSnapshot;
+  window.getLifeHistory = loadHistory;
+})();
+</script>
 </body>
 </html>
