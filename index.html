@@ -10284,6 +10284,53 @@ function bindActualMealsEvents() {
  renderMiniPetTasks();
  });
  }
+    const datePanel = document.getElementById('miniPetDatePanel');
+  const dateSaveBtn = document.getElementById('miniPetDateSaveBtn');
+  const dateCancelBtn = document.getElementById('miniPetDateCancelBtn');
+  const dateInput = document.getElementById('miniPetDateInput');
+
+  if (dateSaveBtn && !dateSaveBtn.dataset.boundPetDate) {
+    dateSaveBtn.dataset.boundPetDate = '1';
+    dateSaveBtn.addEventListener('click', () => {
+      const panel = document.getElementById('miniPetDatePanel');
+      const inp = document.getElementById('miniPetDateInput');
+      if (!panel || !inp) return;
+      const petId = panel.dataset.petId;
+      if (!petId) return;
+      const clean = (inp.value || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) { if (typeof showToast === 'function') showToast('Неверный формат даты'); return; }
+      const st = getSafeState();
+      if (!st) return;
+      const item = st.petCareTasks.find(x => x.id === petId);
+      if (!item) return;
+      item.plannedDate = clean;
+      if (!Array.isArray(st.monthPlans)) st.monthPlans = [];
+      const petTitle = `🐾 ${item.text || ''}`;
+      const existsMonth = st.monthPlans.some(p => p && p.text === petTitle && p.date === clean);
+      if (!existsMonth) st.monthPlans.push({ id: 'mp_pet_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5), date: clean, text: petTitle, done: false, linkedPetId: item.id });
+      const todayIso = typeof getLocalDateIso === 'function' ? getLocalDateIso() : new Date().toISOString().slice(0, 10);
+      if (clean === todayIso) {
+        if (!Array.isArray(st.todayTasks)) st.todayTasks = [];
+        const existsToday = st.todayTasks.some(t => t && t.title === petTitle && t.linkedPetId === item.id);
+        if (!existsToday) st.todayTasks.push({ id: 't_pet_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5), title: petTitle, done: false, linkedPetId: item.id });
+      }
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderTasksViews === 'function') renderTasksViews();
+      if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
+      if (typeof renderMiniPetTasks === 'function') renderMiniPetTasks();
+      if (typeof showToast === 'function') showToast(`Запланировано на ${clean}`);
+      panel.style.display = 'none';
+      panel.dataset.petId = '';
+    });
+  }
+
+  if (dateCancelBtn && !dateCancelBtn.dataset.boundPetDate) {
+    dateCancelBtn.dataset.boundPetDate = '1';
+    dateCancelBtn.addEventListener('click', () => {
+      const panel = document.getElementById('miniPetDatePanel');
+      if (panel) { panel.style.display = 'none'; panel.dataset.petId = ''; }
+    });
+  }
  }
 
  // Инициализация улучшений
