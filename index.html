@@ -9,6 +9,64 @@
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+ /* Главное дело дня: не даём полю сжимать чекбокс и вылезать за рамки */
+.main-focus-banner,
+.main-focus-banner > div,
+#mainPriorityInput {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.main-focus-banner > div > div:last-child {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#mainPriorityInput {
+  width: 100% !important;
+}
+
+/* Строка добавления дел под календарем: аккуратный перенос вместо наезда */
+.day-events-add,
+.calendar-event-form,
+[class*="day-event"] form,
+[class*="day-event"] .row,
+[id*="dayEvent"] form,
+[id*="dayEvent"] > div {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+.day-events-add input[type="time"],
+.calendar-event-form input[type="time"],
+[class*="day-event"] input[type="time"],
+[id*="dayEvent"] input[type="time"] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 84px !important;
+}
+
+.day-events-add input[type="text"],
+.calendar-event-form input[type="text"],
+[class*="day-event"] input[type="text"],
+[id*="dayEvent"] input[type="text"] {
+  flex: 1 1 200px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  box-sizing: border-box !important;
+}
+
+.day-events-add button,
+.calendar-event-form button,
+[class*="day-event"] button,
+[id*="dayEvent"] button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
  <style>
  /* ==================== BOTANICAL & COZY DESIGN TOKENS ==================== */
   :root {
