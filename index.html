@@ -6855,9 +6855,6 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
  const data = await resp.json();
  const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || 'Ответ получен, но текст пуст.';
  outEl.innerHTML = `<div style="white-space: pre-line; line-height: 1.5; color: var(--brown);">${esc(text)}</div>`;
- const data = await resp.json();
-const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || 'Ответ получен, но текст пуст.';
-outEl.innerHTML = `<div style="white-space: pre-line; line-height: 1.5; color: var(--brown);">${esc(text)}</div>`;
 if (data?.candidates?.[0]?.content?.parts?.length && text !== 'Ответ получен, но текст пуст.') {
   saveGeminiAnalysis(text);
 }
@@ -11181,7 +11178,14 @@ if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.l
     errBox.textContent = '';
     overlay.style.display = 'none';
   }
-
+function getSupabaseAuthSession() {
+  try {
+    const raw = localStorage.getItem('life_cabinet_supabase_session');
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
   const existing = getSupabaseAuthSession();
   if (!existing?.access_token) {
     showAuth();
