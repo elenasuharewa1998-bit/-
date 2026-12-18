@@ -2941,7 +2941,12 @@
     </div>
     <span class="pill sage" id="balanceWheelAvgPill">Среднее: 5.0 / 10</span>
    </div>
-   <div id="balanceWheelGrid" class="grid-2" style="gap: 12px;"></div>
+   <div class="balance-wheel-layout" style="display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:16px;align-items:center;">
+    <div style="display:flex;justify-content:center;align-items:center;">
+      <svg id="balanceWheelSvg" viewBox="0 0 360 360" role="img" aria-label="Колесо баланса" style="width:100%;max-width:330px;height:auto;overflow:visible;"></svg>
+    </div>
+    <div id="balanceWheelGrid" class="grid-2" style="gap: 12px;"></div>
+  </div>
   </div>
 
   <div class="card" id="lifeGoalsCard" style="margin-top: 0;">
