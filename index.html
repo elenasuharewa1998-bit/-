@@ -11310,6 +11310,56 @@ function getSupabaseAuthSession() {
       min-height: 100vh;
     }
   }
+  @media (max-width: 600px) {
+  .card, .section, .block, form, .row, .form-row, .input-row {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  input, select, textarea, button {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    -webkit-appearance: none;
+  }
+
+  /* Строка с датой/весом и кнопкой «+ Добавить» */
+  .weight-row, .add-row, .entry-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .weight-row > button, .add-row > button {
+    flex: 1 1 100%;
+  }
+
+  /* Колесо баланса: не ломать «/ 10» */
+  .wheel-item, .balance-row, .sphere-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wheel-value, .score-label {
+    white-space: nowrap;
+  }
+
+  /* Нижняя навигация: компактные подписи */
+  .bottom-nav, nav.bottom, .tab-bar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
 </style>
  <script>
 const VAPID_PUBLIC_KEY = 'BFl7FhLPnCxNKxH3l4F_-VutT2VSVWrnZBeO5JM08DBs4eXe0Of8zSITlcjEOmpFIIXmXG-wJ5CzPU9VsNy4FZA';
