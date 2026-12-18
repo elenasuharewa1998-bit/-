@@ -6855,6 +6855,12 @@ const mealSummary = `Текущий план на день: Завтрак: ${mp
  const data = await resp.json();
  const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || 'Ответ получен, но текст пуст.';
  outEl.innerHTML = `<div style="white-space: pre-line; line-height: 1.5; color: var(--brown);">${esc(text)}</div>`;
+ const data = await resp.json();
+const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || 'Ответ получен, но текст пуст.';
+outEl.innerHTML = `<div style="white-space: pre-line; line-height: 1.5; color: var(--brown);">${esc(text)}</div>`;
+if (data?.candidates?.[0]?.content?.parts?.length && text !== 'Ответ получен, но текст пуст.') {
+  saveGeminiAnalysis(text);
+}
  } catch (err) {
  outEl.innerHTML = `<div style="color: var(--burgundy); font-weight: 700;">Не удалось выполнить запрос к Google Gemini (${esc(err.message || 'ошибка сети')}). Проверьте ключ и доступ к сети.</div>`;
  }
@@ -11214,5 +11220,78 @@ if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.l
   });
 })();
 </script>
+ <div id="geminiSavedBlock" style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border, #dfe5dc); background: var(--surface, #f7f9f6);">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+    <strong style="font-size:13px;">Сохранённый разбор Gemini</strong>
+    <button type="button" id="geminiClearSavedBtn" style="font-size:12px; padding:4px 8px; cursor:pointer;">Очистить</button>
+  </div>
+  <div id="geminiSavedMeta" style="font-size:12px; color:#6b7280; margin-bottom:6px;">Пока пусто</div>
+  <div id="geminiSavedText" style="white-space: pre-line; line-height: 1.5; font-size: 14px;"></div>
+</div>
+ const GEMINI_SAVED_KEY = 'life_cabinet_gemini_analysis_v1';
+
+function readSavedGeminiAnalysis() {
+  if (typeof state === 'object' && state?.geminiAnalysis?.text) {
+    return state.geminiAnalysis;
+  }
+  try {
+    const raw = localStorage.getItem(GEMINI_SAVED_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function renderGeminiSavedBlock() {
+  const textEl = document.getElementById('geminiSavedText');
+  const metaEl = document.getElementById('geminiSavedMeta');
+  if (!textEl || !metaEl) return;
+
+  const saved = readSavedGeminiAnalysis();
+  if (!saved?.text) {
+    metaEl.textContent = 'Сохранённого разбора пока нет.';
+    textEl.textContent = '';
+    return;
+  }
+
+  const dt = saved.updatedAt
+    ? new Date(saved.updatedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : '';
+  metaEl.textContent = dt ? `Обновлено: ${dt}` : 'Сохранено';
+  textEl.textContent = saved.text;
+}
+
+function saveGeminiAnalysis(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+
+  const payload = { text: clean, updatedAt: new Date().toISOString() };
+  try {
+    localStorage.setItem(GEMINI_SAVED_KEY, JSON.stringify(payload));
+  } catch (_) {}
+
+  if (typeof state === 'object' && state !== null) {
+    state.geminiAnalysis = payload;
+    state.lastModified = Date.now();
+    if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+  }
+  renderGeminiSavedBlock();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderGeminiSavedBlock();
+  const clearBtn = document.getElementById('geminiClearSavedBtn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(GEMINI_SAVED_KEY); } catch (_) {}
+      if (typeof state === 'object' && state !== null) {
+        delete state.geminiAnalysis;
+        state.lastModified = Date.now();
+        if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+      }
+      renderGeminiSavedBlock();
+    });
+  }
+});
 </body>
 </html>
