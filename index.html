@@ -3884,14 +3884,25 @@ function loadState() {
  return dateObj.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
  }
 
- function getSupabaseHeaders(extra = {}) {
- return {
- apikey: cloudConfig.apiKey,
- Authorization: `Bearer ${cloudConfig.apiKey}`,
- 'Content-Type': 'application/json',
- ...extra
- };
- }
+ function getSupabaseAuthSession() {
+  try {
+    const raw = localStorage.getItem('life_cabinet_supabase_session');
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function getSupabaseHeaders(extra = {}) {
+  const session = getSupabaseAuthSession();
+  const bearerToken = session?.access_token || cloudConfig.apiKey;
+  return {
+    apikey: cloudConfig.apiKey,
+    Authorization: `Bearer ${bearerToken}`,
+    'Content-Type': 'application/json',
+    ...extra,
+  };
+}
 
  let queuedCloudAction = null;
 
