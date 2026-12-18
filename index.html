@@ -10033,7 +10033,89 @@ function bindActualMealsEvents() {
       }
     };
   }
+function renderBalanceWheelSvg(st) {
+  const svg = document.getElementById('balanceWheelSvg');
+  if (!svg || !st || !st.balanceWheel || !Array.isArray(BALANCE_SPHERES)) return;
 
+  const size = 360;
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxR = 116;
+  const levels = 10;
+  const count = BALANCE_SPHERES.length;
+  const step = (Math.PI * 2) / count;
+  const startAngle = -Math.PI / 2;
+
+  const polar = (r, angle) => ({
+    x: cx + r * Math.cos(angle),
+    y: cy + r * Math.sin(angle),
+  });
+
+  const sectorPath = (r, a0, a1) => {
+    if (r <= 0) return '';
+    const p0 = polar(r, a0);
+    const p1 = polar(r, a1);
+    const largeArc = a1 - a0 > Math.PI ? 1 : 0;
+    return [
+      `M ${cx.toFixed(2)} ${cy.toFixed(2)}`,
+      `L ${p0.x.toFixed(2)} ${p0.y.toFixed(2)}`,
+      `A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${largeArc} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+      'Z',
+    ].join(' ');
+  };
+
+  const parts = [];
+
+  for (let lvl = 2; lvl <= levels; lvl += 2) {
+    const r = (lvl / levels) * maxR;
+    parts.push(
+      `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="${lvl === levels ? 'none' : '3 3'}" />`
+    );
+  }
+
+  BALANCE_SPHERES.forEach((sphere, idx) => {
+    const a0 = startAngle + idx * step;
+    const a1 = a0 + step;
+    const mid = (a0 + a1) / 2;
+    const val = Math.max(1, Math.min(levels, Number(st.balanceWheel[sphere]) || 5));
+    const r = (val / levels) * maxR;
+
+    parts.push(
+      `<path d="${sectorPath(maxR, a0, a1)}" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" />`
+    );
+
+    const hue = Math.round((idx / count) * 360);
+    parts.push(
+      `<path class="balance-wheel-sector" data-sphere="${sphere}" d="${sectorPath(r, a0, a1)}" fill="hsla(${hue}, 36%, 50%, 0.55)" stroke="hsla(${hue}, 36%, 32%, 0.85)" stroke-width="1.2" style="cursor:pointer;"><title>${sphere}: ${val}/10</title></path>`
+    );
+
+    const edge = polar(maxR, a0);
+    parts.push(
+      `<line x1="${cx}" y1="${cy}" x2="${edge.x.toFixed(1)}" y2="${edge.y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.18" />`
+    );
+
+    const labelPos = polar(maxR + 26, mid);
+    const anchor =
+      Math.cos(mid) > 0.25 ? 'start' : Math.cos(mid) < -0.25 ? 'end' : 'middle';
+    parts.push(
+      `<text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="central" font-size="11" fill="currentColor">${sphere}</text>`
+    );
+  });
+
+  svg.innerHTML = parts.join('');
+
+  svg.querySelectorAll('.balance-wheel-sector').forEach((el) => {
+    el.addEventListener('click', () => {
+      const sphere = el.getAttribute('data-sphere');
+      const curState = getSafeState();
+      if (!sphere || !curState || !curState.balanceWheel) return;
+      const curVal = Math.max(1, Math.min(10, Number(curState.balanceWheel[sphere]) || 5));
+      curState.balanceWheel[sphere] = curVal >= 10 ? 1 : curVal + 1;
+      if (typeof saveState === 'function') saveState(curState);
+      renderBalanceWheel();
+    });
+  });
+}
   // 1. Рендер Колеса баланса
   function renderBalanceWheel() {
     const st = getSafeState();
