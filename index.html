@@ -10600,5 +10600,207 @@ if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.l
   }
 })();
 </script>
+ <script>
+(function initFullLifeAiAnalysis() {
+  const MAX_TEXT_PER_SECTION = 1200;
+
+  function collectLifeSnapshot() {
+    const snapshot = {
+      collectedAt: new Date().toISOString(),
+      activeTab:
+        document.querySelector('[data-tab].active')?.getAttribute('data-tab') ||
+        localStorage.getItem('life_cabinet_active_tab_v1') ||
+        null,
+      balanceWheel: null,
+      stateKeys: {},
+      sections: [],
+    };
+
+    // 1. Колесо баланса (из state, если доступен, и из DOM-ползунков)
+    try {
+      if (typeof getSafeState === 'function') {
+        const st = getSafeState();
+        if (st && typeof st === 'object') {
+          snapshot.balanceWheel = st.balanceWheel || null;
+          snapshot.stateSummary = {
+            goalsCount: Array.isArray(st.lifeGoals) ? st.lifeGoals.length : undefined,
+            petsCount: Array.isArray(st.pets) ? st.pets.length : undefined,
+            tasksCount: Array.isArray(st.tasks) ? st.tasks.length : undefined,
+          };
+        }
+      }
+    } catch (_) {}
+
+    const domWheel = {};
+    document.querySelectorAll('#balanceWheelGrid [data-wheel-sphere]').forEach((inp) => {
+      domWheel[inp.dataset.wheelSphere] = Number(inp.value);
+    });
+    if (Object.keys(domWheel).length) {
+      snapshot.balanceWheelDom = domWheel;
+    }
+
+    // 2. Сводка всех основных секций и карточек на странице
+    document.querySelectorAll('section, .view-section, .card').forEach((el) => {
+      if (el.closest('#balanceWheelGrid')) return;
+      const title =
+        el.querySelector('.card-title, h1, h2, h3')?.textContent?.trim() ||
+        el.id ||
+        null;
+      const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!text || text.length < 15) return;
+      // Избегаем дублей, если карточка уже учтена внутри секции
+      const isDuplicate = snapshot.sections.some(
+        (s) => s.title === title && s.text.slice(0, 120) === text.slice(0, 120)
+      );
+      if (isDuplicate) return;
+      snapshot.sections.push({
+        id: el.id || null,
+        title,
+        text: text.slice(0, MAX_TEXT_PER_SECTION),
+      });
+    });
+
+    // 3. Резервный срез ключей localStorage (без длинных строк/токенов)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || /token|key|auth|secret/i.test(k)) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        snapshot.stateKeys[k] = raw.length > 2000 ? raw.slice(0, 2000) + '…' : raw;
+      }
+    } catch (_) {}
+
+    return snapshot;
+  }
+
+  function buildLocalHeuristicAnalysis(snap) {
+    const wheel = snap.balanceWheelDom || snap.balanceWheel || {};
+    const entries = Object.entries(wheel)
+      .map(([k, v]) => [k, Number(v)])
+      .filter(([, v]) => Number.isFinite(v));
+
+    const lines = ['### Экспресс-сводка по всем блокам'];
+
+    if (entries.length) {
+      const avg = entries.reduce((acc, [, v]) => acc + v, 0) / entries.length;
+      const sorted = [...entries].sort((a, b) => a[1] - b[1]);
+      const lowest = sorted.slice(0, 2).map(([k, v]) => `${k} (${v}/10)`).join(', ');
+      const highest = sorted.slice(-2).reverse().map(([k, v]) => `${k} (${v}/10)`).join(', ');
+      lines.push(`- **Колесо баланса:** среднее ${avg.toFixed(1)} / 10. Точки роста: ${lowest}. Опоры: ${highest}.`);
+    }
+
+    lines.push(`- **Охвачено блоков на странице:** ${snap.sections.length}.`);
+    const titles = snap.sections
+      .map((s) => s.title)
+      .filter(Boolean)
+      .slice(0, 12);
+    if (titles.length) {
+      lines.push(`- **Разделы в контексте:** ${titles.join(', ')}.`);
+    }
+
+    lines.push('');
+    lines.push('### Готовый промпт для глубокого ИИ-разбора');
+    lines.push('```text');
+    lines.push(
+      'Проанализируй моё колесо баланса и все блоки кабинета ниже: найди перекосы, скрытые связи между сферами, риски выгорания и предложи 3 конкретных микро-шага на неделю.'
+    );
+    lines.push(JSON.stringify(snap, null, 2).slice(0, 6000));
+    lines.push('```');
+    return lines.join('\n');
+  }
+
+  function findLifeAnalysisContainer() {
+    const byId = [
+      'lifeAnalysisResult',
+      'lifeAiAnalysis',
+      'aiLifeAnalysisBox',
+      'lifeAnalysisCard',
+    ]
+      .map((id) => document.getElementById(id))
+      .find(Boolean);
+    if (byId) return byId;
+
+    const match = Array.from(document.querySelectorAll('.card, section, div')).find((el) =>
+      /анализ жизни/i.test(el.querySelector('.card-title, h2, h3')?.textContent || '')
+    );
+    return match || null;
+  }
+
+  function renderAnalysisOutput(container, markdownText, rawSnapshot) {
+    let box = container.querySelector('#fullLifeAiOutput');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'fullLifeAiOutput';
+      box.style.cssText =
+        'margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.75);border:1px solid rgba(0,0,0,0.08);font-size:13px;line-height:1.5;white-space:pre-wrap;';
+      container.appendChild(box);
+    }
+
+    box.textContent = markdownText;
+
+    let copyBtn = container.querySelector('#copyFullLifePromptBtn');
+    if (!copyBtn) {
+      copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.id = 'copyFullLifePromptBtn';
+      copyBtn.className = 'btn-soft';
+      copyBtn.style.marginTop = '8px';
+      copyBtn.textContent = 'Скопировать полный контекст для ИИ';
+      copyBtn.addEventListener('click', async () => {
+        const payload = JSON.stringify(rawSnapshot, null, 2);
+        try {
+          await navigator.clipboard.writeText(payload);
+          copyBtn.textContent = 'Скопировано!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Скопировать полный контекст для ИИ';
+          }, 1800);
+        } catch (_) {}
+      });
+      container.appendChild(copyBtn);
+    }
+  }
+
+  async function runFullLifeAnalysis() {
+    const snap = collectLifeSnapshot();
+    window.__lastLifeAiSnapshot = snap;
+
+    const container = findLifeAnalysisContainer();
+    if (!container) return;
+
+    // Если в приложении уже есть глобальная функция анализа — пробуем передать ей снапшот
+    const existingFn = [
+      window.runLifeAiAnalysis,
+      window.analyzeLifeWithAi,
+      window.generateLifeAnalysis,
+    ].find((fn) => typeof fn === 'function');
+
+    if (existingFn) {
+      try {
+        const res = await existingFn(snap);
+        if (typeof res === 'string' && res.trim()) {
+          renderAnalysisOutput(container, res, snap);
+          return;
+        }
+      } catch (_) {}
+    }
+
+    renderAnalysisOutput(container, buildLocalHeuristicAnalysis(snap), snap);
+  }
+
+  window.collectLifeSnapshot = collectLifeSnapshot;
+  window.runFullLifeAnalysis = runFullLifeAnalysis;
+
+  // Перехватываем клики по кнопкам «Анализ жизни» / AI-анализа, не ломая старую логику
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, [role="button"]');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+    if (/анализ жизни|анализировать.*ии|ai.*анализ/i.test(label)) {
+      setTimeout(runFullLifeAnalysis, 250);
+    }
+  });
+})();
+</script>
 </body>
 </html>
