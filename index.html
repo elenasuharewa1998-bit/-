@@ -906,7 +906,19 @@
  margin-bottom: 7px;
  font-size: 13px;
  }
-
+    .task-item-row {
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .task-item-row > * {
+      min-width: 0;
+    }
+    .task-item-row .task-label {
+      flex: 1 1 140px;
+      min-width: 0;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
  .task-item-row.completed .task-label {
  text-decoration: line-through;
  color: var(--brown-muted);
