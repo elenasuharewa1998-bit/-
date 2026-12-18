@@ -1613,7 +1613,8 @@
  <span class="sync-status-pill" id="syncStatusPill" title="Статус облачной синхронизации">☁️ Проверка...</span>
  <button type="button" class="btn-ghost-sm" id="manualSyncNowBtn" title="Синхронизировать с облаком сейчас">↻ Синхронизировать</button>
  <button type="button" class="btn-ghost-sm" id="openCloudModalBtn" title="Настройки Supabase и JSON">⚙ Облако</button>
- <div class="points-pill" title="Баллы за задачи и закрытие дня">
+ <button type="button" class="btn-ghost-sm" id="pushToggleBtn" onclick="enablePushNotifications()" title="Включить фоновые уведомления">🔔 Уведомления</button>
+  <div class="points-pill" title="Баллы за задачи и закрытие дня">
  <span>🐾</span>
  <span id="pointsValue">0</span>
  <span>баллов</span>
@@ -11310,6 +11311,83 @@ function getSupabaseAuthSession() {
     }
   }
 </style>
+ <script>
+const VAPID_PUBLIC_KEY = 'BFl7FhLPnCxNKxH3l4F_-VutT2VSVWrnZBeO5JM08DBs4eXe0Of8zSITlcjEOmpFIIXmXG-wJ5CzPU9VsNy4FZA';
+const SUPABASE_URL = 'https://fpjavybqdchdysadnmbk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_cj3dnGLiYOW92LSZs77VUQ_P8R-plwl';
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+}
+
+function getCabinetKey() {
+  const input = document.querySelector('[name="cabinet_key"], #cabinetKey, #cabinet_key');
+  return (input && input.value.trim()) || localStorage.getItem('cabinet_key') || 'my-life-elena-9842-sync1998';
+}
+
+async function enablePushNotifications() {
+  const btn = document.getElementById('pushToggleBtn');
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    alert('Web Push здесь недоступен. Открой сайт с ярлыка на экране «Домой» iPhone.');
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') {
+    alert('Разрешение на уведомления не выдано.');
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js');
+    await navigator.serviceWorker.ready;
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+
+    const json = sub.toJSON();
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        cabinet_key: getCabinetKey()
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || `HTTP ${res.status}`);
+    }
+
+    if (btn) btn.textContent = 'Пуши включены';
+    alert('Фоновые уведомления подключены!');
+  } catch (err) {
+    console.error('Push subscription error:', err);
+    alert(`Не удалось сохранить подписку: ${err.message}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+</script>
 </body>
 </html>
 </body>
