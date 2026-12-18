@@ -11024,5 +11024,117 @@ if (avgPill) avgPill.textContent = `Среднее: ${(total / BALANCE_SPHERES.l
   window.getLifeHistory = loadHistory;
 })();
 </script>
+ <script>
+(function initGeminiTabPersistence() {
+  const STORAGE_KEY = 'life_cabinet_gemini_last_v1';
+  const PENDING_KEY = 'life_cabinet_gemini_pending_v1';
+
+  function findAnalysisContainer() {
+    return (
+      document.getElementById('lifeAnalysisResult') ||
+      document.getElementById('lifeAiAnalysis') ||
+      document.getElementById('aiLifeAnalysisBox') ||
+      document.getElementById('lifeAnalysisCard') ||
+      Array.from(document.querySelectorAll('.card, section')).find((el) =>
+        /анализ жизни/i.test(el.querySelector('.card-title, h2, h3')?.textContent || '')
+      ) ||
+      null
+    );
+  }
+
+  function ensureStatusBox(container) {
+    let box = container.querySelector('#geminiPersistenceStatus');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'geminiPersistenceStatus';
+      box.style.cssText =
+        'margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);font-size:12px;line-height:1.45;display:none;white-space:pre-wrap;';
+      container.appendChild(box);
+    }
+    return box;
+  }
+
+  function saveLastResult(text) {
+    if (!text || typeof text !== 'string') return;
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ text: text.trim(), savedAt: Date.now() })
+      );
+      localStorage.removeItem(PENDING_KEY);
+    } catch (_) {}
+  }
+
+  function restoreView() {
+    const container = findAnalysisContainer();
+    if (!container) return;
+    const box = ensureStatusBox(container);
+
+    let pending = null;
+    let last = null;
+    try {
+      pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+      last = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (_) {}
+
+    if (pending && pending.startedAt) {
+      const sec = Math.max(1, Math.round((Date.now() - pending.startedAt) / 1000));
+      // Если висит дольше 3 минут — скорее всего запрос оборвался в фоне
+      if (sec > 180) {
+        try { localStorage.removeItem(PENDING_KEY); } catch (_) {}
+      } else {
+        box.style.display = 'block';
+        box.textContent = `⏳ Gemini ещё отвечает (прошло ~${sec} сек.). Не закрывай вкладку надолго; при появлении результата он сохранится.`;
+        return;
+      }
+    }
+
+    if (last && last.text) {
+      const dt = new Date(last.savedAt).toLocaleString('ru-RU');
+      box.style.display = 'block';
+      box.textContent = `✅ Сохранённый разбор Gemini (от ${dt}):\n\n${last.text}`;
+    }
+  }
+
+  // Фиксируем старт при клике на «Анализировать с Gemini»
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, [role="button"]');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+    if (/gemini|джемини/i.test(label)) {
+      try {
+        localStorage.setItem(PENDING_KEY, JSON.stringify({ startedAt: Date.now() }));
+      } catch (_) {}
+      setTimeout(restoreView, 150);
+    }
+  });
+
+  // Следим за появлением нового текста в блоке анализа и сохраняем его
+  const observer = new MutationObserver(() => {
+    const container = findAnalysisContainer();
+    if (!container) return;
+    const candidates = Array.from(container.querySelectorAll('p, div, pre, article'))
+      .filter((el) => el.id !== 'geminiPersistenceStatus' && el.id !== 'lifeHistoryDiffOutput')
+      .map((el) => (el.innerText || '').trim())
+      .filter((t) => t.length > 120 && !/копировать|скачать|загрузить/i.test(t.slice(0, 40)));
+
+    const best = candidates.sort((a, b) => b.length - a.length)[0];
+    if (best) {
+      saveLastResult(best);
+    }
+  });
+
+  window.addEventListener('load', () => {
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    setTimeout(restoreView, 600);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      setTimeout(restoreView, 400);
+    }
+  });
+})();
+</script>
 </body>
 </html>
