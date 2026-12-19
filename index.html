@@ -5297,52 +5297,6 @@ function bindMonthlyHabitsEvents() {
  actionsWrap.appendChild(tUpBtn);
  actionsWrap.appendChild(tDownBtn);
  actionsWrap.appendChild(editBtn);
-const moveDateWrap = document.createElement('span');
-moveDateWrap.style.cssText = 'position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0;';
-
-const moveCalBtn = document.createElement('button');
-moveCalBtn.type = 'button';
-moveCalBtn.textContent = '📅';
-moveCalBtn.title = 'Перенести на выбранную дату';
-moveCalBtn.style.cssText = 'font-size: 13px; line-height: 1; padding: 2px 4px; background: transparent; border: none; pointer-events: none;';
-
-const moveDateInput = document.createElement('input');
-moveDateInput.type = 'date';
-moveDateInput.setAttribute('aria-label', 'Перенести на выбранную дату');
-moveDateInput.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; border: none; padding: 0; margin: 0; -webkit-appearance: none; appearance: none;';
-moveDateInput.addEventListener('click', ev => ev.stopPropagation());
-moveDateInput.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true });
-moveDateInput.addEventListener('change', ev => {
-  ev.stopPropagation();
-  const targetDate = (moveDateInput.value || '').trim();
-  const textToMove = (cleanTaskTitle || t.text || t.title || '').trim();
-  if (!targetDate || !textToMove) return;
-
-  if (typeof schedulePlanEntry === 'function') {
-    schedulePlanEntry(targetDate, taskTime, textToMove);
-  } else {
-    if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
-    state.monthPlans.unshift({
-      id: 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
-      date: targetDate,
-      time: taskTime || '',
-      text: textToMove,
-      done: false
-    });
-  }
-
-  state.todayTasks = state.todayTasks.filter(x => x.id !== t.id);
-  saveState();
-  renderTasksViews();
-  if (typeof renderHomeCalendarWidget === 'function') {
-    renderHomeCalendarWidget();
-  }
-  showToast(`Дело перенесено на ${targetDate}`);
-});
-
-moveDateWrap.appendChild(moveCalBtn);
-moveDateWrap.appendChild(moveDateInput);
-actionsWrap.appendChild(moveDateWrap);
  if (allowDelete) {
  const delBtn = document.createElement('button');
  delBtn.type = 'button';
@@ -11850,6 +11804,88 @@ function deleteSleepEntry(dateStr) {
   if (typeof renderSleep30AnalyticsBlock === 'function') renderSleep30AnalyticsBlock();
   if (typeof showToast === 'function') showToast(`Запись за ${dateStr} удалена`);
 }
+</script>
+ <div id="editTaskModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; border-radius:16px; padding:18px; width:100%; max-width:380px; box-shadow:0 12px 32px rgba(0,0,0,0.2);">
+    <div style="font-weight:700; font-size:16px; margin-bottom:12px;">Редактировать дело</div>
+    <label style="display:block; font-size:12px; margin-bottom:4px;">Название</label>
+    <input id="editTaskTitleInput" type="text" class="input-field" style="width:100%; margin-bottom:12px;">
+    <label style="display:block; font-size:12px; margin-bottom:4px;">Перенести на дату (необязательно)</label>
+    <input id="editTaskDateInput" type="date" class="input-field" style="width:100%; margin-bottom:14px;">
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" id="editTaskCancelBtn" class="btn-soft">Отмена</button>
+      <button type="button" id="editTaskSaveBtn" class="btn-sage">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById('editTaskModal');
+  const titleInput = document.getElementById('editTaskTitleInput');
+  const dateInput = document.getElementById('editTaskDateInput');
+  const cancelBtn = document.getElementById('editTaskCancelBtn');
+  const saveBtn = document.getElementById('editTaskSaveBtn');
+  if (!modal || !titleInput || !dateInput || !cancelBtn || !saveBtn) return;
+
+  let currentTaskId = null;
+
+  window.openEditTaskModal = function (task) {
+    currentTaskId = task.id;
+    titleInput.value = task.text || task.title || '';
+    dateInput.value = '';
+    modal.style.display = 'flex';
+    setTimeout(() => titleInput.focus(), 50);
+  };
+
+  function closeModal() {
+    modal.style.display = 'none';
+    currentTaskId = null;
+  }
+
+  cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  saveBtn.addEventListener('click', () => {
+    if (!currentTaskId || !Array.isArray(state.todayTasks)) return closeModal();
+    const idx = state.todayTasks.findIndex(x => x.id === currentTaskId);
+    if (idx === -1) return closeModal();
+
+    const t = state.todayTasks[idx];
+    const newTitle = titleInput.value.trim();
+    const targetDate = (dateInput.value || '').trim();
+
+    if (newTitle) {
+      if ('text' in t) t.text = newTitle;
+      if ('title' in t) t.title = newTitle;
+    }
+
+    if (targetDate) {
+      const textToMove = newTitle || t.text || t.title || '';
+      if (typeof schedulePlanEntry === 'function') {
+        schedulePlanEntry(targetDate, t.time || '', textToMove);
+      } else {
+        if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
+        state.monthPlans.unshift({
+          id: 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+          date: targetDate,
+          time: t.time || '',
+          text: textToMove,
+          done: false
+        });
+      }
+      state.todayTasks.splice(idx, 1);
+      if (typeof showToast === 'function') showToast(`Дело перенесено на ${targetDate}`);
+    }
+
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderTasksViews === 'function') renderTasksViews();
+    if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
+    closeModal();
+  });
+})();
 </script>
 </body>
 </html>
