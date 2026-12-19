@@ -12364,25 +12364,51 @@ function deleteSleepEntry(dateStr) {
   window.renderImpressionsWidget = renderImpressionsWidget;
 })();
   (function () {
-  const KEY = 'customKnowledgeTopics_v1';
+  const CUSTOM_KEY = 'customKnowledgeTopics_v1';
+  const HIDDEN_KEY = 'hiddenKnowledgeTopics_v1';
+  const DEFAULT_TOPICS = [
+    'Все',
+    'Питание',
+    'Сомнология',
+    'Кинезиология',
+    'Нутрициология',
+    'Фитнес',
+    'Анатомия и физиология',
+    'ММТ',
+    'МФР',
+    'Лимфодренаж',
+    'Уход'
+  ];
 
-  const readTopics = () => {
+  const readList = (key) => {
     try {
-      const v = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const v = JSON.parse(localStorage.getItem(key) || '[]');
       return Array.isArray(v) ? v : [];
     } catch {
       return [];
     }
   };
 
-  const writeTopics = (arr) => {
+  const writeList = (key, stateProp, arr) => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(arr));
+      localStorage.setItem(key, JSON.stringify(arr));
     } catch {}
     if (typeof window.state === 'object' && window.state) {
-      window.state.customKnowledgeTopics = arr;
+      window.state[stateProp] = arr;
       if (typeof saveState === 'function') saveState();
     }
+  };
+
+  const syncSelect = (section, hiddenSet) => {
+    const select =
+      document.getElementById('knowledgeTopicSelect') ||
+      section.querySelector('select');
+    if (!select) return;
+    Array.from(select.options).forEach((opt) => {
+      const isHidden = hiddenSet.has(opt.value.trim());
+      opt.hidden = isHidden;
+      opt.disabled = isHidden;
+    });
   };
 
   let busy = false;
@@ -12391,17 +12417,39 @@ function deleteSleepEntry(dateStr) {
     if (busy) return;
     const section = document.getElementById('tab-knowledge');
     if (!section) return;
-    const careBtn = [...section.querySelectorAll('button')].find(b => b.textContent.trim() === 'Уход');
-    const bar = careBtn && careBtn.parentElement;
+
+    const allButtons = [...section.querySelectorAll('button')];
+    const anchorBtn =
+      allButtons.find((b) => b.textContent.trim() === 'Уход') ||
+      allButtons.find((b) => b.textContent.trim() === 'Все');
+    const bar = anchorBtn && anchorBtn.parentElement;
     if (!bar) return;
-    if (bar.querySelector('[data-custom-topic-ui="1"]')) return;
+    if (bar.dataset.customTopicsReady === '1') return;
 
     busy = true;
     try {
-      const baseClass = careBtn.className || 'pill';
-      const topics = readTopics();
+      const customTopics = readList(CUSTOM_KEY);
+      const hiddenTopics = readList(HIDDEN_KEY);
+      const hiddenSet = new Set(hiddenTopics);
 
-      topics.forEach(topic => {
+      const baseClass = anchorBtn.className || 'pill';
+      const baseTopics = [...bar.querySelectorAll('button')]
+        .map((b) => b.textContent.trim())
+        .filter(Boolean);
+
+      const sourceTopics = baseTopics.length ? baseTopics : DEFAULT_TOPICS;
+      const mergedTopics = [
+        ...sourceTopics,
+        ...customTopics.filter((t) => !sourceTopics.includes(t))
+      ].filter((t) => t === 'Все' || !hiddenSet.has(t));
+
+      bar.dataset.customTopicsReady = '1';
+      bar.innerHTML = '';
+
+      mergedTopics.forEach((topic) => {
+        const isCustom = customTopics.includes(topic) && !DEFAULT_TOPICS.includes(topic);
+        const canDelete = topic !== 'Все';
+
         const wrap = document.createElement('span');
         wrap.dataset.customTopicUi = '1';
         wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
@@ -12415,22 +12463,39 @@ function deleteSleepEntry(dateStr) {
             window.setKnowledgeTopicFilter(topic);
           }
         });
+        wrap.appendChild(btn);
 
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.textContent = '×';
-        del.title = `Удалить «${topic}»`;
-        del.style.cssText = 'border:none;background:transparent;cursor:pointer;padding:0 4px;';
-        del.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (!confirm(`Удалить раздел «${topic}»?`)) return;
-          const next = readTopics().filter(t => t !== topic);
-          writeTopics(next);
-          bar.querySelectorAll('[data-custom-topic-ui="1"]').forEach(n => n.remove());
-          mount();
-        });
+        if (canDelete) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '×';
+          del.title = isCustom ? `Удалить «${topic}»` : `Скрыть раздел «${topic}»`;
+          del.style.cssText = 'border:none;background:transparent;cursor:pointer;padding:0 4px;';
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const msg = isCustom
+              ? `Удалить раздел «${topic}»?`
+              : `Скрыть раздел «${topic}»? Его можно будет вернуть.`;
+            if (!confirm(msg)) return;
 
-        wrap.append(btn, del);
+            if (isCustom) {
+              const nextCustom = readList(CUSTOM_KEY).filter((t) => t !== topic);
+              writeList(CUSTOM_KEY, 'customKnowledgeTopics', nextCustom);
+            } else {
+              const nextHidden = Array.from(new Set([...readList(HIDDEN_KEY), topic]));
+              writeList(HIDDEN_KEY, 'hiddenKnowledgeTopics', nextHidden);
+            }
+
+            if (typeof window.setKnowledgeTopicFilter === 'function') {
+              window.setKnowledgeTopicFilter('Все');
+            }
+
+            bar.dataset.customTopicsReady = '';
+            mount();
+          });
+          wrap.appendChild(del);
+        }
+
         bar.appendChild(wrap);
       });
 
@@ -12442,20 +12507,51 @@ function deleteSleepEntry(dateStr) {
       addBtn.title = 'Добавить свой раздел';
       addBtn.addEventListener('click', () => {
         const name = (prompt('Название нового раздела:') || '').trim();
-        const cur = readTopics();
-        if (!name || cur.includes(name)) return;
-        cur.push(name);
-        writeTopics(cur);
-        bar.querySelectorAll('[data-custom-topic-ui="1"]').forEach(n => n.remove());
+        if (!name) return;
+
+        const curCustom = readList(CUSTOM_KEY);
+        if (!curCustom.includes(name) && !DEFAULT_TOPICS.includes(name)) {
+          curCustom.push(name);
+          writeList(CUSTOM_KEY, 'customKnowledgeTopics', curCustom);
+        }
+
+        const nextHidden = readList(HIDDEN_KEY).filter((t) => t !== name);
+        writeList(HIDDEN_KEY, 'hiddenKnowledgeTopics', nextHidden);
+
+        bar.dataset.customTopicsReady = '';
         mount();
       });
       bar.appendChild(addBtn);
+
+      if (hiddenTopics.length > 0) {
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.dataset.customTopicUi = '1';
+        restoreBtn.className = baseClass;
+        restoreBtn.textContent = 'Вернуть разделы';
+        restoreBtn.title = `Скрыто: ${hiddenTopics.join(', ')}`;
+        restoreBtn.addEventListener('click', () => {
+          writeList(HIDDEN_KEY, 'hiddenKnowledgeTopics', []);
+          bar.dataset.customTopicsReady = '';
+          mount();
+        });
+        bar.appendChild(restoreBtn);
+      }
+
+      syncSelect(section, hiddenSet);
     } finally {
       busy = false;
     }
   }
 
-  const mo = new MutationObserver(mount);
+  const mo = new MutationObserver(() => {
+    const section = document.getElementById('tab-knowledge');
+    const bar = section && section.querySelector('.topic-chips-bar');
+    if (bar && bar.dataset.customTopicsReady !== '1') {
+      mount();
+    }
+  });
+
   const start = () => {
     mount();
     const root = document.getElementById('tab-knowledge') || document.body;
