@@ -3837,7 +3837,14 @@ function loadState() {
  if (Array.isArray(baseMerged.dailyTrackers) && baseMerged.dailyTrackers.length) {
    delete baseMerged.quickChips;
  }
- return baseMerged;
+ const deletedLogs = (parsed && typeof parsed.deletedHealthLogs === 'object' && parsed.deletedHealthLogs) || {};
+  baseMerged.deletedHealthLogs = { ...deletedLogs };
+  if (baseMerged.healthLogs && typeof baseMerged.healthLogs === 'object') {
+    Object.keys(baseMerged.deletedHealthLogs).forEach((dateStr) => {
+      delete baseMerged.healthLogs[dateStr];
+    });
+  }
+  return baseMerged;
  }
 
  function saveState(skipCloudSchedule = false) {
