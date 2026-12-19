@@ -9570,7 +9570,7 @@ function bindActualMealsEvents() {
  if (pill) pill.textContent = `${entries30.length} дн.`;
  tbody.innerHTML = '';
  if (!entries30.length) {
- tbody.innerHTML = '<tr><td colspan="4" style="text-align: left; color: var(--brown-muted); padding: 8px;">Нет данных о сне</td></tr>';
+ tbody.innerHTML = '<tr><td colspan="5" style="text-align: left; color: var(--brown-muted); padding: 8px;">Нет данных о сне</td></tr>';
  return;
  }
  entries30.forEach(([dateStr, v]) => {
@@ -9580,7 +9580,10 @@ function bindActualMealsEvents() {
  <td style="text-align: left; padding: 6px 8px;">${esc(v.sleepStart || '—')}</td>
  <td style="text-align: left; padding: 6px 8px;">${esc(v.sleepEnd || '—')}</td>
  <td style="text-align: left; padding: 6px 8px; font-weight: 800;">${esc(v.sleepHours !== undefined ? v.sleepHours : '—')} ч</td>
- `;
+ <td style="text-align: right; padding: 6px 8px; white-space: nowrap;">
+  <button type="button" onclick="deleteSleepEntry('${esc(dateStr)}')" title="Удалить запись" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 2px 6px; opacity: 0.7;">🗑️</button>
+</td>
+`;
  tbody.appendChild(tr);
  });
  }
@@ -11700,8 +11703,17 @@ const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
     renderAllViews();
     return true;
   }
+function deleteSleepEntry(dateStr) {
+    if (!state.healthLogs || !state.healthLogs[dateStr]) return;
+    if (!confirm(`Удалить запись о сне за ${dateStr}?`)) return;
+
+    delete state.healthLogs[dateStr];
+    state.lastModified = Date.now();
+
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderSleep30AnalyticsBlock === 'function') renderSleep30AnalyticsBlock();
+    if (typeof showToast === 'function') showToast(`Запись за ${dateStr} удалена`);
+  }
 </script>
-</body>
-</html>
 </body>
 </html>
