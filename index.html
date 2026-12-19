@@ -12567,5 +12567,182 @@ function deleteSleepEntry(dateStr) {
     start();
   }
   </script>
+ <script id="supabaseResetGuardFix">
+(function () {
+  if (window.__supabaseResetGuardInstalled) return;
+  window.__supabaseResetGuardInstalled = true;
+
+  const GUARD_KEY = 'life_cabinet_sync_guard_v1';
+  const BACKUP_KEY = 'life_cabinet_import_backup_v1';
+
+  function safeClone(obj) {
+    try {
+      if (typeof structuredClone === 'function') return structuredClone(obj);
+    } catch (_) {}
+    try {
+      return JSON.parse(JSON.stringify(obj));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function countMeaningfulData(st) {
+    if (!st || typeof st !== 'object') return 0;
+    let score = 0;
+    const arrayKeys = [
+      'todayTasks', 'monthPlans', 'dailyTrackers', 'dayTiles', 'dayTrackers',
+      'lifeGoals', 'petCareTasks', 'impressions', 'linkItems', 'books',
+      'movies', 'insights', 'doctorsLog', 'contentPosts', 'monthlyHabitMatrix'
+    ];
+    for (const k of arrayKeys) {
+      if (Array.isArray(st[k])) score += st[k].length;
+    }
+    const objKeys = ['healthLogs', 'foodLog', 'weightLog', 'collegeLog', 'completedDays'];
+    for (const k of objKeys) {
+      if (st[k] && typeof st[k] === 'object') score += Object.keys(st[k]).length;
+    }
+    return score;
+  }
+
+  function getGuardMeta() {
+    try {
+      return JSON.parse(localStorage.getItem(GUARD_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function setGuardMeta(meta) {
+    try {
+      localStorage.setItem(GUARD_KEY, JSON.stringify(meta));
+    } catch (_) {}
+  }
+
+  function saveImportBackup(st) {
+    const snap = safeClone(st);
+    if (!snap) return;
+    try {
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        lastModified: snap.lastModified || Date.now(),
+        payload: snap
+      }));
+    } catch (_) {}
+  }
+
+  function getImportBackup() {
+    try {
+      return JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  window.markImportedStateForSync = function (importedState) {
+    const target = importedState && typeof importedState === 'object' ? importedState : window.state;
+    if (!target || typeof target !== 'object') return;
+
+    const now = Date.now();
+    target.lastModified = now;
+    target.updatedAt = new Date(now).toISOString();
+
+    if (typeof window.state === 'object' && window.state && window.state !== target) {
+      Object.assign(window.state, target);
+      window.state.lastModified = now;
+    }
+
+    const meta = getGuardMeta();
+    setGuardMeta({
+      ...meta,
+      importedAt: now,
+      importedLastModified: now,
+      importGraceUntil: now + 5 * 60 * 1000,
+      importedScore: countMeaningfulData(target)
+    });
+
+    saveImportBackup(target);
+
+    if (typeof window.saveState === 'function') {
+      try { window.saveState(); } catch (_) {}
+    }
+    if (typeof window.scheduleCloudPush === 'function') {
+      try { window.scheduleCloudPush(); } catch (_) {}
+    } else if (typeof window.pushToSupabase === 'function') {
+      try { window.pushToSupabase(true); } catch (_) {}
+    }
+  };
+
+  document.addEventListener('change', (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
+    const file = input.files && input.files[0];
+    if (!file || !/\.json\$/i.test(file.name)) return;
+    setTimeout(() => {
+      if (window.state && countMeaningfulData(window.state) > 0) {
+        window.markImportedStateForSync(window.state);
+      }
+    }, 300);
+  }, true);
+
+  function wrapPullFromSupabase() {
+    if (typeof window.pullFromSupabase !== 'function' || window.pullFromSupabase.__guarded) return;
+    const origPull = window.pullFromSupabase;
+
+    const guardedPull = async function (...args) {
+      const localBefore = safeClone(window.state);
+      const localScore = countMeaningfulData(localBefore);
+      const localTs = Number(localBefore?.lastModified || 0);
+      const meta = getGuardMeta();
+      const now = Date.now();
+      const inGrace = Boolean(meta.importGraceUntil && now < meta.importGraceUntil);
+
+      const res = await origPull.apply(this, args);
+
+      const after = window.state;
+      if (!after || typeof after !== 'object') {
+        if (localBefore) window.state = localBefore;
+        return res;
+      }
+
+      const afterScore = countMeaningfulData(after);
+      const remoteTs = Number(after.lastModified || 0);
+
+      if (localScore > 0 && afterScore === 0) {
+        window.state = localBefore;
+        window.state.lastModified = Math.max(localTs, now);
+        if (typeof window.saveState === 'function') window.saveState();
+        if (typeof window.pushToSupabase === 'function') {
+          try { await window.pushToSupabase(true); } catch (_) {}
+        }
+        return res;
+      }
+
+      const floorTs = Math.max(localTs, Number(meta.importedLastModified || 0));
+      if ((inGrace || (floorTs > 0 && remoteTs > 0 && remoteTs < floorTs)) && localScore >= afterScore) {
+        const merged = {
+          ...after,
+          ...localBefore,
+          lastModified: Math.max(floorTs, now)
+        };
+        if (localBefore?.geminiAnalysis?.text && !after?.geminiAnalysis?.text) {
+          merged.geminiAnalysis = localBefore.geminiAnalysis;
+        }
+        window.state = merged;
+        if (typeof window.saveState === 'function') window.saveState();
+        if (typeof window.pushToSupabase === 'function') {
+          try { await window.pushToSupabase(true); } catch (_) {}
+        }
+      }
+
+      return res;
+    };
+
+    guardedPull.__guarded = true;
+    window.pullFromSupabase = guardedPull;
+  }
+
+  function wrapPushToSupabase() {
+    if (typeof window.pushToSupabase !== 'function' || window.pushToSupabase.__guarded) return;
+    const origPush = window
 </body>
 </html>
