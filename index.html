@@ -9563,8 +9563,9 @@ function bindActualMealsEvents() {
  const pill = document.getElementById('analyticsSleep30Pill');
  if (!tbody) return;
  const entries30 = Object.entries(state.healthLogs || {})
- .sort((a, b) => b[0].localeCompare(a[0]))
- .slice(0, 30);
+  .filter(([, v]) => v && (v.sleepStart || v.sleepEnd || Number(v.sleepHours) > 0))
+  .sort((a, b) => b[0].localeCompare(a[0]))
+  .slice(0, 30);
  if (pill) pill.textContent = `${entries30.length} дн.`;
  tbody.innerHTML = '';
  if (!entries30.length) {
