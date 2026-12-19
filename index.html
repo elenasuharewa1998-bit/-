@@ -11704,16 +11704,24 @@ const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
     return true;
   }
 function deleteSleepEntry(dateStr) {
-    if (!state.healthLogs || !state.healthLogs[dateStr]) return;
-    if (!confirm(`Удалить запись о сне за ${dateStr}?`)) return;
+  state.healthLogs = state.healthLogs || {};
+  state.deletedHealthLogs = state.deletedHealthLogs || {};
+  if (!state.healthLogs[dateStr] && !state.deletedHealthLogs[dateStr]) return;
+  if (!confirm(`Удалить запись о сне за ${dateStr}?`)) return;
 
-    delete state.healthLogs[dateStr];
-    state.lastModified = Date.now();
+  delete state.healthLogs[dateStr];
+  state.deletedHealthLogs[dateStr] = Date.now();
+  state.lastModified = Date.now();
 
-    if (typeof saveState === 'function') saveState();
-    if (typeof renderSleep30AnalyticsBlock === 'function') renderSleep30AnalyticsBlock();
-    if (typeof showToast === 'function') showToast(`Запись за ${dateStr} удалена`);
+  if (typeof saveState === 'function') saveState();
+  if (typeof scheduleCloudPush === 'function') {
+    scheduleCloudPush();
+  } else if (typeof pushToSupabase === 'function') {
+    pushToSupabase(true);
   }
+  if (typeof renderSleep30AnalyticsBlock === 'function') renderSleep30AnalyticsBlock();
+  if (typeof showToast === 'function') showToast(`Запись за ${dateStr} удалена`);
+}
 </script>
 </body>
 </html>
