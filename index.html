@@ -2729,7 +2729,33 @@
  </div>
  </div>
  </section>
+<section id="tab-resources" class="view-section">
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header-row">
+      <div>
+        <div class="card-title">Ссылки и документы</div>
+        <div class="card-subtitle">Разделы и карточки для таблиц, конспектов, расписаний и полезных ссылок</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-soft" id="addResourceSectionBtn">+ Раздел</button>
+        <button type="button" class="btn-soft" id="renameResourceSectionBtn">Переименовать</button>
+        <button type="button" class="btn-soft" id="deleteResourceSectionBtn">Удалить раздел</button>
+      </div>
+    </div>
+    <div id="resourceSectionsBar" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+  </div>
 
+  <div class="card" style="margin-bottom:16px;">
+    <form id="resourceItemForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+      <input type="text" id="resourceTitleInput" class="input-field" placeholder="Название (например, Расписание)" required>
+      <input type="url" id="resourceUrlInput" class="input-field" placeholder="https://..." required>
+      <button type="submit" class="btn-sage" id="resourceSubmitBtn">Добавить ссылку</button>
+      <button type="button" class="btn-soft" id="resourceCancelEditBtn" style="display:none;">Отмена</button>
+    </form>
+  </div>
+
+  <div id="resourceCardsList" style="display:grid; gap:10px;"></div>
+</section>
  <!-- ==================== 5B. ИНСАЙТЫ И ЗНАНИЯ ==================== -->
  <section id="tab-knowledge" class="view-section">
  <div class="card" style="margin-bottom: 16px;">
@@ -11880,6 +11906,316 @@ function deleteSleepEntry(dateStr) {
     if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
     closeModal();
   });
+})();
+</script>
+ <script>
+(function () {
+  const STORAGE_NS = 'life_resources_v1';
+
+  function ensureResourcesState() {
+    if (typeof state !== 'object' || !state) return;
+
+    if (!Array.isArray(state.linkSections)) state.linkSections = [];
+    if (!Array.isArray(state.linkItems)) state.linkItems = [];
+
+    if (state.linkSections.length === 0) {
+      state.linkSections = [
+        { id: 'sec_study', title: 'Учёба' },
+        { id: 'sec_blog', title: 'Блог' }
+      ];
+    }
+
+    // Мягкая миграция старых ключей, если они есть в state или localStorage
+    const migratedKey = 'life_resources_migrated_v1';
+    if (!localStorage.getItem(migratedKey)) {
+      const pushLegacy = (list, sectionId, fallbackLabel) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((entry, idx) => {
+          const url = typeof entry === 'string' ? entry : (entry && (entry.url || entry.href || entry.link));
+          if (!url) return;
+          const title = (typeof entry === 'object' && (entry.title || entry.name)) || `${fallbackLabel} ${idx + 1}`;
+          const exists = state.linkItems.some(it => it.sectionId === sectionId && it.url === url);
+          if (!exists) {
+            state.linkItems.push({
+              id: 'res_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+              sectionId,
+              title,
+              url: String(url).trim()
+            });
+          }
+        });
+      };
+
+      pushLegacy(state.studySheets, 'sec_study', 'Таблица учёбы');
+      pushLegacy(state.blogSheets, 'sec_blog', 'Таблица блога');
+
+      const scheduleUrl = state.collegeScheduleUrl || localStorage.getItem('collegeScheduleUrl');
+      if (scheduleUrl && !state.linkItems.some(it => it.url === scheduleUrl)) {
+        state.linkItems.push({
+          id: 'res_' + Date.now() + '_sched',
+          sectionId: 'sec_study',
+          title: 'Расписание колледжа',
+          url: String(scheduleUrl).trim()
+        });
+      }
+
+      localStorage.setItem(migratedKey, '1');
+      if (typeof saveState === 'function') saveState();
+    }
+
+    if (!state.activeResourceSectionId || !state.linkSections.some(s => s.id === state.activeResourceSectionId)) {
+      state.activeResourceSectionId = state.linkSections[0].id;
+    }
+  }
+
+  let editingItemId = null;
+
+  function renderResourcesPage() {
+    ensureResourcesState();
+    const bar = document.getElementById('resourceSectionsBar');
+    const list = document.getElementById('resourceCardsList');
+    const titleInput = document.getElementById('resourceTitleInput');
+    const urlInput = document.getElementById('resourceUrlInput');
+    const submitBtn = document.getElementById('resourceSubmitBtn');
+    const cancelBtn = document.getElementById('resourceCancelEditBtn');
+    if (!bar || !list) return;
+
+    bar.innerHTML = '';
+    state.linkSections.forEach(sec => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = sec.id === state.activeResourceSectionId ? 'btn-sage' : 'btn-soft';
+      btn.textContent = sec.title;
+      btn.addEventListener('click', () => {
+        state.activeResourceSectionId = sec.id;
+        editingItemId = null;
+        if (titleInput) titleInput.value = '';
+        if (urlInput) urlInput.value = '';
+        if (submitBtn) submitBtn.textContent = 'Добавить ссылку';
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        if (typeof saveState === 'function') saveState();
+        renderResourcesPage();
+      });
+      bar.appendChild(btn);
+    });
+
+    const activeId = state.activeResourceSectionId;
+    const items = state.linkItems.filter(it => it.sectionId === activeId);
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'card';
+      empty.style.color = 'var(--brown-muted)';
+      empty.textContent = 'В этом разделе пока нет ссылок.';
+      list.appendChild(empty);
+      return;
+    }
+
+    items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'min-width:0; flex:1;';
+
+      const titleEl = document.createElement('div');
+      titleEl.style.fontWeight = '700';
+      titleEl.textContent = item.title;
+
+      const urlEl = document.createElement('div');
+      urlEl.style.cssText = 'font-size:12px; color:var(--brown-muted); word-break:break-all; margin-top:2px;';
+      urlEl.textContent = item.url;
+
+      info.appendChild(titleEl);
+      info.appendChild(urlEl);
+
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
+
+      const openLink = document.createElement('a');
+      openLink.href = item.url;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      openLink.className = 'btn-sage';
+      openLink.textContent = 'Открыть';
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'btn-soft';
+      upBtn.textContent = '↑';
+      upBtn.disabled = idx === 0;
+      upBtn.addEventListener('click', () => {
+        const globalIdx = state.linkItems.findIndex(x => x.id === item.id);
+        const prevItem = items[idx - 1];
+        const prevGlobalIdx = state.linkItems.findIndex(x => x.id === prevItem.id);
+        if (globalIdx > -1 && prevGlobalIdx > -1) {
+          [state.linkItems[globalIdx], state.linkItems[prevGlobalIdx]] = [state.linkItems[prevGlobalIdx], state.linkItems[globalIdx]];
+          if (typeof saveState === 'function') saveState();
+          renderResourcesPage();
+        }
+      });
+
+      const downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'btn-soft';
+      downBtn.textContent = '↓';
+      downBtn.disabled = idx === items.length - 1;
+      downBtn.addEventListener('click', () => {
+        const globalIdx = state.linkItems.findIndex(x => x.id === item.id);
+        const nextItem = items[idx + 1];
+        const nextGlobalIdx = state.linkItems.findIndex(x => x.id === nextItem.id);
+        if (globalIdx > -1 && nextGlobalIdx > -1) {
+          [state.linkItems[globalIdx], state.linkItems[nextGlobalIdx]] = [state.linkItems[nextGlobalIdx], state.linkItems[globalIdx]];
+          if (typeof saveState === 'function') saveState();
+          renderResourcesPage();
+        }
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-soft';
+      editBtn.textContent = '✎';
+      editBtn.addEventListener('click', () => {
+        editingItemId = item.id;
+        if (titleInput) titleInput.value = item.title;
+        if (urlInput) urlInput.value = item.url;
+        if (submitBtn) submitBtn.textContent = 'Сохранить';
+        if (cancelBtn) cancelBtn.style.display = '';
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-soft';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => {
+        state.linkItems = state.linkItems.filter(x => x.id !== item.id);
+        if (editingItemId === item.id) editingItemId = null;
+        if (typeof saveState === 'function') saveState();
+        renderResourcesPage();
+      });
+
+      actions.appendChild(openLink);
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      card.appendChild(info);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-tab], [data-jump-tab]');
+    if (!target) return;
+    const tabName = target.dataset.tab || target.dataset.jumpTab;
+    if (tabName === 'resources') {
+      setTimeout(renderResourcesPage, 0);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureResourcesState();
+
+    const addSecBtn = document.getElementById('addResourceSectionBtn');
+    const renameSecBtn = document.getElementById('renameResourceSectionBtn');
+    const delSecBtn = document.getElementById('deleteResourceSectionBtn');
+    const form = document.getElementById('resourceItemForm');
+    const titleInput = document.getElementById('resourceTitleInput');
+    const urlInput = document.getElementById('resourceUrlInput');
+    const submitBtn = document.getElementById('resourceSubmitBtn');
+    const cancelBtn = document.getElementById('resourceCancelEditBtn');
+
+    if (addSecBtn) {
+      addSecBtn.addEventListener('click', () => {
+        const name = (prompt('Название нового раздела:') || '').trim();
+        if (!name) return;
+        const id = 'sec_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5);
+        state.linkSections.push({ id, title: name });
+        state.activeResourceSectionId = id;
+        if (typeof saveState === 'function') saveState();
+        renderResourcesPage();
+      });
+    }
+
+    if (renameSecBtn) {
+      renameSecBtn.addEventListener('click', () => {
+        const sec = state.linkSections.find(s => s.id === state.activeResourceSectionId);
+        if (!sec) return;
+        const name = (prompt('Новое название раздела:', sec.title) || '').trim();
+        if (!name) return;
+        sec.title = name;
+        if (typeof saveState === 'function') saveState();
+        renderResourcesPage();
+      });
+    }
+
+    if (delSecBtn) {
+      delSecBtn.addEventListener('click', () => {
+        if (state.linkSections.length <= 1) {
+          if (typeof showToast === 'function') showToast('Нужен хотя бы один раздел');
+          return;
+        }
+        const sec = state.linkSections.find(s => s.id === state.activeResourceSectionId);
+        if (!sec || !confirm(`Удалить раздел «${sec.title}» и его ссылки?`)) return;
+        state.linkSections = state.linkSections.filter(s => s.id !== sec.id);
+        state.linkItems = state.linkItems.filter(it => it.sectionId !== sec.id);
+        state.activeResourceSectionId = state.linkSections[0].id;
+        if (typeof saveState === 'function') saveState();
+        renderResourcesPage();
+      });
+    }
+
+    if (form && titleInput && urlInput) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = titleInput.value.trim();
+        let url = urlInput.value.trim();
+        if (!title || !url) return;
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+        if (editingItemId) {
+          const item = state.linkItems.find(x => x.id === editingItemId);
+          if (item) {
+            item.title = title;
+            item.url = url;
+          }
+          editingItemId = null;
+          if (submitBtn) submitBtn.textContent = 'Добавить ссылку';
+          if (cancelBtn) cancelBtn.style.display = 'none';
+        } else {
+          state.linkItems.push({
+            id: 'res_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+            sectionId: state.activeResourceSectionId,
+            title,
+            url
+          });
+        }
+
+        titleInput.value = '';
+        urlInput.value = '';
+        if (typeof saveState === 'function') saveState();
+        renderResourcesPage();
+      });
+    }
+
+    if (cancelBtn && titleInput && urlInput && submitBtn) {
+      cancelBtn.addEventListener('click', () => {
+        editingItemId = null;
+        titleInput.value = '';
+        urlInput.value = '';
+        submitBtn.textContent = 'Добавить ссылку';
+        cancelBtn.style.display = 'none';
+      });
+    }
+
+    renderResourcesPage();
+  });
+
+  window.renderResourcesPage = renderResourcesPage;
 })();
 </script>
 </body>
