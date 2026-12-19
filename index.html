@@ -3924,12 +3924,12 @@ function getSupabaseHeaders(extra = {}) {
 
  async function writeStateToSupabase(silent = false) {
  const nowIso = new Date().toISOString();
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?on_conflict=cabinet_key`;
- const response = await fetch(endpoint, {
- method: 'POST',
- headers: getSupabaseHeaders({
- Prefer: 'resolution=merge-duplicates,return=representation'
- }),
+ const response = await supabaseRestFetch('/rest/v1/life_cabinet_sync?on_conflict=cabinet_key', {
+  method: 'POST',
+  extraHeaders: {
+    Prefer: 'resolution=merge-duplicates,return=representation'
+  },
+
  body: JSON.stringify({
  cabinet_key: cloudConfig.cabinetKey,
  payload: state,
@@ -3987,11 +3987,9 @@ function getSupabaseHeaders(extra = {}) {
  setSyncBadge('saving', '⏳ Синхронизация...');
 
  try {
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
- const response = await fetch(endpoint, {
- method: 'GET',
- headers: getSupabaseHeaders()
- });
+ const response = await supabaseRestFetch(`/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`, {
+  method: 'GET'
+});
 
  if (!response.ok) {
  throw new Error(`HTTP ${response.status}`);
@@ -4044,11 +4042,9 @@ function getSupabaseHeaders(extra = {}) {
  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
  setSyncBadge('saving', '⏳ Загрузка...');
  try {
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
- const response = await fetch(endpoint, {
- method: 'GET',
- headers: getSupabaseHeaders()
- });
+ const response = await supabaseRestFetch(`/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`, {
+  method: 'GET'
+});
  if (!response.ok) throw new Error(`HTTP ${response.status}`);
  const rows = await response.json();
  if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
