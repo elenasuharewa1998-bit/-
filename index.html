@@ -11665,6 +11665,40 @@ const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
   }
 })();
 </script>
+ <script>
+  function applyDayLifecycle(todayKey = getMoscowDateKey()) {
+    state.completedDays = state.completedDays || {};
+
+    if (state.lastDayKey && state.lastDayKey !== todayKey) {
+      state.energy = null;
+      state.mood = null;
+      state.mainTask = { text: '', done: false };
+      (state.dayTiles || []).forEach(t => { t.done = false; });
+      (state.dayTrackers || []).forEach(tr => { tr.done = false; });
+      if (state.mealsPlan) {
+        state.mealsPlan.breakfast = '';
+        state.mealsPlan.lunch = '';
+        state.mealsPlan.dinner = '';
+      }
+    }
+
+    state.lastDayKey = todayKey;
+  }
+
+  function finishDayOnce(dateKey = getMoscowDateKey()) {
+    state.completedDays = state.completedDays || {};
+    if (state.completedDays[dateKey]) return false;
+
+    const earned = calculateDayPoints(dateKey);
+    state.completedDays[dateKey] = { points: earned, at: new Date().toISOString() };
+    state.points = (Number(state.points) || 0) + earned;
+    state.lastModified = Date.now();
+
+    saveState();
+    renderAllViews();
+    return true;
+  }
+</script>
 </body>
 </html>
 </body>
