@@ -3908,6 +3908,7 @@ function loadState() {
   baseMerged.impressions = pickArray('impressions');
   baseMerged.activeResourceSectionId =
     (state && state.activeResourceSectionId) || (parsed && parsed.activeResourceSectionId) || '';
+  baseMerged.customKnowledgeTopics = pickArray('customKnowledgeTopics');
   return baseMerged;
  }
 
