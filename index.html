@@ -5297,59 +5297,52 @@ function bindMonthlyHabitsEvents() {
  actionsWrap.appendChild(tUpBtn);
  actionsWrap.appendChild(tDownBtn);
  actionsWrap.appendChild(editBtn);
-const moveDateInput = document.createElement('input');
-moveDateInput.type = 'date';
-moveDateInput.tabIndex = -1;
-moveDateInput.style.cssText = 'position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px;';
-moveDateInput.addEventListener('click', ev => ev.stopPropagation());
-moveDateInput.addEventListener('change', ev => {
- ev.stopPropagation();
- const targetDate = (moveDateInput.value || '').trim();
- const textToMove = (cleanTaskTitle || t.text || t.title || '').trim();
- if (!targetDate || !textToMove) return;
-
- if (typeof schedulePlanEntry === 'function') {
- schedulePlanEntry(targetDate, taskTime, textToMove);
- } else {
- if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
- state.monthPlans.unshift({
- id: 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
- date: targetDate,
- time: taskTime || '',
- text: textToMove,
- done: false
- });
- }
-
- state.todayTasks = state.todayTasks.filter(x => x.id !== t.id);
- saveState();
- renderTasksViews();
- if (typeof renderHomeCalendarWidget === 'function') {
- renderHomeCalendarWidget();
- }
- showToast(`Дело перенесено на ${targetDate}`);
-});
+const moveDateWrap = document.createElement('span');
+moveDateWrap.style.cssText = 'position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0;';
 
 const moveCalBtn = document.createElement('button');
 moveCalBtn.type = 'button';
 moveCalBtn.textContent = '📅';
 moveCalBtn.title = 'Перенести на выбранную дату';
-moveCalBtn.style.cssText = 'font-size: 13px; line-height: 1; padding: 2px 4px; background: transparent; border: none; cursor: pointer;';
-moveCalBtn.addEventListener('click', (ev) => {
- ev.stopPropagation();
- moveDateInput.value = '';
- if (typeof moveDateInput.showPicker === 'function') {
- moveDateInput.showPicker();
- } else {
- moveDateInput.style.pointerEvents = 'auto';
- moveDateInput.focus();
- moveDateInput.click();
- setTimeout(() => { moveDateInput.style.pointerEvents = 'none'; }, 300);
- }
+moveCalBtn.style.cssText = 'font-size: 13px; line-height: 1; padding: 2px 4px; background: transparent; border: none; pointer-events: none;';
+
+const moveDateInput = document.createElement('input');
+moveDateInput.type = 'date';
+moveDateInput.setAttribute('aria-label', 'Перенести на выбранную дату');
+moveDateInput.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; border: none; padding: 0; margin: 0; -webkit-appearance: none; appearance: none;';
+moveDateInput.addEventListener('click', ev => ev.stopPropagation());
+moveDateInput.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true });
+moveDateInput.addEventListener('change', ev => {
+  ev.stopPropagation();
+  const targetDate = (moveDateInput.value || '').trim();
+  const textToMove = (cleanTaskTitle || t.text || t.title || '').trim();
+  if (!targetDate || !textToMove) return;
+
+  if (typeof schedulePlanEntry === 'function') {
+    schedulePlanEntry(targetDate, taskTime, textToMove);
+  } else {
+    if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
+    state.monthPlans.unshift({
+      id: 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+      date: targetDate,
+      time: taskTime || '',
+      text: textToMove,
+      done: false
+    });
+  }
+
+  state.todayTasks = state.todayTasks.filter(x => x.id !== t.id);
+  saveState();
+  renderTasksViews();
+  if (typeof renderHomeCalendarWidget === 'function') {
+    renderHomeCalendarWidget();
+  }
+  showToast(`Дело перенесено на ${targetDate}`);
 });
 
-actionsWrap.appendChild(moveDateInput);
-actionsWrap.appendChild(moveCalBtn);
+moveDateWrap.appendChild(moveCalBtn);
+moveDateWrap.appendChild(moveDateInput);
+actionsWrap.appendChild(moveDateWrap);
  if (allowDelete) {
  const delBtn = document.createElement('button');
  delBtn.type = 'button';
