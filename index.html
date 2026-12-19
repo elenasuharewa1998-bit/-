@@ -5259,17 +5259,12 @@ function bindMonthlyHabitsEvents() {
  editBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
  editBtn.textContent = '✎';
  editBtn.title = 'Редактировать дело';
- editBtn.addEventListener('click', ev => {
- ev.stopPropagation();
- openEditPlanModal({
- kind: 'today',
- id: t.id,
- modalTitle: 'Редактировать дело дня',
- showTime: true,
- time: taskTime,
- text: cleanTaskTitle
- });
- });
+ editBtn.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if (typeof window.openEditTaskModal === 'function') {
+    window.openEditTaskModal(t);
+  }
+});
  const tUpBtn = document.createElement('button');
  tUpBtn.type = 'button';
  tUpBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 4px;';
