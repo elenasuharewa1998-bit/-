@@ -12653,6 +12653,29 @@ function deleteSleepEntry(dateStr) {
     start();
   }
 })();
+  (() => {
+  const titles = ['Сон 7–8 часов + восстановление нервной системы', 'МФР + Лимфодренаж + Кинезиология'];
+  const delSet = new Set(JSON.parse(localStorage.getItem('deleted_knowledge_ids_v1') || '[]'));
+
+  if (Array.isArray(state.knowledgeItems)) {
+    state.knowledgeItems.forEach(it => {
+      if (it && titles.includes(String(it.title || '').trim())) {
+        if (it.id != null) delSet.add(String(it.id));
+      }
+    });
+    state.knowledgeItems = state.knowledgeItems.filter(it => !titles.includes(String(it?.title || '').trim()));
+  }
+
+  state.deletedKnowledgeIds = [...delSet];
+  state.lastModified = Date.now();
+  localStorage.setItem('deleted_knowledge_ids_v1', JSON.stringify([...delSet]));
+
+  if (typeof saveState === 'function') saveState();
+  if (typeof pushToSupabase === 'function') pushToSupabase(true);
+  else if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+  if (typeof renderAllViews === 'function') renderAllViews();
+  return state.knowledgeItems?.length;
+})();
   </script>
 </body>
 </html>
