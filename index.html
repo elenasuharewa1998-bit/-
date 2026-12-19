@@ -3912,7 +3912,139 @@ function getSupabaseHeaders(extra = {}) {
 }
 
  let queuedCloudAction = null;
+(function () {
+  const SESSION_KEY = 'life_cabinet_supabase_session';
+  let refreshPromise = null;
 
+  function readSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeSession(session) {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch (_) {}
+  }
+
+  function clearSessionAndShowAuth(msg = 'Сессия истекла, войдите снова') {
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    const overlay = document.getElementById('sbAuthOverlay');
+    const errBox = document.getElementById('sbAuthError');
+    if (errBox) errBox.textContent = msg;
+    if (overlay) overlay.style.display = 'flex';
+  }
+
+  async function refreshSupabaseSession(currentSession) {
+    if (!currentSession?.refresh_token) return null;
+    if (refreshPromise) return refreshPromise;
+
+    const baseUrl = (typeof cloudConfig !== 'undefined' && cloudConfig?.url)
+      ? cloudConfig.url.replace(/\/+$/, '')
+      : (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
+    const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig?.apiKey)
+      ? cloudConfig.apiKey
+      : (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
+
+    if (!baseUrl || !apiKey) return null;
+
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${baseUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: {
+            apikey: apiKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ refresh_token: currentSession.refresh_token }),
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data?.access_token) return null;
+
+        const nextSession = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || currentSession.refresh_token,
+          expires_at: data.expires_at,
+          user_email: data.user?.email || currentSession.user_email || '',
+        };
+        writeSession(nextSession);
+        return nextSession;
+      } catch (_) {
+        return null;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+
+    return refreshPromise;
+  }
+
+  window.ensureFreshSupabaseSession = async function (forceRefresh = false) {
+    const session = readSession();
+    if (!session?.access_token) {
+      clearSessionAndShowAuth('');
+      return null;
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const expSec = Number(session.expires_at) || 0;
+    const isExpiringSoon = expSec > 0 && expSec - nowSec <= 120;
+
+    if (forceRefresh || isExpiringSoon) {
+      const refreshed = await refreshSupabaseSession(session);
+      if (refreshed?.access_token) return refreshed;
+      clearSessionAndShowAuth('Сессия истекла, войдите снова');
+      return null;
+    }
+
+    return session;
+  };
+
+  window.supabaseRestFetch = async function (pathAndQuery, options = {}) {
+    const baseUrl = (typeof cloudConfig !== 'undefined' && cloudConfig?.url)
+      ? cloudConfig.url.replace(/\/+$/, '')
+      : (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
+    const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig?.apiKey)
+      ? cloudConfig.apiKey
+      : (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
+
+    let session = await window.ensureFreshSupabaseSession(false);
+    if (!session?.access_token) {
+      throw new Error('NO_AUTH_SESSION');
+    }
+
+    const makeReq = (token) => fetch(`${baseUrl}${pathAndQuery}`, {
+      ...options,
+      headers: {
+        ...(typeof getSupabaseHeaders === 'function' ? getSupabaseHeaders(options.extraHeaders) : {}),
+        apikey: apiKey,
+        Authorization: `Bearer ${token}`,
+        ...(options.headers || {}),
+      },
+    });
+
+    let res = await makeReq(session.access_token);
+    if (res.status === 401) {
+      const clonedText = await res.clone().text().catch(() => '');
+      if (/jwt expired|pgrst303|invalid jwt/i.test(clonedText) || res.status === 401) {
+        session = await window.ensureFreshSupabaseSession(true);
+        if (session?.access_token) {
+          res = await makeReq(session.access_token);
+        }
+      }
+    }
+
+    if (res.status === 401) {
+      clearSessionAndShowAuth('Сессия истекла, войдите снова');
+    }
+    return res;
+  };
+})();
  function scheduleCloudPush() {
  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
  setSyncBadge('saving', '⏳ Сохранение...');
