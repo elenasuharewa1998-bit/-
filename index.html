@@ -3887,6 +3887,17 @@ function loadState() {
       delete baseMerged.healthLogs[dateStr];
     });
   }
+  const pickArray = (key) => (
+    Array.isArray(state && state[key]) && state[key].length
+      ? state[key]
+      : (Array.isArray(parsed && parsed[key]) ? parsed[key] : [])
+  );
+
+  baseMerged.linkSections = pickArray('linkSections');
+  baseMerged.linkItems = pickArray('linkItems');
+  baseMerged.impressions = pickArray('impressions');
+  baseMerged.activeResourceSectionId =
+    (state && state.activeResourceSectionId) || (parsed && parsed.activeResourceSectionId) || '';
   return baseMerged;
  }
 
