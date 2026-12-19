@@ -12363,6 +12363,78 @@ function deleteSleepEntry(dateStr) {
 
   window.renderImpressionsWidget = renderImpressionsWidget;
 })();
+  (function () {
+  const KEY = 'customKnowledgeTopics_v1';
+  const section = document.getElementById('tab-knowledge') || document.querySelector('[data-view="knowledge"]');
+  if (!section) return;
+
+  const careBtn = Array.from(section.querySelectorAll('button')).find(b => b.textContent.trim() === 'Уход');
+  const bar = careBtn ? careBtn.parentElement : null;
+  if (!bar) return;
+
+  window.state = window.state || {};
+  if (!Array.isArray(window.state.customKnowledgeTopics)) {
+    try { window.state.customKnowledgeTopics = JSON.parse(localStorage.getItem(KEY) || '[]'); }
+    catch { window.state.customKnowledgeTopics = []; }
+  }
+
+  const save = () => {
+    localStorage.setItem(KEY, JSON.stringify(window.state.customKnowledgeTopics));
+    if (typeof saveState === 'function') saveState();
+  };
+
+  const renderCustom = () => {
+    bar.querySelectorAll('[data-custom-topic-ui="1"]').forEach(el => el.remove());
+    const baseClass = careBtn.className || 'pill';
+
+    window.state.customKnowledgeTopics.forEach(topic => {
+      const wrap = document.createElement('span');
+      wrap.dataset.customTopicUi = '1';
+      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = baseClass;
+      btn.textContent = topic;
+      btn.addEventListener('click', () => {
+        if (typeof window.setKnowledgeTopicFilter === 'function') window.setKnowledgeTopicFilter(topic);
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '×';
+      del.title = `Удалить «${topic}»`;
+      del.style.cssText = 'border:none;background:transparent;cursor:pointer;padding:0 4px;';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!confirm(`Удалить раздел «${topic}»?`)) return;
+        window.state.customKnowledgeTopics = window.state.customKnowledgeTopics.filter(t => t !== topic);
+        save();
+        renderCustom();
+      });
+
+      wrap.append(btn, del);
+      bar.appendChild(wrap);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.dataset.customTopicUi = '1';
+    addBtn.className = baseClass;
+    addBtn.textContent = '+';
+    addBtn.title = 'Добавить свой раздел';
+    addBtn.addEventListener('click', () => {
+      const name = (prompt('Название нового раздела:') || '').trim();
+      if (!name || window.state.customKnowledgeTopics.includes(name)) return;
+      window.state.customKnowledgeTopics.push(name);
+      save();
+      renderCustom();
+    });
+    bar.appendChild(addBtn);
+  };
+
+  renderCustom();
+})();
 </script>
 </body>
 </html>
