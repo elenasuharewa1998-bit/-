@@ -2959,7 +2959,24 @@
  </div>
  </div>
  </section>
+<div class="card" id="impressionsWidget" style="margin-top:16px;">
+  <div class="card-header-row">
+    <div>
+      <div class="card-title">Впечатления</div>
+      <div class="card-subtitle">Короткие действия и воспоминания, которые порадовали</div>
+    </div>
+    <span class="pill sage" id="impressionsCountPill">0 записей</span>
+  </div>
 
+  <form id="impressionForm" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+    <input type="date" id="impressionDateInput" class="input-field" style="max-width:170px;">
+    <input type="text" id="impressionTextInput" class="input-field" style="flex:1; min-width:200px;" placeholder="Что сегодня порадовало?" required>
+    <button type="submit" class="btn-sage">Добавить</button>
+  </form>
+
+  <div id="impressionsList" style="display:grid; gap:8px; margin-top:12px;"></div>
+</div>
+  
  <!-- ==================== 7. ЖИЗНЕННЫЕ ЦЕЛИ И КОЛЕСО БАЛАНСА ==================== -->
  <section id="tab-pets" class="view-section">
   <div class="card card-sage" id="balanceWheelCard" style="margin-top: 0; margin-bottom: 16px;">
@@ -12216,6 +12233,113 @@ function deleteSleepEntry(dateStr) {
   });
 
   window.renderResourcesPage = renderResourcesPage;
+})();
+</script>
+ <script>
+(function () {
+  function ensureImpressionsState() {
+    if (typeof state !== 'object' || !state) return;
+    if (!Array.isArray(state.impressions)) state.impressions = [];
+  }
+
+  function formatImpressionsText(limit = 30) {
+    ensureImpressionsState();
+    const items = state.impressions.slice(0, limit);
+    if (!items.length) return '';
+    return items.map(it => `- [${it.date || 'без даты'}] ${it.text}`).join('\n');
+  }
+
+  window.getImpressionsPromptText = formatImpressionsText;
+
+  function renderImpressionsWidget() {
+    ensureImpressionsState();
+    const list = document.getElementById('impressionsList');
+    const pill = document.getElementById('impressionsCountPill');
+    const dateInput = document.getElementById('impressionDateInput');
+    if (!list) return;
+
+    if (dateInput && !dateInput.value) {
+      dateInput.value = new Date().toISOString().slice(0, 10);
+    }
+
+    if (pill) {
+      const n = state.impressions.length;
+      pill.textContent = `${n} ${n === 1 ? 'запись' : (n >= 2 && n <= 4 ? 'записи' : 'записей')}`;
+    }
+
+    list.innerHTML = '';
+    if (!state.impressions.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'font-size:13px; color:var(--brown-muted);';
+      empty.textContent = 'Пока пусто — запишите что-то приятное за день.';
+      list.appendChild(empty);
+      return;
+    }
+
+    state.impressions.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(0,0,0,0.03);';
+
+      const body = document.createElement('div');
+      body.style.cssText = 'min-width:0; flex:1;';
+
+      const dateEl = document.createElement('div');
+      dateEl.style.cssText = 'font-size:11px; color:var(--brown-muted); margin-bottom:2px;';
+      dateEl.textContent = item.date || '';
+
+      const textEl = document.createElement('div');
+      textEl.style.cssText = 'font-size:14px; word-break:break-word;';
+      textEl.textContent = item.text;
+
+      body.appendChild(dateEl);
+      body.appendChild(textEl);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-soft';
+      delBtn.textContent = '×';
+      delBtn.title = 'Удалить';
+      delBtn.addEventListener('click', () => {
+        state.impressions = state.impressions.filter(x => x.id !== item.id);
+        if (typeof saveState === 'function') saveState();
+        renderImpressionsWidget();
+      });
+
+      row.appendChild(body);
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureImpressionsState();
+    const form = document.getElementById('impressionForm');
+    const dateInput = document.getElementById('impressionDateInput');
+    const textInput = document.getElementById('impressionTextInput');
+
+    if (form && textInput) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = textInput.value.trim();
+        if (!text) return;
+        const date = (dateInput && dateInput.value) || new Date().toISOString().slice(0, 10);
+
+        state.impressions.unshift({
+          id: 'imp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+          date,
+          text
+        });
+
+        textInput.value = '';
+        if (typeof saveState === 'function') saveState();
+        renderImpressionsWidget();
+      });
+    }
+
+    renderImpressionsWidget();
+  });
+
+  window.renderImpressionsWidget = renderImpressionsWidget;
 })();
 </script>
 </body>
