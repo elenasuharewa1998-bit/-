@@ -1635,7 +1635,7 @@
  <div class="sidebar-footer">
  <div class="sidebar-sync-card">
  <div style="font-weight: 800; color: var(--brown); margin-bottom: 3px;">☁️ Supabase Cloud</div>
- <div id="sidebarSyncHint">Подключено к базе life_cabinet_sync</div>
+ <div id="sidebarSyncHint">Синхронизация Supabase</div>
  <button type="button" class="btn-soft" style="margin-top: 8px; width: 100%; justify-content: center;" id="sidebarOpenSyncBtn">
  Настройки облака
  </button>
@@ -3069,7 +3069,7 @@
  </div>
 
  <div style="font-size: 12.5px; color: var(--brown-muted); margin-bottom: 12px;">
- Ваши настройки Supabase уже предзаполнены. Откройте этот же файл на телефоне или другом компьютере с тем же ключом кабинета — данные синхронизируются автоматически.
+ Синхронизация привязана к вашему аккаунту Supabase. Войдите с тем же аккаунтом на другом устройстве — данные кабинета синхронизируются автоматически. Старый ключ cabinet_key больше не используется.
  </div>
 
  <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
@@ -3082,8 +3082,7 @@
  <input type="text" id="cfgSupabaseKey" class="input-field" placeholder="sb_publishable_..." />
  </div>
  <div>
- <label style="font-size: 11.5px; font-weight: 800; display: block; margin-bottom: 4px;">Личный ключ кабинета (cabinet_key)</label>
- <input type="text" id="cfgCabinetKey" class="input-field" placeholder="my-life-elena-9842-sync1998" />
+ <div style="font-size:12px;color:var(--brown-muted);">Идентификатор кабинета берётся из вашей авторизованной учётной записи Supabase. Отдельный cabinet_key не требуется.</div>
  </div>
  <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
  <input type="checkbox" id="cfgAutoSync" style="width: 17px; height: 17px; accent-color: var(--sage);" />
@@ -3389,6 +3388,7 @@ function applyDailyRollover(force = false) {
 
  /* ==================== CONSTANTS & PRE-CONFIGURED SUPABASE ==================== */
  const STORAGE_KEY = 'my_life_cabinet_v2';
+ const POINTS_HIGHWATER_KEY = 'my_life_cabinet_points_highwater_v1';
  const CLOUD_CFG_KEY = 'my_life_cabinet_cloud_cfg_v2';
 
  const DEFAULT_CLOUD_CONFIG = {
@@ -3804,12 +3804,31 @@ function applyDailyRollover(force = false) {
  }
  return JSON.parse(JSON.stringify(defaultState));
 } 
+function readPointsHighwater() {
+ try { const n = Number(localStorage.getItem(POINTS_HIGHWATER_KEY)); return Number.isFinite(n) && n >= 0 ? n : 0; }
+ catch (_) { return 0; }
+}
+function rememberPointsHighwater(value) {
+ const n = Number(value);
+ if (!Number.isFinite(n) || n < 0) return;
+ try { if (n > readPointsHighwater()) localStorage.setItem(POINTS_HIGHWATER_KEY, String(n)); } catch (_) {}
+}
+function protectPoints(candidate, fallback = 0, allowDecrease = false) {
+ const incoming = Number(candidate);
+ const safeIncoming = Number.isFinite(incoming) && incoming >= 0 ? incoming : 0;
+ const floor = Math.max(Number(fallback) || 0, readPointsHighwater());
+ const result = allowDecrease ? safeIncoming : Math.max(safeIncoming, floor);
+ rememberPointsHighwater(result);
+ return result;
+}
 function loadState() {
  try {
  const raw = localStorage.getItem(STORAGE_KEY);
  if (!raw) return cloneDefaultState();
  const parsed = JSON.parse(raw);
- return mergeWithDefaults(parsed);
+ const loaded = mergeWithDefaults(parsed);
+ loaded.points = protectPoints(loaded.points, 0, false);
+ return loaded;
  } catch (e) {
  return cloneDefaultState();
  }
@@ -3962,6 +3981,7 @@ function saveState(skipCloudSchedule = false) {
  hasUnsyncedLocalChanges = true;
  state.lastModified = Date.now();
  state.updatedAt = new Date().toISOString();
+ state.points = protectPoints(state.points, 0, false);
  try {
  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
  } catch (e) {
@@ -4057,7 +4077,8 @@ async function refreshSupabaseSession() {
       access_token: refreshed.access_token,
       refresh_token: refreshed.refresh_token || session.refresh_token,
       expires_at: refreshed.expires_at || (Math.floor(Date.now() / 1000) + (refreshed.expires_in || 3600)),
-      user_email: refreshed.user?.email || session.user_email || ''
+      user_email: refreshed.user?.email || session.user_email || '',
+      user_id: refreshed.user?.id || session.user_id || ''
     };
     localStorage.setItem('life_cabinet_supabase_session', JSON.stringify(nextSession));
     return nextSession;
@@ -4094,233 +4115,213 @@ let queuedPush = false;
 let queuedPull = false;
 let queuedPushSilent = true;
 let queuedPullSilent = true;
+let syncClientId = '';
+try {
+  syncClientId = localStorage.getItem('my_life_sync_client_id') || '';
+  if (!syncClientId) {
+    syncClientId = (crypto.randomUUID ? crypto.randomUUID() : `client_${Date.now()}_${Math.random().toString(16).slice(2)}`);
+    localStorage.setItem('my_life_sync_client_id', syncClientId);
+  }
+} catch (_) { syncClientId = `client_${Date.now()}`; }
+
+async function getAuthenticatedUserId() {
+  const session = getSupabaseAuthSession();
+  if (!session?.access_token) throw new Error('Войдите в Supabase, чтобы синхронизировать данные.');
+  const response = await supabaseFetch(`${cloudConfig.url}/auth/v1/user`, {
+    method: 'GET',
+    headers: getSupabaseHeaders()
+  });
+  if (!response.ok) throw new Error(`Не удалось проверить аккаунт Supabase (HTTP ${response.status}).`);
+  const user = await response.json();
+  if (!user?.id) throw new Error('Supabase не вернул идентификатор пользователя.');
+  if (session.user_id && session.user_id !== user.id) throw new Error('ID пользователя в сохранённой сессии не совпадает. Войдите в аккаунт заново.');
+  if (!session.user_id) {
+    session.user_id = user.id;
+    localStorage.setItem('life_cabinet_supabase_session', JSON.stringify(session));
+  }
+  return user.id;
+}
 
 function scheduleCloudPush() {
-  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
+  if (!cloudConfig.url || !cloudConfig.apiKey || !getSupabaseAuthSession()?.access_token) return;
   setSyncBadge('saving', '⏳ Сохранение...');
   clearTimeout(pushDebounceTimer);
-  pushDebounceTimer = setTimeout(() => pushToSupabase(true), 2000);
+  pushDebounceTimer = setTimeout(() => pushToSupabase(true), 1800);
 }
 
 function queueCloudWork(type, silent) {
-  if (type === 'push') {
-    queuedPush = true;
-    queuedPushSilent = queuedPushSilent && silent;
-  } else {
-    queuedPull = true;
-    queuedPullSilent = queuedPullSilent && silent;
-  }
+  if (type === 'push') { queuedPush = true; queuedPushSilent = queuedPushSilent && silent; }
+  else { queuedPull = true; queuedPullSilent = queuedPullSilent && silent; }
 }
-
 function drainCloudQueue() {
   if (isSyncingNow) return;
-  // A local write always takes priority over a pull, so a pull can never
-  // replace unsent edits with an older cloud snapshot.
   if (queuedPush) {
-    const silent = queuedPushSilent;
-    queuedPush = false;
-    queuedPushSilent = true;
-    queuedPull = false;
-    queuedPullSilent = true;
-    setTimeout(() => pushToSupabase(silent), 80);
-    return;
+    const silent = queuedPushSilent; queuedPush = false; queuedPushSilent = true;
+    queuedPull = false; queuedPullSilent = true;
+    setTimeout(() => pushToSupabase(silent), 80); return;
   }
   if (queuedPull) {
-    const silent = queuedPullSilent;
-    queuedPull = false;
-    queuedPullSilent = true;
+    const silent = queuedPullSilent; queuedPull = false; queuedPullSilent = true;
     setTimeout(() => pullFromSupabase(silent), 80);
   }
 }
-
 function cloudPayloadSnapshot() {
   const snapshot = { ...state };
   delete snapshot.geminiApiKey;
   return snapshot;
 }
-
 function stableJsonStringify(value) {
   if (Array.isArray(value)) return `[${value.map(stableJsonStringify).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableJsonStringify(value[key])}`).join(',')}}`;
-  }
+  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${stableJsonStringify(value[k])}`).join(',')}}`;
   return JSON.stringify(value);
 }
-
+function makeCloudRow(userId, snapshot) {
+  const now = new Date().toISOString();
+  return {
+    id: userId,
+    user_id: userId,
+    section: 'home',
+    record_type: 'cabinet_state',
+    title: 'Полное состояние личного кабинета',
+    content: {
+      schema_version: 1,
+      revision: localStateRevision,
+      client_id: syncClientId,
+      client_updated_at: now,
+      payload: snapshot
+    },
+    sort_order: 0,
+    updated_at: now
+  };
+}
 async function writeStateToSupabase(silent = false) {
   const revisionAtStart = localStateRevision;
+  const userId = await getAuthenticatedUserId();
   const snapshot = cloudPayloadSnapshot();
-  const nowIso = new Date().toISOString();
-  const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?on_conflict=cabinet_key`;
-
+  const row = makeCloudRow(userId, snapshot);
+  const endpoint = `${cloudConfig.url}/rest/v1/my_life_cabinet_entries?on_conflict=id`;
   const response = await supabaseFetch(endpoint, {
     method: 'POST',
     headers: getSupabaseHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
-    body: JSON.stringify({
-      cabinet_key: cloudConfig.cabinetKey,
-      payload: snapshot,
-      updated_at: nowIso
-    })
+    body: JSON.stringify(row)
   });
-
   if (!response.ok) {
-    let detail = '';
-    try { detail = await response.text(); } catch (_) {}
-    throw new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 240)}` : ''}`);
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Запись в новую таблицу не выполнена: HTTP ${response.status}${detail ? ` — ${detail.slice(0, 300)}` : ''}`);
   }
-
-  // Verify the exact payload stored in Supabase before showing "synced".
-  const verifyUrl = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=payload,updated_at`;
-  const verifyResponse = await supabaseFetch(verifyUrl, {
-    method: 'GET',
-    headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' })
-  });
-  if (!verifyResponse.ok) throw new Error(`Проверка облака: HTTP ${verifyResponse.status}`);
-
+  const verifyUrl = `${cloudConfig.url}/rest/v1/my_life_cabinet_entries?id=eq.${encodeURIComponent(userId)}&user_id=eq.${encodeURIComponent(userId)}&select=id,user_id,content,updated_at`;
+  const verifyResponse = await supabaseFetch(verifyUrl, { method: 'GET', headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' }) });
+  if (!verifyResponse.ok) throw new Error(`Проверка записи в облаке: HTTP ${verifyResponse.status}`);
   const rows = await verifyResponse.json();
-  const storedPayload = Array.isArray(rows) && rows[0]?.payload;
-  if (!storedPayload || stableJsonStringify(storedPayload) !== stableJsonStringify(snapshot)) {
-    throw new Error('Облако не подтвердило сохранение последней версии данных');
-  }
-
-  if (localStateRevision === revisionAtStart) {
-    hasUnsyncedLocalChanges = false;
-  } else {
-    // The user changed data while the request was in flight. Push the newer
-    // local revision immediately after this request completes.
-    queueCloudWork('push', true);
-  }
-
-  const timeLabel = formatTimeHHMM();
-  setSyncBadge('ok', `☁️ Синхронизировано (${timeLabel})`);
-  if (!silent) showToast('Данные сохранены и проверены в облаке Supabase');
+  const storedPayload = rows?.[0]?.content?.payload;
+  if (!storedPayload || stableJsonStringify(storedPayload) !== stableJsonStringify(snapshot)) throw new Error('Supabase не подтвердил сохранение полного состояния кабинета.');
+  if (localStateRevision === revisionAtStart) hasUnsyncedLocalChanges = false;
+  else queueCloudWork('push', true);
+  setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
+  if (!silent) showToast('Данные сохранены и проверены в новой таблице Supabase');
   return true;
 }
-
 async function pushToSupabase(silent = false) {
   clearTimeout(pushDebounceTimer);
-  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) {
-    setSyncBadge('offline', '⚠️ Офлайн / не настроено');
-    return false;
-  }
-  if (isSyncingNow) {
-    queueCloudWork('push', silent);
-    return false;
-  }
-
-  isSyncingNow = true;
-  setSyncBadge('saving', '⏳ Сохранение и проверка...');
+  if (!cloudConfig.url || !cloudConfig.apiKey) { setSyncBadge('offline', '⚠️ Supabase не настроен'); return false; }
+  if (!getSupabaseAuthSession()?.access_token) { setSyncBadge('offline', '🔐 Войдите в Supabase для синхронизации'); return false; }
+  if (isSyncingNow) { queueCloudWork('push', silent); return false; }
+  isSyncingNow = true; setSyncBadge('saving', '⏳ Сохранение и проверка...');
   let result = false;
-  try {
-    result = await writeStateToSupabase(silent);
-  } catch (err) {
-    setSyncBadge('offline', String(err.message || '').includes('401') ? '🔐 Ошибка авторизации облака (401)' : '⚠️ Облако не подтвердило сохранение');
-    showToast(`Не удалось подтвердить сохранение: ${err.message}`);
-  } finally {
-    isSyncingNow = false;
-    drainCloudQueue();
-  }
+  try { result = await writeStateToSupabase(silent); }
+  catch (err) {
+    setSyncBadge('offline', String(err.message).includes('401') ? '🔐 Требуется повторный вход' : '⚠️ Ошибка облачного сохранения');
+    showToast(`Не удалось сохранить в Supabase: ${err.message}`);
+  } finally { isSyncingNow = false; drainCloudQueue(); }
   return result;
 }
-
+async function readCloudRow(userId) {
+  const endpoint = `${cloudConfig.url}/rest/v1/my_life_cabinet_entries?id=eq.${encodeURIComponent(userId)}&user_id=eq.${encodeURIComponent(userId)}&section=eq.home&record_type=eq.cabinet_state&select=id,user_id,content,updated_at`;
+  const response = await supabaseFetch(endpoint, { method: 'GET', headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' }) });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Чтение новой таблицы: HTTP ${response.status}${detail ? ` — ${detail.slice(0, 260)}` : ''}`);
+  }
+  const rows = await response.json();
+  return Array.isArray(rows) ? rows[0] || null : null;
+}
 async function pullFromSupabase(silent = false) {
-  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) {
-    setSyncBadge('offline', '⚠️ Офлайн / не настроено');
-    return false;
-  }
-  if (isSyncingNow) {
-    queueCloudWork('pull', silent);
-    return false;
-  }
-  if (hasUnsyncedLocalChanges) {
-    queueCloudWork('push', true);
-    drainCloudQueue();
-    return false;
-  }
-
-  isSyncingNow = true;
-  setSyncBadge('saving', '⏳ Проверка облака...');
+  if (!cloudConfig.url || !cloudConfig.apiKey) { setSyncBadge('offline', '⚠️ Supabase не настроен'); return false; }
+  if (!getSupabaseAuthSession()?.access_token) { setSyncBadge('offline', '🔐 Войдите в Supabase для синхронизации'); return false; }
+  // Не считаем само наличие localStorage признаком более новой версии:
+  // в новом браузерном профиле там могут лежать только стартовые 18 баллов.
+  // Сначала читаем облачную запись и сравниваем версии ниже.
+  if (isSyncingNow) { queueCloudWork('pull', silent); return false; }
+  if (hasUnsyncedLocalChanges) { queueCloudWork('push', true); drainCloudQueue(); return false; }
+  isSyncingNow = true; setSyncBadge('saving', '⏳ Проверка облака...');
   let result = false;
   try {
-    const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
-    const response = await supabaseFetch(endpoint, {
-      method: 'GET',
-      headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' })
-    });
-    if (!response.ok) {
-      let detail = '';
-      try { detail = await response.text(); } catch (_) {}
-      throw new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 240)}` : ''}`);
-    }
-
-    const rows = await response.json();
-    if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
-      // Re-check the dirty flag immediately before applying cloud state.
-      if (hasUnsyncedLocalChanges) {
-        queueCloudWork('push', true);
-      } else {
-        const cloudRow = rows[0];
-        const cloudUpdatedMs = cloudRow.updated_at ? Date.parse(cloudRow.updated_at) : 0;
-        const localModifiedMs = Number(state.lastModified) || 0;
-        if (cloudUpdatedMs > localModifiedMs + 1500) {
-          const localGeminiKey = state.geminiApiKey || '';
-          state = mergeWithDefaults(cloudRow.payload);
-          state.geminiApiKey = localGeminiKey;
-          state.lastModified = cloudUpdatedMs;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAllViews();
-          setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
-          if (!silent) showToast('Загружены подтверждённо более свежие данные из облака');
-        } else if (localModifiedMs > cloudUpdatedMs + 1500) {
+    const userId = await getAuthenticatedUserId();
+    const cloudRow = await readCloudRow(userId);
+    if (!cloudRow) {
+      // A missing cloud row is initialized from this device; no legacy table is queried.
+      queueCloudWork('push', true);
+      result = true;
+    } else {
+      const payload = cloudRow.content?.payload;
+      if (!payload || typeof payload !== 'object') throw new Error('В облачной записи отсутствует корректное состояние кабинета.');
+      if (hasUnsyncedLocalChanges) queueCloudWork('push', true);
+      else {
+        const cloudPoints = Number(payload.points);
+        const localPoints = Number(state.points) || 0;
+        const protectedFloor = Math.max(localPoints, readPointsHighwater());
+        if (Number.isFinite(cloudPoints) && cloudPoints < protectedFloor) {
+          // A stale cloud snapshot must never roll back the points balance.
+          state.points = protectedFloor;
+          rememberPointsHighwater(protectedFloor);
+          saveState(true);
           queueCloudWork('push', true);
+          result = true;
         } else {
-          setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
-          if (!silent) showToast('Данные уже актуальны');
+        const cloudMs = Date.parse(cloudRow.updated_at || cloudRow.content?.client_updated_at || '') || 0;
+        const localMs = Number(state.lastModified) || 0;
+        if (cloudMs > localMs + 1500 || (!localMs && cloudMs) || (Number.isFinite(cloudPoints) && cloudPoints > localPoints)) {
+          const localGeminiKey = state.geminiApiKey || '';
+          state = mergeWithDefaults(payload);
+          state.geminiApiKey = localGeminiKey;
+          state.lastModified = cloudMs;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStateRevision += 1;
+          hasUnsyncedLocalChanges = false;
+          renderAllViews();
+          if (!silent) showToast('Загружена более свежая версия кабинета из облака');
+        } else if (localMs > cloudMs + 1500) queueCloudWork('push', true);
         }
       }
       result = true;
-    } else {
-      queueCloudWork('push', true);
     }
+    if (!queuedPush) setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
   } catch (err) {
-    setSyncBadge('offline', String(err.message || '').includes('401') ? '🔐 Ошибка авторизации облака (401)' : '⚠️ Ошибка чтения облака');
-    if (!silent || String(err.message || '').includes('401')) showToast(`Не удалось прочитать Supabase: ${err.message}`);
-  } finally {
-    isSyncingNow = false;
-    drainCloudQueue();
-  }
+    setSyncBadge('offline', String(err.message).includes('401') ? '🔐 Требуется повторный вход' : '⚠️ Ошибка чтения облака');
+    if (!silent || String(err.message).includes('401')) showToast(`Не удалось прочитать Supabase: ${err.message}`);
+  } finally { isSyncingNow = false; drainCloudQueue(); }
   return result;
 }
-
 async function forcePullOverwrite() {
- if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
- setSyncBadge('saving', '⏳ Загрузка...');
- try {
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
- const response = await supabaseFetch(endpoint, {
- method: 'GET',
- headers: getSupabaseHeaders()
- });
- if (!response.ok) throw new Error(`HTTP ${response.status}`);
- const rows = await response.json();
- if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
- const localGeminiKey = state.geminiApiKey || '';
- state = mergeWithDefaults(rows[0].payload);
- state.geminiApiKey = localGeminiKey;
- state.lastModified = rows[0].updated_at ? Date.parse(rows[0].updated_at) : Date.now();
- localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
- renderAllViews();
- setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
- showToast('Данные принудительно загружены из облака');
- } else {
- showToast('В облаке пока нет записи с этим ключом кабинета');
- setSyncBadge('offline', `⚠️ Нет записи в облаке (${formatTimeHHMM()})`);
- }
- } catch (err) {
- setSyncBadge('offline', '⚠️ Офлайн / локально');
- showToast('Ошибка загрузки из облака');
- }
- }
+  if (!confirm('Заменить текущие локальные данные версией из облака? Перед заменой будет создана резервная копия.')) return false;
+  try {
+    const backupKey = `my_life_cabinet_backup_before_cloud_pull_${Date.now()}`;
+    localStorage.setItem(backupKey, JSON.stringify({ savedAt: new Date().toISOString(), state }));
+    const userId = await getAuthenticatedUserId();
+    const row = await readCloudRow(userId);
+    if (!row?.content?.payload) throw new Error('В облаке пока нет сохранённой версии кабинета.');
+    const localGeminiKey = state.geminiApiKey || '';
+    state = mergeWithDefaults(row.content.payload);
+    state.points = protectPoints(state.points, 0, false);
+    state.geminiApiKey = localGeminiKey;
+    state.lastModified = Date.parse(row.updated_at || '') || Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStateRevision += 1; hasUnsyncedLocalChanges = false;
+    renderAllViews(); setSyncBadge('ok', `☁️ Загружено (${formatTimeHHMM()})`);
+    showToast('Облачная версия загружена. Локальная копия сохранена.');
+    return true;
+  } catch (err) { setSyncBadge('offline', '⚠️ Не удалось загрузить облачную версию'); showToast(err.message); return false; }
+}
 
  /* ==================== HELPERS ==================== */
  function esc(str) {
@@ -4344,6 +4345,22 @@ async function forcePullOverwrite() {
  saveState();
  updateBannerAndCorgi();
  if (pts > 0) showToast(`+${pts} баллов ${reason}`);
+ }
+
+ // Идемпотентная награда: повторное включение/выключение одной отметки
+ // не позволяет фармить баллы повторно. Для ежедневных действий ключ включает дату.
+ function awardOnceByKey(key, pts = 1, reason = '') {
+  state.rewardLedger = state.rewardLedger && typeof state.rewardLedger === 'object' ? state.rewardLedger : {};
+  if (state.rewardLedger[key]) return false;
+  const now = new Date().toISOString();
+  state.rewardLedger[key] = { points: pts, at: now };
+  state.points = Math.max(0, (Number(state.points) || 0) + pts);
+  state.pointsLedger = Array.isArray(state.pointsLedger) ? state.pointsLedger : [];
+  state.pointsLedger.push({ id: key, date: getLocalDateIso(), points: pts, reason, at: now });
+  saveState();
+  updateBannerAndCorgi();
+  if (pts > 0) showToast(`+${pts} балл${pts === 1 ? '' : 'ов'} ${reason}`);
+  return true;
  }
 
  /* ==================== TAB NAVIGATION ==================== */
@@ -4581,7 +4598,7 @@ document.getElementById('goalPointsBar').style.width = `${goalPct}%`;
  card.addEventListener('click', () => {
  const next = !state.todayChecks[t.key];
  state.todayChecks[t.key] = next;
- if (next) addPoints(1);
+ if (next) awardOnceByKey(`daily-check:${getLocalDateIso()}:${t.key}`, 1, '(отметка дня)');
  else saveState();
  renderHomeFocusTiles();
  });
@@ -4707,7 +4724,7 @@ document.getElementById('goalPointsBar').style.width = `${goalPct}%`;
  const next = !tr.done;
  tr.done = next;
  syncQuickChipsMap();
- if (next) addPoints(1);
+ if (next) awardOnceByKey(`daily-tracker:${getLocalDateIso()}:${tr.id || tr.key}`, 1, '(трекер дня)');
  else saveState();
  renderHomeFocusTiles();
  renderDailyTrackersInPlans();
@@ -4817,7 +4834,7 @@ document.getElementById('goalPointsBar').style.width = `${goalPct}%`;
  left.addEventListener('click', () => {
  tr.done = !tr.done;
  state.quickChips[tr.key || tr.id] = Boolean(tr.done);
- if (tr.done) addPoints(1);
+ if (tr.done) awardOnceByKey(`daily-tracker:${getLocalDateIso()}:${tr.id || tr.key}`, 1, '(трекер дня)');
  else saveState();
  renderDailyTrackersInPlans();
  renderHomeFocusTiles();
@@ -5370,7 +5387,7 @@ function bindMonthlyHabitsEvents() {
  `;
  left.addEventListener('click', () => {
  t.done = !t.done;
- if (t.done) addPoints(1);
+ if (t.done) awardOnceByKey(`today-task:${getLocalDateIso()}:${t.id || t.title}`, 1, '(задача дня)');
  else saveState();
  renderTasksViews();
  renderDailyTrackersInPlans();
@@ -5581,7 +5598,7 @@ actionsWrap.appendChild(moveCalBtn);
  `;
  left.addEventListener('click', () => {
  wp.done = !wp.done;
- if (wp.done) addPoints(1);
+ if (wp.done) awardOnceByKey(`week-plan:${wp.id || wp.text}`, 1, '(план недели)');
  else saveState();
  renderTasksViews();
  });
@@ -5644,7 +5661,7 @@ actionsWrap.appendChild(moveCalBtn);
  `;
  left.addEventListener('click', () => {
  mp.done = !mp.done;
- if (mp.done) addPoints(1);
+ if (mp.done) awardOnceByKey(`month-plan:${mp.id || mp.text}`, 1, '(план месяца)');
  else saveState();
  renderTasksViews();
  });
@@ -5763,7 +5780,7 @@ actionsWrap.appendChild(moveCalBtn);
  renderSimpleList(
  'hobbyDoingList',
  state.hobbies.doing,
- it => { it.done = !it.done; if (it.done) addPoints(1); else saveState(); renderHobbiesAndIdeas(); },
+ it => { it.done = !it.done; if (it.done) awardOnceByKey(`hobby:${it.id || it.text}`, 1, '(хобби)'); else saveState(); renderHobbiesAndIdeas(); },
  it => openEditPlanModal({ kind: 'hobbyDoing', id: it.id, modalTitle: 'Редактировать хобби', text: it.text }),
  it => { state.hobbies.doing = state.hobbies.doing.filter(x => x.id !== it.id); saveState(); renderHobbiesAndIdeas(); }
  );
@@ -5943,7 +5960,7 @@ actionsWrap.appendChild(moveCalBtn);
  checkBtn.title = 'Использовала сегодня';
  checkBtn.addEventListener('click', () => {
  item.used = !item.used;
- if (item.used) addPoints(1);
+ if (item.used) awardOnceByKey(`kitchen-use:${getLocalDateIso()}:${item.id}`, 1, '(использование техники)');
  else saveState();
  renderKitchenAppliances();
  });
@@ -6280,7 +6297,7 @@ actionsWrap.appendChild(moveCalBtn);
  btn.textContent = `${v.taken ? '✓' : '○'} ${v.name}`;
  btn.addEventListener('click', () => {
  v.taken = !v.taken;
- if (v.taken) addPoints(1);
+ if (v.taken) awardOnceByKey(`vitamin:${getLocalDateIso()}:${v.id}`, 1, '(отметка приёма)');
  else saveState();
  renderHealthView();
  });
@@ -6374,7 +6391,7 @@ actionsWrap.appendChild(moveCalBtn);
  `;
  left.addEventListener('click', () => {
  p.done = !p.done;
- if (p.done) addPoints(1);
+ if (p.done) awardOnceByKey(`procedure:${p.id || p.name}`, 1, '(процедура ухода)');
  else saveState();
  renderProceduresView();
  });
@@ -7721,7 +7738,6 @@ if (data?.candidates?.[0]?.content?.parts?.length && text !== 'Ответ пол
  if (id === 'cloudModal') {
  document.getElementById('cfgSupabaseUrl').value = cloudConfig.url;
  document.getElementById('cfgSupabaseKey').value = cloudConfig.apiKey;
- document.getElementById('cfgCabinetKey').value = cloudConfig.cabinetKey;
  document.getElementById('cfgAutoSync').checked = cloudConfig.autoSync;
  }
  if (id === 'wishlistModal') {
@@ -7748,18 +7764,67 @@ if (data?.candidates?.[0]?.content?.parts?.length && text !== 'Ответ пол
  function handleJsonImport(file) {
  if (!file) return;
  const reader = new FileReader();
- reader.onload = ev => {
- try {
- const parsed = JSON.parse(ev.target.result);
- state = mergeWithDefaults(parsed);
- state.lastModified = Date.now();
- saveState();
- renderAllViews();
- closeModal('cloudModal');
- showToast('Данные успешно импортированы из JSON');
- } catch (err) {
- showToast('Ошибка чтения JSON-файла');
- }
+ reader.onload = async ev => {
+  try {
+   const parsedFile = JSON.parse(ev.target.result);
+   if (!parsedFile || typeof parsedFile !== 'object' || Array.isArray(parsedFile)) {
+     throw new Error('Файл должен содержать объект резервной копии');
+   }
+   // Поддерживаем все форматы экспорта, которые использовались в разных версиях кабинета:
+   // прямой state, {data: state}, {state: state}, {payload: state}, а также Supabase CSV payload.
+   let importedSource = parsedFile;
+   for (let depth = 0; depth < 4; depth++) {
+     if (importedSource && typeof importedSource === 'object' && !Array.isArray(importedSource)) {
+       const nested = ['data', 'state', 'payload'].find(k => importedSource[k] && typeof importedSource[k] === 'object' && !Array.isArray(importedSource[k]));
+       if (nested) { importedSource = importedSource[nested]; continue; }
+     }
+     break;
+   }
+   if (!importedSource || typeof importedSource !== 'object' || Array.isArray(importedSource)) {
+     throw new Error('Не удалось найти данные кабинета внутри файла');
+   }
+   // Ключевая защита: не разрешаем импортировать оболочку/не тот JSON,
+   // из-за которого points пропадал и подставлялись стандартные 18 баллов.
+   const recognized = ['points','todayTasks','actualMealLogs','weightLogs','fitnessLogs','knowledgeItems','lifeGoals','wishlist','recipes','healthLogs'];
+   const hasStateShape = recognized.filter(k => Object.prototype.hasOwnProperty.call(importedSource, k)).length >= 2;
+   if (!hasStateShape || !Number.isFinite(Number(importedSource.points))) {
+     throw new Error('В файле не найдено поле points или структура данных кабинета. Текущие данные не изменены.');
+   }
+   const filePoints = Number(importedSource.points);
+   const protectedCurrentPoints = Math.max(Number(state?.points) || 0, readPointsHighwater());
+   const importedPoints = Math.max(filePoints, protectedCurrentPoints);
+   const pointsWarning = filePoints < protectedCurrentPoints
+     ? `\n\nВНИМАНИЕ: в файле ${filePoints} баллов, а подтверждённый локальный максимум — ${protectedCurrentPoints}. Баланс не будет уменьшен.`
+     : '';
+   if (!confirm(`Будут импортированы данные кабинета. Баллы в файле: ${filePoints}. Баланс после импорта: ${importedPoints}.${pointsWarning}\nТекущие данные сначала сохранятся в резервную копию. Продолжить?`)) return;
+
+   const backupKey = `my_life_cabinet_backup_before_import_${Date.now()}`;
+   localStorage.setItem(backupKey, JSON.stringify({ savedAt: new Date().toISOString(), state }));
+   clearTimeout(pushDebounceTimer);
+   const imported = mergeWithDefaults(importedSource);
+   imported.points = importedPoints;
+   imported.lastModified = Date.now();
+   imported.updatedAt = new Date().toISOString();
+   imported.importMeta = {
+     importedAt: new Date().toISOString(),
+     importId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `import_${Date.now()}`,
+     sourceFile: String(file.name || 'backup.json'),
+     sourcePoints: importedPoints
+   };
+   state = imported;
+   state.points = protectPoints(importedPoints, protectedCurrentPoints, false);
+   rememberPointsHighwater(state.points);
+   saveState();
+   renderAllViews();
+   closeModal('cloudModal');
+   if (cloudConfig.autoSync && cloudConfig.url && cloudConfig.apiKey && getSupabaseAuthSession()?.access_token) {
+     await pushToSupabase(true);
+   }
+   showToast(`Импорт завершён: восстановлено ${importedPoints} баллов. Перед импортом создана резервная копия.`);
+  } catch (err) {
+   console.error('JSON import failed:', err);
+   showToast(`Импорт отменён: ${err.message || 'неверный JSON'}`);
+  }
  };
  reader.readAsText(file);
  }
@@ -7871,7 +7936,7 @@ renderActualMealsWidget();
  cloudConfig = {
  url: document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, ''),
  apiKey: document.getElementById('cfgSupabaseKey').value.trim(),
- cabinetKey: document.getElementById('cfgCabinetKey').value.trim() || DEFAULT_CLOUD_CONFIG.cabinetKey,
+ cabinetKey: '',
  autoSync: document.getElementById('cfgAutoSync').checked
  };
  saveCloudConfig();
@@ -7942,11 +8007,14 @@ renderActualMealsWidget();
 
  // Close day & Reset day
  document.getElementById('closeDayBtn').addEventListener('click', () => {
- state.dayClosedCount = (Number(state.dayClosedCount) || 0) + 1;
- addPoints(5, '— день бережно закрыт!');
- launchConfetti();
- document.getElementById('daySummaryText').textContent =
- `День закрыт (${state.dayClosedCount} раз). Бонус +5 баллов начислен — отдыхайте с удовольствием!`;
+  const awarded = finishDayOnce(getLocalDateIso());
+  if (awarded) {
+   launchConfetti();
+   document.getElementById('daySummaryText').textContent = 'День закрыт. Бонус +5 баллов начислен один раз. Отдыхайте с удовольствием!';
+  } else {
+   document.getElementById('daySummaryText').textContent = 'Этот день уже закрыт — бонус +5 был начислен ранее.';
+   showToast('День уже закрыт. Повторные баллы не начисляются.');
+  }
  });
 
  document.getElementById('resetDayBtn').addEventListener('click', () => {
@@ -8693,7 +8761,7 @@ function bindActualMealsEvents() {
  `;
  left.addEventListener('click', () => {
  mp.done = !mp.done;
- if (mp.done) addPoints(1);
+ if (mp.done) awardOnceByKey(`month-plan:${mp.id || mp.text}`, 1, '(план месяца)');
  else saveState();
  renderTasksViews();
  renderHomeCalendarWidget();
@@ -10278,7 +10346,11 @@ function bindActualMealsEvents() {
 
  /* ==================== INITIALIZATION ==================== */
  document.addEventListener('DOMContentLoaded', async () => {
- applyDailyRollover();
+ // ВАЖНО: не вызываем applyDailyRollover до облачной загрузки.
+ // Для нового браузера state сначала содержит defaultState (18 баллов),
+ // а applyDailyRollover при пустой lastDailyResetDate вызывает saveState().
+ // Это создавало localStorage с дефолтами и ошибочно заставляло стартовую
+ // синхронизацию отправлять 18 баллов в облако вместо чтения сохранённого кабинета.
  bindAllEvents();
  bindMonthlyHabitsEvents();
  renderMonthlyHabitMatrix();
@@ -10317,18 +10389,22 @@ function bindActualMealsEvents() {
  initHealthDateDefault();
  renderAllViews();
 
- // Cloud sync on load & visibility return
- if (cloudConfig.autoSync && cloudConfig.url && cloudConfig.apiKey && cloudConfig.cabinetKey) {
- await pullFromSupabase(true);
- applyDailyRollover();
+ // Cloud sync on load: always compare with the authenticated cloud snapshot.
+ // pullFromSupabase preserves real unsynced edits and chooses the newer state;
+ // a default local state (18 points) must not be pushed over an existing cloud state.
+ if (cloudConfig.autoSync && cloudConfig.url && cloudConfig.apiKey && getSupabaseAuthSession()?.access_token) {
+   await pullFromSupabase(true);
  } else {
- setSyncBadge('offline', '⚠️ Офлайн / не настроено');
+ setSyncBadge('offline', getSupabaseAuthSession()?.access_token ? '⚠️ Автосинхронизация выключена' : '🔐 Войдите в Supabase для синхронизации');
  }
+ // Только после попытки облачного восстановления разрешаем ежедневное
+ // обслуживание: оно может создать первую локальную запись.
+ applyDailyRollover();
 
  document.addEventListener('visibilitychange', () => {
  if (document.visibilityState === 'visible') {
   applyDailyRollover();
-  if (cloudConfig.autoSync && navigator.onLine) pullFromSupabase(true);
+  if (cloudConfig.autoSync && navigator.onLine) pushToSupabase(true);
   else if (cloudConfig.autoSync) setSyncBadge('offline', '⚠️ Нет интернета · данные сохранены локально');
  }
  });
@@ -10338,10 +10414,10 @@ function bindActualMealsEvents() {
   setSyncBadge('offline', '⚠️ Нет интернета · данные сохранены локально');
  });
  window.addEventListener('online', () => {
-  if (!cloudConfig.autoSync || !cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
+  if (!cloudConfig.autoSync || !cloudConfig.url || !cloudConfig.apiKey || !getSupabaseAuthSession()?.access_token) return;
   setSyncBadge('saving', '⏳ Интернет восстановлен · проверяем облако...');
   clearTimeout(pushDebounceTimer);
-  pullFromSupabase(true);
+  pushToSupabase(true);
  });
 
  // Убрана дополнительная POST-запись при закрытии страницы:
@@ -11579,6 +11655,7 @@ function getSupabaseAuthSession() {
         refresh_token: data.refresh_token,
         expires_at: data.expires_at,
         user_email: data.user?.email || emailInput.value.trim(),
+        user_id: data.user?.id || ''
       }));
       hideAuth();
       if (typeof hasUnsyncedLocalChanges !== 'undefined' && hasUnsyncedLocalChanges && typeof pushToSupabase === 'function') pushToSupabase(false);
@@ -12029,15 +12106,29 @@ const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
 </script>
  <script>
   function finishDayOnce(dateKey = getLocalDateIso()) {
+    if (!state || typeof state !== 'object') return false;
     state.completedDays = state.completedDays || {};
-    if (state.completedDays[dateKey]?.pointsAwarded) return false;
-    const earned = typeof calculateDayPoints === 'function' ? calculateDayPoints(dateKey) : 0;
-    state.completedDays[dateKey] = { ...(state.completedDays[dateKey] || {}), points: earned, pointsAwarded: true, at: new Date().toISOString() };
-    state.points = (Number(state.points) || 0) + earned;
+    const existing = state.completedDays[dateKey] || {};
+    if (existing.closedManually || existing.pointsAwarded) return false;
+    const now = new Date().toISOString();
+    state.completedDays[dateKey] = {
+      ...existing,
+      closedManually: true,
+      points: 5,
+      pointsAwarded: true,
+      closedAt: now
+    };
+    state.dayClosedCount = (Number(state.dayClosedCount) || 0) + 1;
+    state.points = Math.max(0, (Number(state.points) || 0) + 5);
+    state.pointsLedger = Array.isArray(state.pointsLedger) ? state.pointsLedger : [];
+    state.pointsLedger.push({ id: `day-close:${dateKey}`, date: dateKey, points: 5, reason: 'Закрытие дня', at: now });
     saveState();
     renderAllViews();
+    updateBannerAndCorgi();
+    showToast('+5 баллов — день закрыт');
     return true;
   }
+
 function deleteSleepEntry(dateStr) {
   state.healthLogs = state.healthLogs || {};
   state.deletedHealthLogs = state.deletedHealthLogs || {};
