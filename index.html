@@ -12564,12 +12564,13 @@ function deleteSleepEntry(dateStr) {
     mo.observe(document.body, { childList: true, subtree: true });
   };
 
-  if (document.readyState === 'loading') {
+    if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, { once: true });
   } else {
     start();
   }
-  </script>
+})();
+</script>
  <script id="supabaseResetGuardFix">
 (function () {
   if (window.__supabaseResetGuardInstalled) return;
