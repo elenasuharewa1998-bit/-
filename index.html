@@ -12744,10 +12744,18 @@ function deleteSleepEntry(dateStr) {
     window.pullFromSupabase = guardedPull;
   }
 
-  function wrapPushToSupabase() {
+   function wrapPushToSupabase() {
     if (typeof window.pushToSupabase !== 'function' || window.pushToSupabase.__guarded) return;
-    const origPush = window
-           .pushToSupabase;
+    const origPush = window.pushToSupabase;
+    window.pushToSupabase = async function (...args) {
+      try {
+        return await origPush.apply(this, args);
+      } catch (e) {
+        console.warn('pushToSupabase error:', e);
+        throw e;
+      }
+    };
+    window.pushToSupabase.__guarded = true;
   }
 })();
 </script>
