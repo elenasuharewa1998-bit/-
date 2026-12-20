@@ -12687,7 +12687,7 @@ function deleteSleepEntry(dateStr) {
     const input = e.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
     const file = input.files && input.files[0];
-    if (!file || !/\.json\$/i.test(file.name)) return;
+    if (!file || !/\.json$/i.test(file.name)) return;
     setTimeout(() => {
       if (window.state && countMeaningfulData(window.state) > 0) {
         window.markImportedStateForSync(window.state);
