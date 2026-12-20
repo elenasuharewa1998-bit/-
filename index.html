@@ -1554,13 +1554,10 @@
 [id*="dayEvent"] button {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
-}
-
-@media (max-width: 820px) {
+ @media (max-width: 820px) {
   #balanceWheelCard .balance-wheel-layout {
     grid-template-columns: 1fr !important;
   }
-}
 </style>
 </head>
 <body>
@@ -1586,7 +1583,6 @@
  <button type="button" class="nav-btn" data-tab="knowledge"><span class="nav-icon">💡</span>Инсайты и знания</button>
  <button type="button" class="nav-btn" data-tab="blog"><span class="nav-icon">📝</span>Блог</button>
  <button type="button" class="nav-btn" data-tab="pets"><span class="nav-icon">🎯</span>Жизненные цели</button>
-  <button type="button" class="nav-btn" data-tab="resources"><span class="nav-icon">🔗</span>Ссылки и документы</button>
  <button type="button" class="nav-btn" data-tab="analytics"><span class="nav-icon">📊</span>Анализ жизни</button>
  </nav>
  </div>
@@ -2659,13 +2655,6 @@
  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
  <span class="pill sage" id="collegeCurrentMonthPill">Месяц</span>
  <button type="button" class="btn-soft" id="resetCollegeHistoryBtn">🗑 Обнулить историю</button>
-<a
-  href="https://imk037.gosuslugi.ru/grafik-zanyatiy/"
-  target="_blank"
-  rel="noopener noreferrer"
-  class="btn-soft"
-  id="collegeScheduleLinkBtn"
->Сайт колледжа</a>
  </div>
  </div>
 
@@ -2740,33 +2729,7 @@
  </div>
  </div>
  </section>
-<section id="tab-resources" class="view-section">
-  <div class="card" style="margin-bottom:16px;">
-    <div class="card-header-row">
-      <div>
-        <div class="card-title">Ссылки и документы</div>
-        <div class="card-subtitle">Разделы и карточки для таблиц, конспектов, расписаний и полезных ссылок</div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-soft" id="addResourceSectionBtn">+ Раздел</button>
-        <button type="button" class="btn-soft" id="renameResourceSectionBtn">Переименовать</button>
-        <button type="button" class="btn-soft" id="deleteResourceSectionBtn">Удалить раздел</button>
-      </div>
-    </div>
-    <div id="resourceSectionsBar" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
-  </div>
 
-  <div class="card" style="margin-bottom:16px;">
-    <form id="resourceItemForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
-      <input type="text" id="resourceTitleInput" class="input-field" placeholder="Название (например, Расписание)" required>
-      <input type="url" id="resourceUrlInput" class="input-field" placeholder="https://..." required>
-      <button type="submit" class="btn-sage" id="resourceSubmitBtn">Добавить ссылку</button>
-      <button type="button" class="btn-soft" id="resourceCancelEditBtn" style="display:none;">Отмена</button>
-    </form>
-  </div>
-
-  <div id="resourceCardsList" style="display:grid; gap:10px;"></div>
-</section>
  <!-- ==================== 5B. ИНСАЙТЫ И ЗНАНИЯ ==================== -->
  <section id="tab-knowledge" class="view-section">
  <div class="card" style="margin-bottom: 16px;">
@@ -2969,24 +2932,6 @@
  <svg id="habitsEnergySvg" class="chart-card-svg" viewBox="0 0 520 220" preserveAspectRatio="none"></svg>
  </div>
  </div>
-<div class="card" id="impressionsWidget" style="margin-top:16px;">
-  <div class="card-header-row">
-    <div>
-      <div class="card-title">Впечатления</div>
-      <div class="card-subtitle">Короткие действия и воспоминания, которые порадовали</div>
-    </div>
-    <span class="pill sage" id="impressionsCountPill">0 записей</span>
-  </div>
-
-  <form id="impressionForm" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-    <input type="date" id="impressionDateInput" class="input-field" style="max-width:170px;">
-    <input type="text" id="impressionTextInput" class="input-field" style="flex:1; min-width:200px;" placeholder="Что сегодня порадовало?" required>
-    <button type="submit" class="btn-sage">Добавить</button>
-  </form>
-
-  <div id="impressionsList" style="display:grid; gap:8px; margin-top:12px;"></div>
-</div>
-  
  </section>
 
  <!-- ==================== 7. ЖИЗНЕННЫЕ ЦЕЛИ И КОЛЕСО БАЛАНСА ==================== -->
@@ -3064,7 +3009,6 @@
  <button type="button" class="mobile-nav-btn" data-tab="knowledge"><span>💡</span><span>Инсайты</span></button>
  <button type="button" class="mobile-nav-btn" data-tab="blog"><span>📝</span><span>Блог</span></button>
  <button type="button" class="mobile-nav-btn" data-tab="pets"><span>🎯</span><span>Цели</span></button>
-  <button type="button" class="mobile-nav-btn" data-tab="resources"><span>🔗</span><span>Ссылки</span></button>
  <button type="button" class="mobile-nav-btn" data-tab="analytics"><span>📊</span><span>Анализ</span></button>
  </nav>
 
@@ -3900,18 +3844,6 @@ function loadState() {
       delete baseMerged.healthLogs[dateStr];
     });
   }
-  const pickArray = (key) => (
-    Array.isArray(state && state[key]) && state[key].length
-      ? state[key]
-      : (Array.isArray(parsed && parsed[key]) ? parsed[key] : [])
-  );
-
-  baseMerged.linkSections = pickArray('linkSections');
-  baseMerged.linkItems = pickArray('linkItems');
-  baseMerged.impressions = pickArray('impressions');
-  baseMerged.activeResourceSectionId =
-    (state && state.activeResourceSectionId) || (parsed && parsed.activeResourceSectionId) || '';
-  baseMerged.customKnowledgeTopics = pickArray('customKnowledgeTopics');
   return baseMerged;
  }
 
@@ -3980,139 +3912,7 @@ function getSupabaseHeaders(extra = {}) {
 }
 
  let queuedCloudAction = null;
-(function () {
-  const SESSION_KEY = 'life_cabinet_supabase_session';
-  let refreshPromise = null;
 
-  function readSession() {
-    try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function writeSession(session) {
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch (_) {}
-  }
-
-  function clearSessionAndShowAuth(msg = 'Сессия истекла, войдите снова') {
-    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-    const overlay = document.getElementById('sbAuthOverlay');
-    const errBox = document.getElementById('sbAuthError');
-    if (errBox) errBox.textContent = msg;
-    if (overlay) overlay.style.display = 'flex';
-  }
-
-  async function refreshSupabaseSession(currentSession) {
-    if (!currentSession?.refresh_token) return null;
-    if (refreshPromise) return refreshPromise;
-
-    const baseUrl = (typeof cloudConfig !== 'undefined' && cloudConfig?.url)
-      ? cloudConfig.url.replace(/\/+$/, '')
-      : (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
-    const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig?.apiKey)
-      ? cloudConfig.apiKey
-      : (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
-
-    if (!baseUrl || !apiKey) return null;
-
-    refreshPromise = (async () => {
-      try {
-        const res = await fetch(`${baseUrl}/auth/v1/token?grant_type=refresh_token`, {
-          method: 'POST',
-          headers: {
-            apikey: apiKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ refresh_token: currentSession.refresh_token }),
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!data?.access_token) return null;
-
-        const nextSession = {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || currentSession.refresh_token,
-          expires_at: data.expires_at,
-          user_email: data.user?.email || currentSession.user_email || '',
-        };
-        writeSession(nextSession);
-        return nextSession;
-      } catch (_) {
-        return null;
-      } finally {
-        refreshPromise = null;
-      }
-    })();
-
-    return refreshPromise;
-  }
-
-  window.ensureFreshSupabaseSession = async function (forceRefresh = false) {
-    const session = readSession();
-    if (!session?.access_token) {
-      clearSessionAndShowAuth('');
-      return null;
-    }
-
-    const nowSec = Math.floor(Date.now() / 1000);
-    const expSec = Number(session.expires_at) || 0;
-    const isExpiringSoon = expSec > 0 && expSec - nowSec <= 120;
-
-    if (forceRefresh || isExpiringSoon) {
-      const refreshed = await refreshSupabaseSession(session);
-      if (refreshed?.access_token) return refreshed;
-      clearSessionAndShowAuth('Сессия истекла, войдите снова');
-      return null;
-    }
-
-    return session;
-  };
-
-  window.supabaseRestFetch = async function (pathAndQuery, options = {}) {
-    const baseUrl = (typeof cloudConfig !== 'undefined' && cloudConfig?.url)
-      ? cloudConfig.url.replace(/\/+$/, '')
-      : (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
-    const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig?.apiKey)
-      ? cloudConfig.apiKey
-      : (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
-
-    let session = await window.ensureFreshSupabaseSession(false);
-    if (!session?.access_token) {
-      throw new Error('NO_AUTH_SESSION');
-    }
-
-    const makeReq = (token) => fetch(`${baseUrl}${pathAndQuery}`, {
-      ...options,
-      headers: {
-        ...(typeof getSupabaseHeaders === 'function' ? getSupabaseHeaders(options.extraHeaders) : {}),
-        apikey: apiKey,
-        Authorization: `Bearer ${token}`,
-        ...(options.headers || {}),
-      },
-    });
-
-    let res = await makeReq(session.access_token);
-    if (res.status === 401) {
-      const clonedText = await res.clone().text().catch(() => '');
-      if (/jwt expired|pgrst303|invalid jwt/i.test(clonedText) || res.status === 401) {
-        session = await window.ensureFreshSupabaseSession(true);
-        if (session?.access_token) {
-          res = await makeReq(session.access_token);
-        }
-      }
-    }
-
-    if (res.status === 401) {
-      clearSessionAndShowAuth('Сессия истекла, войдите снова');
-    }
-    return res;
-  };
-})();
  function scheduleCloudPush() {
  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
  setSyncBadge('saving', '⏳ Сохранение...');
@@ -4123,12 +3923,13 @@ function getSupabaseHeaders(extra = {}) {
  }
 
  async function writeStateToSupabase(silent = false) {
- const nowMs = Date.now();
- const nowIso = new Date(nowMs).toISOString();
- state.lastModified = nowMs;
- window.state = state;
- localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
- ...
+ const nowIso = new Date().toISOString();
+ const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?on_conflict=cabinet_key`;
+ const response = await fetch(endpoint, {
+ method: 'POST',
+ headers: getSupabaseHeaders({
+ Prefer: 'resolution=merge-duplicates,return=representation'
+ }),
  body: JSON.stringify({
  cabinet_key: cloudConfig.cabinetKey,
  payload: state,
@@ -4186,9 +3987,11 @@ function getSupabaseHeaders(extra = {}) {
  setSyncBadge('saving', '⏳ Синхронизация...');
 
  try {
- const response = await supabaseRestFetch(`/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`, {
-  method: 'GET'
-});
+ const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
+ const response = await fetch(endpoint, {
+ method: 'GET',
+ headers: getSupabaseHeaders()
+ });
 
  if (!response.ok) {
  throw new Error(`HTTP ${response.status}`);
@@ -4204,7 +4007,6 @@ function getSupabaseHeaders(extra = {}) {
  state = mergeWithDefaults(cloudRow.payload);
  state.lastModified = cloudUpdatedMs;
  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  window.state = state;
  renderAllViews();
  setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
  if (!silent) showToast('Загружены свежие данные из облака');
@@ -4242,14 +4044,15 @@ function getSupabaseHeaders(extra = {}) {
  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
  setSyncBadge('saving', '⏳ Загрузка...');
  try {
- const response = await supabaseRestFetch(`/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`, {
-  method: 'GET'
-});
+ const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
+ const response = await fetch(endpoint, {
+ method: 'GET',
+ headers: getSupabaseHeaders()
+ });
  if (!response.ok) throw new Error(`HTTP ${response.status}`);
  const rows = await response.json();
  if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
  state = mergeWithDefaults(rows[0].payload);
-  window.state = state;
  state.lastModified = rows[0].updated_at ? Date.parse(rows[0].updated_at) : Date.now();
  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
  renderAllViews();
@@ -5328,12 +5131,17 @@ function bindMonthlyHabitsEvents() {
  editBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 6px;';
  editBtn.textContent = '✎';
  editBtn.title = 'Редактировать дело';
- editBtn.addEventListener('click', (ev) => {
-  ev.stopPropagation();
-  if (typeof window.openEditTaskModal === 'function') {
-    window.openEditTaskModal(t);
-  }
-});
+ editBtn.addEventListener('click', ev => {
+ ev.stopPropagation();
+ openEditPlanModal({
+ kind: 'today',
+ id: t.id,
+ modalTitle: 'Редактировать дело дня',
+ showTime: true,
+ time: taskTime,
+ text: cleanTaskTitle
+ });
+ });
  const tUpBtn = document.createElement('button');
  tUpBtn.type = 'button';
  tUpBtn.style.cssText = 'font-size: 12px; color: var(--brown-muted); padding: 2px 4px;';
@@ -5361,6 +5169,59 @@ function bindMonthlyHabitsEvents() {
  actionsWrap.appendChild(tUpBtn);
  actionsWrap.appendChild(tDownBtn);
  actionsWrap.appendChild(editBtn);
+const moveDateInput = document.createElement('input');
+moveDateInput.type = 'date';
+moveDateInput.tabIndex = -1;
+moveDateInput.style.cssText = 'position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px;';
+moveDateInput.addEventListener('click', ev => ev.stopPropagation());
+moveDateInput.addEventListener('change', ev => {
+ ev.stopPropagation();
+ const targetDate = (moveDateInput.value || '').trim();
+ const textToMove = (cleanTaskTitle || t.text || t.title || '').trim();
+ if (!targetDate || !textToMove) return;
+
+ if (typeof schedulePlanEntry === 'function') {
+ schedulePlanEntry(targetDate, taskTime, textToMove);
+ } else {
+ if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
+ state.monthPlans.unshift({
+ id: 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+ date: targetDate,
+ time: taskTime || '',
+ text: textToMove,
+ done: false
+ });
+ }
+
+ state.todayTasks = state.todayTasks.filter(x => x.id !== t.id);
+ saveState();
+ renderTasksViews();
+ if (typeof renderHomeCalendarWidget === 'function') {
+ renderHomeCalendarWidget();
+ }
+ showToast(`Дело перенесено на ${targetDate}`);
+});
+
+const moveCalBtn = document.createElement('button');
+moveCalBtn.type = 'button';
+moveCalBtn.textContent = '📅';
+moveCalBtn.title = 'Перенести на выбранную дату';
+moveCalBtn.style.cssText = 'font-size: 13px; line-height: 1; padding: 2px 4px; background: transparent; border: none; cursor: pointer;';
+moveCalBtn.addEventListener('click', (ev) => {
+ ev.stopPropagation();
+ moveDateInput.value = '';
+ if (typeof moveDateInput.showPicker === 'function') {
+ moveDateInput.showPicker();
+ } else {
+ moveDateInput.style.pointerEvents = 'auto';
+ moveDateInput.focus();
+ moveDateInput.click();
+ setTimeout(() => { moveDateInput.style.pointerEvents = 'none'; }, 300);
+ }
+});
+
+actionsWrap.appendChild(moveDateInput);
+actionsWrap.appendChild(moveCalBtn);
  if (allowDelete) {
  const delBtn = document.createElement('button');
  delBtn.type = 'button';
@@ -11554,32 +11415,25 @@ async function enablePushNotifications() {
     }
 
     const json = sub.toJSON();
-    const apiUrl = (typeof cloudConfig !== 'undefined' && cloudConfig.url) ? cloudConfig.url.replace(/\/$/, '') : SUPABASE_URL;
-    const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig.apiKey) ? cloudConfig.apiKey : SUPABASE_ANON_KEY;
-    const cabinetKey = (typeof cloudConfig !== 'undefined' && cloudConfig.cabinetKey) ? cloudConfig.cabinetKey : getCabinetKey();
+const apiUrl = (typeof cloudConfig !== 'undefined' && cloudConfig.url) ? cloudConfig.url.replace(/\/$/, '') : SUPABASE_URL;
+const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig.apiKey) ? cloudConfig.apiKey : SUPABASE_ANON_KEY;
+const cabinetKey = (typeof cloudConfig !== 'undefined' && cloudConfig.cabinetKey) ? cloudConfig.cabinetKey : getCabinetKey();
 
-    let authToken = apiKey;
-    try {
-      const rawSession = localStorage.getItem('life_cabinet_supabase_session');
-      const session = rawSession ? JSON.parse(rawSession) : null;
-      if (session && session.access_token) authToken = session.access_token;
-    } catch (_) {}
-
-    const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions?on_conflict=endpoint`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': apiKey,
-        'Authorization': `Bearer ${authToken}`,
-        'Prefer': 'resolution=merge-duplicates,return=minimal'
-      },
-      body: JSON.stringify({
-        endpoint: json.endpoint,
-        p256dh: json.keys.p256dh,
-        auth: json.keys.auth,
-        cabinet_key: cabinetKey
-      })
-    });
+const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'apikey': apiKey,
+    'Authorization': `Bearer ${apiKey}`,
+    'Prefer': 'resolution=merge-duplicates'
+  },
+  body: JSON.stringify({
+    endpoint: json.endpoint,
+    p256dh: json.keys.p256dh,
+    auth: json.keys.auth,
+    cabinet_key: cabinetKey
+  })
+});
 
     if (!res.ok) {
       const errText = await res.text();
@@ -11875,947 +11729,6 @@ function deleteSleepEntry(dateStr) {
   if (typeof renderSleep30AnalyticsBlock === 'function') renderSleep30AnalyticsBlock();
   if (typeof showToast === 'function') showToast(`Запись за ${dateStr} удалена`);
 }
-</script>
- <div id="editTaskModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#fff; border-radius:16px; padding:18px; width:100%; max-width:380px; box-shadow:0 12px 32px rgba(0,0,0,0.2);">
-    <div style="font-weight:700; font-size:16px; margin-bottom:12px;">Редактировать дело</div>
-    <label style="display:block; font-size:12px; margin-bottom:4px;">Название</label>
-    <input id="editTaskTitleInput" type="text" class="input-field" style="width:100%; margin-bottom:12px;">
-    <label style="display:block; font-size:12px; margin-bottom:4px;">Перенести на дату (необязательно)</label>
-    <input id="editTaskDateInput" type="date" class="input-field" style="width:100%; margin-bottom:14px;">
-    <div style="display:flex; gap:8px; justify-content:flex-end;">
-      <button type="button" id="editTaskCancelBtn" class="btn-soft">Отмена</button>
-      <button type="button" id="editTaskSaveBtn" class="btn-sage">Сохранить</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  const modal = document.getElementById('editTaskModal');
-  const titleInput = document.getElementById('editTaskTitleInput');
-  const dateInput = document.getElementById('editTaskDateInput');
-  const cancelBtn = document.getElementById('editTaskCancelBtn');
-  const saveBtn = document.getElementById('editTaskSaveBtn');
-  if (!modal || !titleInput || !dateInput || !cancelBtn || !saveBtn) return;
-
-  let currentTaskId = null;
-
-  window.openEditTaskModal = function (task) {
-    currentTaskId = task.id;
-    titleInput.value = task.text || task.title || '';
-    dateInput.value = '';
-    modal.style.display = 'flex';
-    setTimeout(() => titleInput.focus(), 50);
-  };
-
-  function closeModal() {
-    modal.style.display = 'none';
-    currentTaskId = null;
-  }
-
-  cancelBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-
-  saveBtn.addEventListener('click', () => {
-    if (!currentTaskId || !Array.isArray(state.todayTasks)) return closeModal();
-    const idx = state.todayTasks.findIndex(x => x.id === currentTaskId);
-    if (idx === -1) return closeModal();
-
-    const t = state.todayTasks[idx];
-    const newTitle = titleInput.value.trim();
-    const targetDate = (dateInput.value || '').trim();
-
-    if (newTitle) {
-      if ('text' in t) t.text = newTitle;
-      if ('title' in t) t.title = newTitle;
-    }
-
-    if (targetDate) {
-      const textToMove = newTitle || t.text || t.title || '';
-      if (typeof schedulePlanEntry === 'function') {
-        schedulePlanEntry(targetDate, t.time || '', textToMove);
-      } else {
-        if (!Array.isArray(state.monthPlans)) state.monthPlans = [];
-        state.monthPlans.unshift({
-          id: 'mp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
-          date: targetDate,
-          time: t.time || '',
-          text: textToMove,
-          done: false
-        });
-      }
-      state.todayTasks.splice(idx, 1);
-      if (typeof showToast === 'function') showToast(`Дело перенесено на ${targetDate}`);
-    }
-
-    if (typeof saveState === 'function') saveState();
-    if (typeof renderTasksViews === 'function') renderTasksViews();
-    if (typeof renderHomeCalendarWidget === 'function') renderHomeCalendarWidget();
-    closeModal();
-  });
-})();
-</script>
- <script>
-(function () {
-  const STORAGE_NS = 'life_resources_v1';
-
-  function ensureResourcesState() {
-    if (typeof state !== 'object' || !state) return;
-
-    if (!Array.isArray(state.linkSections)) state.linkSections = [];
-    if (!Array.isArray(state.linkItems)) state.linkItems = [];
-
-    if (state.linkSections.length === 0) {
-      state.linkSections = [
-        { id: 'sec_study', title: 'Учёба' },
-        { id: 'sec_blog', title: 'Блог' }
-      ];
-    }
-
-    // Мягкая миграция старых ключей, если они есть в state или localStorage
-    const migratedKey = 'life_resources_migrated_v1';
-    if (!localStorage.getItem(migratedKey)) {
-      const pushLegacy = (list, sectionId, fallbackLabel) => {
-        if (!Array.isArray(list)) return;
-        list.forEach((entry, idx) => {
-          const url = typeof entry === 'string' ? entry : (entry && (entry.url || entry.href || entry.link));
-          if (!url) return;
-          const title = (typeof entry === 'object' && (entry.title || entry.name)) || `${fallbackLabel} ${idx + 1}`;
-          const exists = state.linkItems.some(it => it.sectionId === sectionId && it.url === url);
-          if (!exists) {
-            state.linkItems.push({
-              id: 'res_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
-              sectionId,
-              title,
-              url: String(url).trim()
-            });
-          }
-        });
-      };
-
-      pushLegacy(state.studySheets, 'sec_study', 'Таблица учёбы');
-      pushLegacy(state.blogSheets, 'sec_blog', 'Таблица блога');
-
-      const scheduleUrl = state.collegeScheduleUrl || localStorage.getItem('collegeScheduleUrl');
-      if (scheduleUrl && !state.linkItems.some(it => it.url === scheduleUrl)) {
-        state.linkItems.push({
-          id: 'res_' + Date.now() + '_sched',
-          sectionId: 'sec_study',
-          title: 'Расписание колледжа',
-          url: String(scheduleUrl).trim()
-        });
-      }
-
-      localStorage.setItem(migratedKey, '1');
-      if (typeof saveState === 'function') saveState();
-    }
-
-    if (!state.activeResourceSectionId || !state.linkSections.some(s => s.id === state.activeResourceSectionId)) {
-      state.activeResourceSectionId = state.linkSections[0].id;
-    }
-  }
-
-  let editingItemId = null;
-
-  function renderResourcesPage() {
-    ensureResourcesState();
-    const bar = document.getElementById('resourceSectionsBar');
-    const list = document.getElementById('resourceCardsList');
-    const titleInput = document.getElementById('resourceTitleInput');
-    const urlInput = document.getElementById('resourceUrlInput');
-    const submitBtn = document.getElementById('resourceSubmitBtn');
-    const cancelBtn = document.getElementById('resourceCancelEditBtn');
-    if (!bar || !list) return;
-
-    bar.innerHTML = '';
-    state.linkSections.forEach(sec => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = sec.id === state.activeResourceSectionId ? 'btn-sage' : 'btn-soft';
-      btn.textContent = sec.title;
-      btn.addEventListener('click', () => {
-        state.activeResourceSectionId = sec.id;
-        editingItemId = null;
-        if (titleInput) titleInput.value = '';
-        if (urlInput) urlInput.value = '';
-        if (submitBtn) submitBtn.textContent = 'Добавить ссылку';
-        if (cancelBtn) cancelBtn.style.display = 'none';
-        if (typeof saveState === 'function') saveState();
-        renderResourcesPage();
-      });
-      bar.appendChild(btn);
-    });
-
-    const activeId = state.activeResourceSectionId;
-    const items = state.linkItems.filter(it => it.sectionId === activeId);
-    list.innerHTML = '';
-
-    if (items.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'card';
-      empty.style.color = 'var(--brown-muted)';
-      empty.textContent = 'В этом разделе пока нет ссылок.';
-      list.appendChild(empty);
-      return;
-    }
-
-    items.forEach((item, idx) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;';
-
-      const info = document.createElement('div');
-      info.style.cssText = 'min-width:0; flex:1;';
-
-      const titleEl = document.createElement('div');
-      titleEl.style.fontWeight = '700';
-      titleEl.textContent = item.title;
-
-      const urlEl = document.createElement('div');
-      urlEl.style.cssText = 'font-size:12px; color:var(--brown-muted); word-break:break-all; margin-top:2px;';
-      urlEl.textContent = item.url;
-
-      info.appendChild(titleEl);
-      info.appendChild(urlEl);
-
-      const actions = document.createElement('div');
-      actions.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
-
-      const openLink = document.createElement('a');
-      openLink.href = item.url;
-      openLink.target = '_blank';
-      openLink.rel = 'noopener noreferrer';
-      openLink.className = 'btn-sage';
-      openLink.textContent = 'Открыть';
-
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'btn-soft';
-      upBtn.textContent = '↑';
-      upBtn.disabled = idx === 0;
-      upBtn.addEventListener('click', () => {
-        const globalIdx = state.linkItems.findIndex(x => x.id === item.id);
-        const prevItem = items[idx - 1];
-        const prevGlobalIdx = state.linkItems.findIndex(x => x.id === prevItem.id);
-        if (globalIdx > -1 && prevGlobalIdx > -1) {
-          [state.linkItems[globalIdx], state.linkItems[prevGlobalIdx]] = [state.linkItems[prevGlobalIdx], state.linkItems[globalIdx]];
-          if (typeof saveState === 'function') saveState();
-          renderResourcesPage();
-        }
-      });
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'btn-soft';
-      downBtn.textContent = '↓';
-      downBtn.disabled = idx === items.length - 1;
-      downBtn.addEventListener('click', () => {
-        const globalIdx = state.linkItems.findIndex(x => x.id === item.id);
-        const nextItem = items[idx + 1];
-        const nextGlobalIdx = state.linkItems.findIndex(x => x.id === nextItem.id);
-        if (globalIdx > -1 && nextGlobalIdx > -1) {
-          [state.linkItems[globalIdx], state.linkItems[nextGlobalIdx]] = [state.linkItems[nextGlobalIdx], state.linkItems[globalIdx]];
-          if (typeof saveState === 'function') saveState();
-          renderResourcesPage();
-        }
-      });
-
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'btn-soft';
-      editBtn.textContent = '✎';
-      editBtn.addEventListener('click', () => {
-        editingItemId = item.id;
-        if (titleInput) titleInput.value = item.title;
-        if (urlInput) urlInput.value = item.url;
-        if (submitBtn) submitBtn.textContent = 'Сохранить';
-        if (cancelBtn) cancelBtn.style.display = '';
-      });
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-soft';
-      delBtn.textContent = '×';
-      delBtn.addEventListener('click', () => {
-        state.linkItems = state.linkItems.filter(x => x.id !== item.id);
-        if (editingItemId === item.id) editingItemId = null;
-        if (typeof saveState === 'function') saveState();
-        renderResourcesPage();
-      });
-
-      actions.appendChild(openLink);
-      actions.appendChild(upBtn);
-      actions.appendChild(downBtn);
-      actions.appendChild(editBtn);
-      actions.appendChild(delBtn);
-
-      card.appendChild(info);
-      card.appendChild(actions);
-      list.appendChild(card);
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const target = e.target.closest('[data-tab], [data-jump-tab]');
-    if (!target) return;
-    const tabName = target.dataset.tab || target.dataset.jumpTab;
-    if (tabName === 'resources') {
-      setTimeout(renderResourcesPage, 0);
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    ensureResourcesState();
-
-    const addSecBtn = document.getElementById('addResourceSectionBtn');
-    const renameSecBtn = document.getElementById('renameResourceSectionBtn');
-    const delSecBtn = document.getElementById('deleteResourceSectionBtn');
-    const form = document.getElementById('resourceItemForm');
-    const titleInput = document.getElementById('resourceTitleInput');
-    const urlInput = document.getElementById('resourceUrlInput');
-    const submitBtn = document.getElementById('resourceSubmitBtn');
-    const cancelBtn = document.getElementById('resourceCancelEditBtn');
-
-    if (addSecBtn) {
-      addSecBtn.addEventListener('click', () => {
-        const name = (prompt('Название нового раздела:') || '').trim();
-        if (!name) return;
-        const id = 'sec_' + Date.now() + '_' + Math.random().toString(16).slice(2, 5);
-        state.linkSections.push({ id, title: name });
-        state.activeResourceSectionId = id;
-        if (typeof saveState === 'function') saveState();
-        renderResourcesPage();
-      });
-    }
-
-    if (renameSecBtn) {
-      renameSecBtn.addEventListener('click', () => {
-        const sec = state.linkSections.find(s => s.id === state.activeResourceSectionId);
-        if (!sec) return;
-        const name = (prompt('Новое название раздела:', sec.title) || '').trim();
-        if (!name) return;
-        sec.title = name;
-        if (typeof saveState === 'function') saveState();
-        renderResourcesPage();
-      });
-    }
-
-    if (delSecBtn) {
-      delSecBtn.addEventListener('click', () => {
-        if (state.linkSections.length <= 1) {
-          if (typeof showToast === 'function') showToast('Нужен хотя бы один раздел');
-          return;
-        }
-        const sec = state.linkSections.find(s => s.id === state.activeResourceSectionId);
-        if (!sec || !confirm(`Удалить раздел «${sec.title}» и его ссылки?`)) return;
-        state.linkSections = state.linkSections.filter(s => s.id !== sec.id);
-        state.linkItems = state.linkItems.filter(it => it.sectionId !== sec.id);
-        state.activeResourceSectionId = state.linkSections[0].id;
-        if (typeof saveState === 'function') saveState();
-        renderResourcesPage();
-      });
-    }
-
-    if (form && titleInput && urlInput) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = titleInput.value.trim();
-        let url = urlInput.value.trim();
-        if (!title || !url) return;
-        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-
-        if (editingItemId) {
-          const item = state.linkItems.find(x => x.id === editingItemId);
-          if (item) {
-            item.title = title;
-            item.url = url;
-          }
-          editingItemId = null;
-          if (submitBtn) submitBtn.textContent = 'Добавить ссылку';
-          if (cancelBtn) cancelBtn.style.display = 'none';
-        } else {
-          state.linkItems.push({
-            id: 'res_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
-            sectionId: state.activeResourceSectionId,
-            title,
-            url
-          });
-        }
-
-        titleInput.value = '';
-        urlInput.value = '';
-        if (typeof saveState === 'function') saveState();
-        renderResourcesPage();
-      });
-    }
-
-    if (cancelBtn && titleInput && urlInput && submitBtn) {
-      cancelBtn.addEventListener('click', () => {
-        editingItemId = null;
-        titleInput.value = '';
-        urlInput.value = '';
-        submitBtn.textContent = 'Добавить ссылку';
-        cancelBtn.style.display = 'none';
-      });
-    }
-
-    renderResourcesPage();
-  });
-
-  window.renderResourcesPage = renderResourcesPage;
-})();
-</script>
- <script>
-(function () {
-  function ensureImpressionsState() {
-    if (typeof state !== 'object' || !state) return;
-    if (!Array.isArray(state.impressions)) state.impressions = [];
-  }
-
-  function formatImpressionsText(limit = 30) {
-    ensureImpressionsState();
-    const items = state.impressions.slice(0, limit);
-    if (!items.length) return '';
-    return items.map(it => `- [${it.date || 'без даты'}] ${it.text}`).join('\n');
-  }
-
-  window.getImpressionsPromptText = formatImpressionsText;
-
-  function renderImpressionsWidget() {
-    ensureImpressionsState();
-    const list = document.getElementById('impressionsList');
-    const pill = document.getElementById('impressionsCountPill');
-    const dateInput = document.getElementById('impressionDateInput');
-    if (!list) return;
-
-    if (dateInput && !dateInput.value) {
-      dateInput.value = new Date().toISOString().slice(0, 10);
-    }
-
-    if (pill) {
-      const n = state.impressions.length;
-      pill.textContent = `${n} ${n === 1 ? 'запись' : (n >= 2 && n <= 4 ? 'записи' : 'записей')}`;
-    }
-
-    list.innerHTML = '';
-    if (!state.impressions.length) {
-      const empty = document.createElement('div');
-      empty.style.cssText = 'font-size:13px; color:var(--brown-muted);';
-      empty.textContent = 'Пока пусто — запишите что-то приятное за день.';
-      list.appendChild(empty);
-      return;
-    }
-
-    state.impressions.forEach(item => {
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(0,0,0,0.03);';
-
-      const body = document.createElement('div');
-      body.style.cssText = 'min-width:0; flex:1;';
-
-      const dateEl = document.createElement('div');
-      dateEl.style.cssText = 'font-size:11px; color:var(--brown-muted); margin-bottom:2px;';
-      dateEl.textContent = item.date || '';
-
-      const textEl = document.createElement('div');
-      textEl.style.cssText = 'font-size:14px; word-break:break-word;';
-      textEl.textContent = item.text;
-
-      body.appendChild(dateEl);
-      body.appendChild(textEl);
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-soft';
-      delBtn.textContent = '×';
-      delBtn.title = 'Удалить';
-      delBtn.addEventListener('click', () => {
-        state.impressions = state.impressions.filter(x => x.id !== item.id);
-        if (typeof saveState === 'function') saveState();
-        renderImpressionsWidget();
-      });
-
-      row.appendChild(body);
-      row.appendChild(delBtn);
-      list.appendChild(row);
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    ensureImpressionsState();
-    const form = document.getElementById('impressionForm');
-    const dateInput = document.getElementById('impressionDateInput');
-    const textInput = document.getElementById('impressionTextInput');
-
-    if (form && textInput) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const text = textInput.value.trim();
-        if (!text) return;
-        const date = (dateInput && dateInput.value) || new Date().toISOString().slice(0, 10);
-
-        state.impressions.unshift({
-          id: 'imp_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
-          date,
-          text
-        });
-
-        textInput.value = '';
-        if (typeof saveState === 'function') saveState();
-        renderImpressionsWidget();
-      });
-    }
-
-    renderImpressionsWidget();
-  });
-
-  window.renderImpressionsWidget = renderImpressionsWidget;
-})();
-  
-  (function () {
-  const CUSTOM_KEY = 'customKnowledgeTopics_v1';
-  const HIDDEN_KEY = 'hiddenKnowledgeTopics_v1';
-  const DEFAULT_TOPICS = [
-    'Все',
-    'Питание',
-    'Сомнология',
-    'Кинезиология',
-    'Нутрициология',
-    'Фитнес',
-    'Анатомия и физиология',
-    'ММТ',
-    'МФР',
-    'Лимфодренаж',
-    'Уход'
-  ];
-
-  const readList = (key) => {
-    try {
-      const v = JSON.parse(localStorage.getItem(key) || '[]');
-      return Array.isArray(v) ? v : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const writeList = (key, stateProp, arr) => {
-    try { localStorage.setItem(key, JSON.stringify(arr)); } catch {}
-    if (typeof window.state === 'object' && window.state) {
-      window.state[stateProp] = arr;
-      if (typeof saveState === 'function') saveState();
-    }
-  };
-
-  const syncSelect = (section, hiddenSet) => {
-    const select =
-      document.getElementById('knowledgeTopicSelect') ||
-      section.querySelector('select');
-    if (!select) return;
-    Array.from(select.options).forEach((opt) => {
-      const isHidden = hiddenSet.has(opt.value.trim());
-      opt.hidden = isHidden;
-      opt.disabled = isHidden;
-    });
-  };
-
-  let busy = false;
-  let timer = null;
-
-  function mount() {
-    if (busy) return;
-    const section = document.getElementById('tab-knowledge');
-    if (!section) return;
-
-    const bar = section.querySelector('.topic-chips-bar');
-    if (!bar) return;
-
-    const customTopics = readList(CUSTOM_KEY);
-    const hiddenTopics = readList(HIDDEN_KEY);
-    const hiddenSet = new Set(hiddenTopics);
-
-    const expectedNonAll = [
-      ...DEFAULT_TOPICS.filter((t) => t !== 'Все' && !hiddenSet.has(t)),
-      ...customTopics.filter((t) => t !== 'Все' && !DEFAULT_TOPICS.includes(t) && !hiddenSet.has(t))
-    ];
-    const delCount = bar.querySelectorAll('[data-topic-del="1"]').length;
-    const hasAdd = Boolean(bar.querySelector('[data-topic-add="1"]'));
-    if (hasAdd && delCount === expectedNonAll.length) {
-      syncSelect(section, hiddenSet);
-      return;
-    }
-
-    busy = true;
-    try {
-      const sampleBtn = bar.querySelector('button');
-      const baseClass = (sampleBtn && sampleBtn.className) || 'pill';
-      const mergedTopics = ['Все', ...expectedNonAll];
-
-      bar.innerHTML = '';
-
-      mergedTopics.forEach((topic) => {
-        const isCustom = customTopics.includes(topic) && !DEFAULT_TOPICS.includes(topic);
-        const wrap = document.createElement('span');
-        wrap.dataset.customTopicUi = '1';
-        wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = baseClass;
-        btn.textContent = topic;
-        btn.addEventListener('click', () => {
-          if (typeof window.setKnowledgeTopicFilter === 'function') {
-            window.setKnowledgeTopicFilter(topic);
-          }
-        });
-        wrap.appendChild(btn);
-
-        if (topic !== 'Все') {
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.dataset.topicDel = '1';
-          del.textContent = '×';
-          del.title = isCustom ? `Удалить «${topic}»` : `Скрыть раздел «${topic}»`;
-          del.style.cssText = 'border:none;background:transparent;cursor:pointer;padding:0 4px;';
-          del.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const msg = isCustom
-              ? `Удалить раздел «${topic}»?`
-              : `Скрыть раздел «${topic}»? Его можно будет вернуть.`;
-            if (!confirm(msg)) return;
-
-            if (isCustom) {
-              writeList(CUSTOM_KEY, 'customKnowledgeTopics', readList(CUSTOM_KEY).filter((t) => t !== topic));
-            } else {
-              writeList(HIDDEN_KEY, 'hiddenKnowledgeTopics', Array.from(new Set([...readList(HIDDEN_KEY), topic])));
-            }
-
-            if (typeof window.setKnowledgeTopicFilter === 'function') {
-              window.setKnowledgeTopicFilter('Все');
-            }
-            scheduleMount();
-          });
-          wrap.appendChild(del);
-        }
-
-        bar.appendChild(wrap);
-      });
-
-      const addBtn = document.createElement('button');
-      addBtn.type = 'button';
-      addBtn.dataset.topicAdd = '1';
-      addBtn.className = baseClass;
-      addBtn.textContent = '+';
-      addBtn.title = 'Добавить свой раздел';
-      addBtn.addEventListener('click', () => {
-        const name = (prompt('Название нового раздела:') || '').trim();
-        if (!name) return;
-
-        const curCustom = readList(CUSTOM_KEY);
-        if (!curCustom.includes(name) && !DEFAULT_TOPICS.includes(name)) {
-          curCustom.push(name);
-          writeList(CUSTOM_KEY, 'customKnowledgeTopics', curCustom);
-        }
-        writeList(HIDDEN_KEY, 'hiddenKnowledgeTopics', readList(HIDDEN_KEY).filter((t) => t !== name));
-        scheduleMount();
-      });
-      bar.appendChild(addBtn);
-
-      if (hiddenTopics.length > 0) {
-        const restoreBtn = document.createElement('button');
-        restoreBtn.type = 'button';
-        restoreBtn.dataset.customTopicUi = '1';
-        restoreBtn.className = baseClass;
-        restoreBtn.textContent = 'Вернуть разделы';
-        restoreBtn.title = `Скрыто: ${hiddenTopics.join(', ')}`;
-        restoreBtn.addEventListener('click', () => {
-          writeList(HIDDEN_KEY, 'hiddenKnowledgeTopics', []);
-          scheduleMount();
-        });
-        bar.appendChild(restoreBtn);
-      }
-
-      syncSelect(section, hiddenSet);
-    } finally {
-      busy = false;
-    }
-  }
-
-  function scheduleMount() {
-    clearTimeout(timer);
-    timer = setTimeout(mount, 60);
-  }
-
-  ['renderAllViews', 'pullFromSupabase'].forEach((fnName) => {
-    if (typeof window[fnName] === 'function') {
-      const orig = window[fnName];
-      window[fnName] = async function (...args) {
-        const res = await orig.apply(this, args);
-        scheduleMount();
-        return res;
-      };
-    }
-  });
-
-  const mo = new MutationObserver(() => {
-    const bar = document.querySelector('#tab-knowledge .topic-chips-bar');
-    if (!bar) return;
-    if (!bar.querySelector('[data-topic-add="1"]') || !bar.querySelector('[data-topic-del="1"]')) {
-      scheduleMount();
-    }
-  });
-
-  const start = () => {
-    mount();
-    mo.observe(document.body, { childList: true, subtree: true });
-  };
-
-    if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start, { once: true });
-  } else {
-    start();
-  }
-})();
-</script>
- <script id="supabaseResetGuardFix">
-(function () {
-  if (window.__supabaseResetGuardInstalled) return;
-  window.__supabaseResetGuardInstalled = true;
-
-  const GUARD_KEY = 'life_cabinet_sync_guard_v1';
-  const BACKUP_KEY = 'life_cabinet_import_backup_v1';
-
-  function safeClone(obj) {
-    try {
-      if (typeof structuredClone === 'function') return structuredClone(obj);
-    } catch (_) {}
-    try {
-      return JSON.parse(JSON.stringify(obj));
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function countMeaningfulData(st) {
-    if (!st || typeof st !== 'object') return 0;
-    let score = 0;
-    const arrayKeys = [
-      'todayTasks', 'monthPlans', 'dailyTrackers', 'dayTiles', 'dayTrackers',
-      'lifeGoals', 'petCareTasks', 'impressions', 'linkItems', 'books',
-      'movies', 'insights', 'doctorsLog', 'contentPosts', 'monthlyHabitMatrix'
-    ];
-    for (const k of arrayKeys) {
-      if (Array.isArray(st[k])) score += st[k].length;
-    }
-    const objKeys = ['healthLogs', 'foodLog', 'weightLog', 'collegeLog', 'completedDays'];
-    for (const k of objKeys) {
-      if (st[k] && typeof st[k] === 'object') score += Object.keys(st[k]).length;
-    }
-    return score;
-  }
-
-  function getGuardMeta() {
-    try {
-      return JSON.parse(localStorage.getItem(GUARD_KEY) || '{}');
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function setGuardMeta(meta) {
-    try {
-      localStorage.setItem(GUARD_KEY, JSON.stringify(meta));
-    } catch (_) {}
-  }
-
-  function saveImportBackup(st) {
-    const snap = safeClone(st);
-    if (!snap) return;
-    try {
-      localStorage.setItem(BACKUP_KEY, JSON.stringify({
-        savedAt: Date.now(),
-        lastModified: snap.lastModified || Date.now(),
-        payload: snap
-      }));
-    } catch (_) {}
-  }
-
-  function getImportBackup() {
-    try {
-      return JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
-    } catch (_) {
-      return null;
-    }
-  }
-
-  window.markImportedStateForSync = function (importedState) {
-    const target = importedState && typeof importedState === 'object' ? importedState : window.state;
-    if (!target || typeof target !== 'object') return;
-
-    const now = Date.now();
-    target.lastModified = now;
-    target.updatedAt = new Date(now).toISOString();
-
-    if (typeof window.state === 'object' && window.state && window.state !== target) {
-      Object.assign(window.state, target);
-      window.state.lastModified = now;
-    }
-
-    const meta = getGuardMeta();
-    setGuardMeta({
-      ...meta,
-      importedAt: now,
-      importedLastModified: now,
-      importGraceUntil: now + 5 * 60 * 1000,
-      importedScore: countMeaningfulData(target)
-    });
-
-    saveImportBackup(target);
-
-    if (typeof window.saveState === 'function') {
-      try { window.saveState(); } catch (_) {}
-    }
-    if (typeof window.scheduleCloudPush === 'function') {
-      try { window.scheduleCloudPush(); } catch (_) {}
-    } else if (typeof window.pushToSupabase === 'function') {
-      try { window.pushToSupabase(true); } catch (_) {}
-    }
-  };
-
-  document.addEventListener('change', (e) => {
-    const input = e.target;
-    if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
-    const file = input.files && input.files[0];
-    if (!file || !/\.json$/i.test(file.name)) return;
-    setTimeout(() => {
-      if (window.state && countMeaningfulData(window.state) > 0) {
-        window.markImportedStateForSync(window.state);
-      }
-    }, 300);
-  }, true);
-
-  function wrapPullFromSupabase() {
-    if (typeof window.pullFromSupabase !== 'function' || window.pullFromSupabase.__guarded) return;
-    const origPull = window.pullFromSupabase;
-
-    const guardedPull = async function (...args) {
-      const localBefore = safeClone(window.state);
-      const localScore = countMeaningfulData(localBefore);
-      const localTs = Number(localBefore?.lastModified || 0);
-      const meta = getGuardMeta();
-      const now = Date.now();
-      const inGrace = Boolean(meta.importGraceUntil && now < meta.importGraceUntil);
-
-      const res = await origPull.apply(this, args);
-
-      const after = window.state;
-      if (!after || typeof after !== 'object') {
-        if (localBefore) window.state = localBefore;
-        return res;
-      }
-
-      const afterScore = countMeaningfulData(after);
-      const remoteTs = Number(after.lastModified || 0);
-
-      if (localScore > 0 && afterScore === 0) {
-        window.state = localBefore;
-        window.state.lastModified = Math.max(localTs, now);
-        if (typeof window.saveState === 'function') window.saveState();
-        if (typeof window.pushToSupabase === 'function') {
-          try { await window.pushToSupabase(true); } catch (_) {}
-        }
-        return res;
-      }
-
-      const floorTs = Math.max(localTs, Number(meta.importedLastModified || 0));
-      if ((inGrace || (floorTs > 0 && remoteTs > 0 && remoteTs < floorTs)) && localScore >= afterScore) {
-        const merged = {
-          ...after,
-          ...localBefore,
-          lastModified: Math.max(floorTs, now)
-        };
-        if (localBefore?.geminiAnalysis?.text && !after?.geminiAnalysis?.text) {
-          merged.geminiAnalysis = localBefore.geminiAnalysis;
-        }
-        window.state = merged;
-        if (typeof window.saveState === 'function') window.saveState();
-        if (typeof window.pushToSupabase === 'function') {
-          try { await window.pushToSupabase(true); } catch (_) {}
-        }
-      }
-
-      return res;
-    };
-
-    guardedPull.__guarded = true;
-    window.pullFromSupabase = guardedPull;
-  }
-
-   function wrapPushToSupabase() {
-    if (typeof window.pushToSupabase !== 'function' || window.pushToSupabase.__guarded) return;
-    const origPush = window.pushToSupabase;
-    window.pushToSupabase = async function (...args) {
-      try {
-        return await origPush.apply(this, args);
-      } catch (e) {
-        console.warn('pushToSupabase error:', e);
-        throw e;
-      }
-    };
-    window.pushToSupabase.__guarded = true;
-  }
-
-  function installGuards() {
-    wrapPullFromSupabase();
-    wrapPushToSupabase();
-  }
-
-  installGuards();
-  document.addEventListener('DOMContentLoaded', installGuards);
-  window.addEventListener('load', installGuards, { once: true });
- function syncStateRefs() {
-    if (typeof state === 'object' && state && window.state && state !== window.state) {
-      Object.assign(window.state, state);
-    }
-    const target = window.state || (typeof state === 'object' ? state : null);
-    if (target && !target.lastModified) {
-      target.lastModified = Date.now();
-    }
-    return target;
-  }
-
-  const origPullRef = window.pullFromSupabase;
-  if (typeof origPullRef === 'function' && !origPullRef.__anti18) {
-    window.pullFromSupabase = async function (...args) {
-      const before = syncStateRefs();
-      const beforeSnap = before ? JSON.parse(JSON.stringify(before)) : null;
-      const beforePoints = Number(beforeSnap?.points || 0);
-      const beforeTs = Number(beforeSnap?.lastModified || 0);
-
-      const res = await origPullRef.apply(this, args);
-
-      const after = window.state || (typeof state === 'object' ? state : null);
-      const afterPoints = Number(after?.points || 0);
-      const afterTs = Number(after?.lastModified || 0);
-
-      if (beforeSnap && beforePoints > afterPoints && afterTs <= beforeTs) {
-        Object.assign(after, beforeSnap, { lastModified: Math.max(Date.now(), beforeTs + 1) });
-        if (typeof state === 'object' && state && state !== after) {
-          Object.assign(state, after);
-        }
-        if (typeof window.saveState === 'function') window.saveState();
-        if (typeof window.pushToSupabase === 'function') {
-          try { await window.pushToSupabase(true); } catch (_) {}
-        }
-        if (typeof window.renderAllViews === 'function') window.renderAllViews();
-      }
-      return res;
-    };
-    window.pullFromSupabase.__anti18 = true;
-  }
-})();
 </script>
 </body>
 </html>
