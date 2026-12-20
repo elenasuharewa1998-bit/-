@@ -443,6 +443,8 @@
  grid-template-columns: repeat(2, minmax(0, 1fr));
  gap: 16px;
  }
+ #monthlyPlanningFullWidth { grid-template-columns: minmax(0, 1fr) !important; width: 100%; }
+ #monthlyPlanningFullWidth > .card { width: 100%; min-width: 0; }
 
  .grid-3 {
  display: grid;
@@ -2108,30 +2110,9 @@
  </div>
  </div>
 
- <div class="grid-2" style="margin-top: 16px;">
- <!-- Weekly Goals -->
- <div class="card">
- <div class="card-header-row">
- <div>
- <div class="card-title">🗓 Цели на неделю</div>
- <div class="card-subtitle">Ориентиры по дням недели</div>
- </div>
- </div>
- <form id="weekPlanForm" style="display: grid; grid-template-columns: 115px 1fr auto; gap: 6px; margin-bottom: 12px;">
- <select id="weekDaySelect" class="select-field">
- <option value="Пн">Пн</option>
- <option value="Вт">Вт</option>
- <option value="Ср">Ср</option>
- <option value="Чт">Чт</option>
- <option value="Пт">Пт</option>
- <option value="Сб">Сб</option>
- <option value="Вс">Вс</option>
- </select>
- <input type="text" id="weekPlanInput" class="input-field" placeholder="Цель или дело недели..." required />
- <button type="submit" class="btn-sage">+</button>
- </form>
- <div id="weekPlanList"></div>
- </div>
+ <div class="grid-2" id="monthlyPlanningFullWidth" style="margin-top: 16px; grid-template-columns: minmax(0, 1fr) !important; width:100%;">
+ <!-- Weekly goals removed by user request; hidden container retained for backward compatibility. -->
+ <div id="weekPlanList" style="display:none"></div>
 
  <!-- Monthly Goals -->
  <div class="card">
@@ -2141,7 +2122,7 @@
  <div class="card-subtitle">Важные даты и планы месяца</div>
  </div>
  </div>
- <form id="monthPlanForm" style="display: grid; grid-template-columns: 125px 105px 1fr auto; gap: 6px; margin-bottom: 12px;">
+ <form id="monthPlanForm" style="display: grid; grid-template-columns: 125px 105px minmax(0,1fr) auto; gap: 6px; margin-bottom: 12px;">
  <input type="date" id="monthPlanDate" class="input-field" required />
  <input type="time" id="monthPlanTime" class="input-field" title="Время (необязательно)" />
  <input type="text" id="monthPlanText" class="input-field" placeholder="Цель или событие месяца..." required />
@@ -2804,7 +2785,11 @@
  </div>
  </div>
 
- <!-- Topic Filter Chips -->
+ <!-- Управление разделами базы знаний -->
+ <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin: 4px 0 8px;">
+  <div style="font-size:11.5px; color:var(--brown-muted);">Ваши разделы</div>
+  <button type="button" class="btn-soft" id="knowledgeAddTopicBtn" style="padding:6px 11px; font-size:12px;">＋ Добавить раздел</button>
+ </div>
  <div class="topic-chips-bar" id="knowledgeTopicChips"></div>
 
  <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
@@ -3252,6 +3237,56 @@ function getLocalDateIso(dateObj = new Date()) {
  const day = String(dateObj.getDate()).padStart(2, '0');
  return `${y}-${m}-${day}`;
 }
+
+// Ежедневное закрытие по местной дате устройства. Выполненное архивируется,
+// незавершённые задачи остаются в текущем списке на следующий день.
+function applyDailyRollover(force = false) {
+ const today = getLocalDateIso();
+ if (!state || typeof state !== 'object') return false;
+ if (!state.lastDailyResetDate) {
+   state.lastDailyResetDate = today;
+   saveState();
+   return false;
+ }
+ if (!force && state.lastDailyResetDate === today) return false;
+ const previousDate = state.lastDailyResetDate;
+ state.completedDays = state.completedDays || {};
+ const completedTasks = Array.isArray(state.todayTasks) ? state.todayTasks.filter(t => t && t.done) : [];
+ const pendingTasks = Array.isArray(state.todayTasks) ? state.todayTasks.filter(t => t && !t.done) : [];
+ const plannedMeals = state.mealPrep && typeof state.mealPrep === 'object'
+   ? { breakfast: state.mealPrep.breakfast || '', lunch: state.mealPrep.lunch || '', dinner: state.mealPrep.dinner || '' }
+   : { breakfast: '', lunch: '', dinner: '' };
+ const trackersSnapshot = (state.dailyTrackers || []).map(t => ({ id: t.id, label: t.label, done: !!t.done }));
+ const checksSnapshot = { ...(state.todayChecks || {}) };
+ state.completedDays[previousDate] = {
+   ...(state.completedDays[previousDate] || {}),
+   dailySnapshot: { date: previousDate, completedTasks, checks: checksSnapshot, trackers: trackersSnapshot, mealPrep: plannedMeals, energy: state.energy, mood: state.mood, closedAt: new Date().toISOString() }
+ };
+ if (!Array.isArray(state.completedTaskHistory)) state.completedTaskHistory = [];
+ completedTasks.forEach(task => {
+   if (!state.completedTaskHistory.some(x => x.id === task.id && x.date === previousDate)) {
+     state.completedTaskHistory.push({ ...task, date: previousDate, completedAt: new Date().toISOString() });
+   }
+ });
+ if (!Array.isArray(state.mealPrepHistory)) state.mealPrepHistory = [];
+ if (Object.values(plannedMeals).some(v => String(v).trim())) {
+   if (!state.mealPrepHistory.some(x => x.date === previousDate)) state.mealPrepHistory.push({ date: previousDate, ...plannedMeals });
+ }
+ // Completed items leave the active list; unfinished items carry over unchanged.
+ state.todayTasks = pendingTasks;
+ state.todayChecks = { fitness30: false, study60: false, meal1: false, meal2: false };
+ state.quickChips = {};
+ (state.dailyTrackers || []).forEach(t => { t.done = false; });
+ state.mainPriorityDone = false;
+ state.energy = null;
+ state.mood = null;
+ state.mealPrep = { breakfast: '', lunch: '', dinner: '' };
+ state.lastDailyResetDate = today;
+ saveState();
+ if (typeof renderAllViews === 'function') renderAllViews();
+ if (typeof showToast === 'function') showToast('Наступил новый день: выполненное сохранено, незавершённые задачи перенесены.');
+ return true;
+}
  function getMoscowNowParts(dateObj = new Date()) {
  const iso = getMoscowDateIso(dateObj);
  const [y, m, d] = iso.split('-').map(Number);
@@ -3386,6 +3421,9 @@ function getLocalDateIso(dateObj = new Date()) {
  points: 18,
  goalTargetPoints: 100,
  dayClosedCount: 0,
+ lastDailyResetDate: '',
+ completedTaskHistory: [],
+ mealPrepHistory: [],
  mainPriority: 'Позаботиться о себе: полезная еда, движение 30 минут и спокойный фокус',
  mainPriorityDone: false,
  energy: 4,
@@ -3787,8 +3825,9 @@ function loadState() {
  }
 
  function mergeWithDefaults(parsed) {
- const mergedTopics = Array.isArray(parsed.knowledgeTopics) && parsed.knowledgeTopics.length
- ? Array.from(new Set([...defaultState.knowledgeTopics, ...parsed.knowledgeTopics.filter(Boolean)]))
+ // Список разделов является пользовательским: не возвращаем удалённые стандартные темы при загрузке.
+ const mergedTopics = Array.isArray(parsed.knowledgeTopics)
+ ? Array.from(new Set(parsed.knowledgeTopics.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim())))
  : structuredClone(defaultState.knowledgeTopics);
 
  let mergedKnowledge = Array.isArray(parsed.knowledgeItems) ? parsed.knowledgeItems : null;
@@ -3867,6 +3906,9 @@ function loadState() {
  ...cloneDefaultState(),
  ...parsed,
  actualMealLogs: Array.isArray(parsed.actualMealLogs) ? parsed.actualMealLogs : [],
+ completedTaskHistory: Array.isArray(parsed.completedTaskHistory) ? parsed.completedTaskHistory : [],
+ mealPrepHistory: Array.isArray(parsed.mealPrepHistory) ? parsed.mealPrepHistory : [],
+ lastDailyResetDate: typeof parsed.lastDailyResetDate === 'string' ? parsed.lastDailyResetDate : '',
  todayChecks: { ...defaultState.todayChecks, ...(parsed.todayChecks || {}) },
  quickChips: { ...defaultState.quickChips, ...(parsed.quickChips || {}) },
  hobbies: {
@@ -3912,7 +3954,12 @@ function loadState() {
   return baseMerged;
  }
 
- function saveState(skipCloudSchedule = false) {
+ let localStateRevision = 0;
+let hasUnsyncedLocalChanges = false;
+
+function saveState(skipCloudSchedule = false) {
+ localStateRevision += 1;
+ hasUnsyncedLocalChanges = true;
  state.lastModified = Date.now();
  state.updatedAt = new Date().toISOString();
  try {
@@ -3967,179 +4014,285 @@ function loadState() {
 
 function getSupabaseHeaders(extra = {}) {
   const session = getSupabaseAuthSession();
-  const bearerToken = session?.access_token || cloudConfig.apiKey;
-  return {
+  const headers = {
     apikey: cloudConfig.apiKey,
-    Authorization: `Bearer ${bearerToken}`,
     'Content-Type': 'application/json',
     ...extra,
   };
+  // A publishable sb_publishable_* key belongs in apikey, not in the JWT
+  // Authorization header. Authorization is sent only with a real user JWT.
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  return headers;
 }
 
-// Обновляем истёкший access token без повторного входа пользователя.
-async function supabaseFetch(url, options = {}) {
-  let response = await fetch(url, options);
-  if (response.status !== 401) return response;
+let supabaseRefreshPromise = null;
+function showSupabaseReauth(message = 'Сессия облака истекла. Войдите снова, чтобы продолжить синхронизацию.') {
+  const overlay = document.getElementById('sbAuthOverlay');
+  const errorBox = document.getElementById('sbAuthError');
+  if (errorBox) errorBox.textContent = message;
+  if (overlay) overlay.style.display = 'flex';
+  setSyncBadge('offline', '🔐 Требуется вход в облако');
+}
+
+async function refreshSupabaseSession() {
+  if (supabaseRefreshPromise) return supabaseRefreshPromise;
   const session = getSupabaseAuthSession();
-  if (!session?.refresh_token) return response;
-  const refreshResponse = await fetch(`${cloudConfig.url}/auth/v1/token?grant_type=refresh_token`, {
-    method: 'POST',
-    headers: { apikey: cloudConfig.apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: session.refresh_token })
-  });
-  if (!refreshResponse.ok) return response;
-  const refreshed = await refreshResponse.json();
-  if (!refreshed.access_token) return response;
-  localStorage.setItem('life_cabinet_supabase_session', JSON.stringify({
-    access_token: refreshed.access_token,
-    refresh_token: refreshed.refresh_token || session.refresh_token,
-    expires_at: refreshed.expires_at,
-    user_email: refreshed.user?.email || session.user_email || ''
-  }));
-  const retryHeaders = { ...(options.headers || {}), Authorization: `Bearer ${refreshed.access_token}` };
-  return fetch(url, { ...options, headers: retryHeaders });
+  if (!session?.refresh_token) return null;
+  supabaseRefreshPromise = (async () => {
+    const refreshResponse = await fetch(`${cloudConfig.url}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: cloudConfig.apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    });
+    if (!refreshResponse.ok) {
+      let reason = '';
+      try { const body = await refreshResponse.json(); reason = body.error_description || body.msg || body.message || ''; } catch (_) {}
+      localStorage.removeItem('life_cabinet_supabase_session');
+      showSupabaseReauth(reason || 'Не удалось обновить сессию. Войдите в облако повторно.');
+      return null;
+    }
+    const refreshed = await refreshResponse.json();
+    if (!refreshed.access_token) return null;
+    const nextSession = {
+      access_token: refreshed.access_token,
+      refresh_token: refreshed.refresh_token || session.refresh_token,
+      expires_at: refreshed.expires_at || (Math.floor(Date.now() / 1000) + (refreshed.expires_in || 3600)),
+      user_email: refreshed.user?.email || session.user_email || ''
+    };
+    localStorage.setItem('life_cabinet_supabase_session', JSON.stringify(nextSession));
+    return nextSession;
+  })().finally(() => { supabaseRefreshPromise = null; });
+  return supabaseRefreshPromise;
 }
 
- let queuedCloudAction = null;
+// Refresh proactively before expiry; retry a 401 once. Never send the
+// publishable key as a Bearer JWT and never silently continue with an expired JWT.
+async function supabaseFetch(url, options = {}) {
+  let session = getSupabaseAuthSession();
+  const expiry = Number(session?.expires_at || 0);
+  const expiryMs = expiry > 1e12 ? expiry : expiry * 1000;
+  if (session?.refresh_token && expiryMs && expiryMs < Date.now() + 60000) {
+    session = await refreshSupabaseSession();
+  }
+  const headers = { ...(options.headers || {}) };
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  else delete headers.Authorization;
+  let response = await fetch(url, { ...options, headers });
+  if (response.status !== 401) return response;
 
- function scheduleCloudPush() {
- if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
- setSyncBadge('saving', '⏳ Сохранение...');
- clearTimeout(pushDebounceTimer);
- pushDebounceTimer = setTimeout(() => {
- pushToSupabase(true);
- }, 2000);
- }
+  const refreshed = await refreshSupabaseSession();
+  if (!refreshed?.access_token) return response;
+  const retryHeaders = { ...(options.headers || {}), Authorization: `Bearer ${refreshed.access_token}` };
+  response = await fetch(url, { ...options, headers: retryHeaders });
+  if (response.status === 401) {
+    showSupabaseReauth('Supabase отклонил сессию (401). Проверьте вход и права доступа к таблице.');
+  }
+  return response;
+}
 
- async function writeStateToSupabase(silent = false) {
- const nowIso = new Date().toISOString();
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?on_conflict=cabinet_key`;
- const response = await supabaseFetch(endpoint, {
- method: 'POST',
- headers: getSupabaseHeaders({
- Prefer: 'resolution=merge-duplicates,return=representation'
- }),
- body: JSON.stringify({
- cabinet_key: cloudConfig.cabinetKey,
- payload: (() => { const cloudState = { ...state }; delete cloudState.geminiApiKey; return cloudState; })(),
- updated_at: nowIso
- })
- });
- if (!response.ok) {
- throw new Error(`HTTP ${response.status}`);
- }
- const timeLabel = formatTimeHHMM();
- setSyncBadge('ok', `☁️ Синхронизировано (${timeLabel})`);
- if (!silent) showToast('Данные отправлены в облако Supabase');
- return true;
- }
+let queuedPush = false;
+let queuedPull = false;
+let queuedPushSilent = true;
+let queuedPullSilent = true;
 
- async function pushToSupabase(silent = false) {
- clearTimeout(pushDebounceTimer);
- if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) {
- setSyncBadge('offline', '⚠️ Офлайн / не настроено');
- return false;
- }
- if (isSyncingNow) {
- queuedCloudAction = { type: 'push', silent };
- return false;
- }
- isSyncingNow = true;
- setSyncBadge('saving', '⏳ Сохранение...');
+function scheduleCloudPush() {
+  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
+  setSyncBadge('saving', '⏳ Сохранение...');
+  clearTimeout(pushDebounceTimer);
+  pushDebounceTimer = setTimeout(() => pushToSupabase(true), 2000);
+}
 
- try {
- return await writeStateToSupabase(silent);
- } catch (err) {
- setSyncBadge('offline', '⚠️ Офлайн / локально');
- if (!silent) showToast('Нет связи с облаком — сохранено локально');
- return false;
- } finally {
- isSyncingNow = false;
- const nextAction = queuedCloudAction;
- queuedCloudAction = null;
- if (nextAction) {
-  setTimeout(() => {
-   if (nextAction.type === 'pull') pullFromSupabase(nextAction.silent);
-   else pushToSupabase(nextAction.silent);
-  }, 80);
- }
- }
- }
+function queueCloudWork(type, silent) {
+  if (type === 'push') {
+    queuedPush = true;
+    queuedPushSilent = queuedPushSilent && silent;
+  } else {
+    queuedPull = true;
+    queuedPullSilent = queuedPullSilent && silent;
+  }
+}
 
- async function pullFromSupabase(silent = false) {
- if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) {
- setSyncBadge('offline', '⚠️ Офлайн / не настроено');
- return false;
- }
- if (isSyncingNow) {
- queuedCloudAction = { type: 'pull', silent };
- return false;
- }
- isSyncingNow = true;
- setSyncBadge('saving', '⏳ Синхронизация...');
+function drainCloudQueue() {
+  if (isSyncingNow) return;
+  // A local write always takes priority over a pull, so a pull can never
+  // replace unsent edits with an older cloud snapshot.
+  if (queuedPush) {
+    const silent = queuedPushSilent;
+    queuedPush = false;
+    queuedPushSilent = true;
+    queuedPull = false;
+    queuedPullSilent = true;
+    setTimeout(() => pushToSupabase(silent), 80);
+    return;
+  }
+  if (queuedPull) {
+    const silent = queuedPullSilent;
+    queuedPull = false;
+    queuedPullSilent = true;
+    setTimeout(() => pullFromSupabase(silent), 80);
+  }
+}
 
- try {
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
- const response = await supabaseFetch(endpoint, {
- method: 'GET',
- headers: getSupabaseHeaders()
- });
+function cloudPayloadSnapshot() {
+  const snapshot = { ...state };
+  delete snapshot.geminiApiKey;
+  return snapshot;
+}
 
- if (!response.ok) {
- throw new Error(`HTTP ${response.status}`);
- }
+function stableJsonStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableJsonStringify).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableJsonStringify(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
 
- const rows = await response.json();
- if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
- const cloudRow = rows[0];
- const cloudUpdatedMs = cloudRow.updated_at ? Date.parse(cloudRow.updated_at) : 0;
- const localModifiedMs = Number(state.lastModified) || 0;
+async function writeStateToSupabase(silent = false) {
+  const revisionAtStart = localStateRevision;
+  const snapshot = cloudPayloadSnapshot();
+  const nowIso = new Date().toISOString();
+  const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?on_conflict=cabinet_key`;
 
- if (cloudUpdatedMs > localModifiedMs + 1500) {
- const localGeminiKey = state.geminiApiKey || '';
- state = mergeWithDefaults(cloudRow.payload);
- state.geminiApiKey = localGeminiKey;
- state.lastModified = cloudUpdatedMs;
- localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
- renderAllViews();
- setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
- if (!silent) showToast('Загружены свежие данные из облака');
- } else if (localModifiedMs > cloudUpdatedMs + 1500) {
- return await writeStateToSupabase(silent);
- } else if (cloudUpdatedMs > localModifiedMs && document.hidden) {
- const localGeminiKey = state.geminiApiKey || '';
- state = mergeWithDefaults(cloudRow.payload);
- state.geminiApiKey = localGeminiKey;
- state.lastModified = cloudUpdatedMs;
- localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
- renderAllViews();
- setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
- } else {
- setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
- if (!silent) showToast('Данные уже актуальны');
- }
- } else {
- return await writeStateToSupabase(silent);
- }
- return true;
- } catch (err) {
- setSyncBadge('offline', '⚠️ Офлайн / локально');
- if (!silent) showToast('Не удалось подключиться к Supabase — работаем локально');
- return false;
- } finally {
- isSyncingNow = false;
- const nextAction = queuedCloudAction;
- queuedCloudAction = null;
- if (nextAction) {
-  setTimeout(() => {
-   if (nextAction.type === 'pull') pullFromSupabase(nextAction.silent);
-   else pushToSupabase(nextAction.silent);
-  }, 80);
- }
- }
- }
+  const response = await supabaseFetch(endpoint, {
+    method: 'POST',
+    headers: getSupabaseHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
+    body: JSON.stringify({
+      cabinet_key: cloudConfig.cabinetKey,
+      payload: snapshot,
+      updated_at: nowIso
+    })
+  });
 
- async function forcePullOverwrite() {
+  if (!response.ok) {
+    let detail = '';
+    try { detail = await response.text(); } catch (_) {}
+    throw new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 240)}` : ''}`);
+  }
+
+  // Verify the exact payload stored in Supabase before showing "synced".
+  const verifyUrl = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=payload,updated_at`;
+  const verifyResponse = await supabaseFetch(verifyUrl, {
+    method: 'GET',
+    headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' })
+  });
+  if (!verifyResponse.ok) throw new Error(`Проверка облака: HTTP ${verifyResponse.status}`);
+
+  const rows = await verifyResponse.json();
+  const storedPayload = Array.isArray(rows) && rows[0]?.payload;
+  if (!storedPayload || stableJsonStringify(storedPayload) !== stableJsonStringify(snapshot)) {
+    throw new Error('Облако не подтвердило сохранение последней версии данных');
+  }
+
+  if (localStateRevision === revisionAtStart) {
+    hasUnsyncedLocalChanges = false;
+  } else {
+    // The user changed data while the request was in flight. Push the newer
+    // local revision immediately after this request completes.
+    queueCloudWork('push', true);
+  }
+
+  const timeLabel = formatTimeHHMM();
+  setSyncBadge('ok', `☁️ Синхронизировано (${timeLabel})`);
+  if (!silent) showToast('Данные сохранены и проверены в облаке Supabase');
+  return true;
+}
+
+async function pushToSupabase(silent = false) {
+  clearTimeout(pushDebounceTimer);
+  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) {
+    setSyncBadge('offline', '⚠️ Офлайн / не настроено');
+    return false;
+  }
+  if (isSyncingNow) {
+    queueCloudWork('push', silent);
+    return false;
+  }
+
+  isSyncingNow = true;
+  setSyncBadge('saving', '⏳ Сохранение и проверка...');
+  let result = false;
+  try {
+    result = await writeStateToSupabase(silent);
+  } catch (err) {
+    setSyncBadge('offline', String(err.message || '').includes('401') ? '🔐 Ошибка авторизации облака (401)' : '⚠️ Облако не подтвердило сохранение');
+    showToast(`Не удалось подтвердить сохранение: ${err.message}`);
+  } finally {
+    isSyncingNow = false;
+    drainCloudQueue();
+  }
+  return result;
+}
+
+async function pullFromSupabase(silent = false) {
+  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) {
+    setSyncBadge('offline', '⚠️ Офлайн / не настроено');
+    return false;
+  }
+  if (isSyncingNow) {
+    queueCloudWork('pull', silent);
+    return false;
+  }
+  if (hasUnsyncedLocalChanges) {
+    queueCloudWork('push', true);
+    drainCloudQueue();
+    return false;
+  }
+
+  isSyncingNow = true;
+  setSyncBadge('saving', '⏳ Проверка облака...');
+  let result = false;
+  try {
+    const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?cabinet_key=eq.${encodeURIComponent(cloudConfig.cabinetKey)}&select=*`;
+    const response = await supabaseFetch(endpoint, {
+      method: 'GET',
+      headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' })
+    });
+    if (!response.ok) {
+      let detail = '';
+      try { detail = await response.text(); } catch (_) {}
+      throw new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 240)}` : ''}`);
+    }
+
+    const rows = await response.json();
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+      // Re-check the dirty flag immediately before applying cloud state.
+      if (hasUnsyncedLocalChanges) {
+        queueCloudWork('push', true);
+      } else {
+        const cloudRow = rows[0];
+        const cloudUpdatedMs = cloudRow.updated_at ? Date.parse(cloudRow.updated_at) : 0;
+        const localModifiedMs = Number(state.lastModified) || 0;
+        if (cloudUpdatedMs > localModifiedMs + 1500) {
+          const localGeminiKey = state.geminiApiKey || '';
+          state = mergeWithDefaults(cloudRow.payload);
+          state.geminiApiKey = localGeminiKey;
+          state.lastModified = cloudUpdatedMs;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAllViews();
+          setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
+          if (!silent) showToast('Загружены подтверждённо более свежие данные из облака');
+        } else if (localModifiedMs > cloudUpdatedMs + 1500) {
+          queueCloudWork('push', true);
+        } else {
+          setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
+          if (!silent) showToast('Данные уже актуальны');
+        }
+      }
+      result = true;
+    } else {
+      queueCloudWork('push', true);
+    }
+  } catch (err) {
+    setSyncBadge('offline', String(err.message || '').includes('401') ? '🔐 Ошибка авторизации облака (401)' : '⚠️ Ошибка чтения облака');
+    if (!silent || String(err.message || '').includes('401')) showToast(`Не удалось прочитать Supabase: ${err.message}`);
+  } finally {
+    isSyncingNow = false;
+    drainCloudQueue();
+  }
+  return result;
+}
+
+async function forcePullOverwrite() {
  if (!cloudConfig.url || !cloudConfig.apiKey || !cloudConfig.cabinetKey) return;
  setSyncBadge('saving', '⏳ Загрузка...');
  try {
@@ -6280,6 +6433,8 @@ actionsWrap.appendChild(moveCalBtn);
  if (chipsWrap) {
  chipsWrap.innerHTML = '';
  ['Все', ...topics].forEach(topic => {
+ const group = document.createElement('div');
+ group.style.cssText = 'display:inline-flex; align-items:center; gap:3px; margin:0 5px 6px 0;';
  const btn = document.createElement('button');
  btn.type = 'button';
  btn.className = `topic-chip-btn ${selectedKnowledgeTopicFilter === topic ? 'active' : ''}`;
@@ -6288,7 +6443,52 @@ actionsWrap.appendChild(moveCalBtn);
  selectedKnowledgeTopicFilter = topic;
  renderKnowledgeView();
  });
- chipsWrap.appendChild(btn);
+ group.appendChild(btn);
+
+ if (topic !== 'Все') {
+ const editBtn = document.createElement('button');
+ editBtn.type = 'button';
+ editBtn.textContent = '✎';
+ editBtn.title = `Переименовать раздел «${topic}»`;
+ editBtn.setAttribute('aria-label', `Переименовать раздел ${topic}`);
+ editBtn.style.cssText = 'border:1px solid var(--border-warm); border-radius:50%; width:25px; height:25px; padding:0; color:var(--brown-muted); background:var(--bg-cream); font-size:12px;';
+ editBtn.addEventListener('click', ev => {
+ ev.stopPropagation();
+ const renamed = prompt('Новое название раздела:', topic);
+ if (renamed === null) return;
+ const nextName = renamed.trim();
+ if (!nextName) { showToast('Название раздела не может быть пустым'); return; }
+ if (nextName !== topic && topics.includes(nextName)) { showToast('Такой раздел уже существует'); return; }
+ state.knowledgeTopics = (state.knowledgeTopics || []).map(x => x === topic ? nextName : x);
+ state.knowledgeItems = (state.knowledgeItems || []).map(x => x.topic === topic ? { ...x, topic: nextName } : x);
+ if (selectedKnowledgeTopicFilter === topic) selectedKnowledgeTopicFilter = nextName;
+ saveState();
+ renderKnowledgeView();
+ });
+ group.appendChild(editBtn);
+
+ const deleteBtn = document.createElement('button');
+ deleteBtn.type = 'button';
+ deleteBtn.textContent = '×';
+ deleteBtn.title = `Удалить раздел «${topic}»`;
+ deleteBtn.setAttribute('aria-label', `Удалить раздел ${topic}`);
+ deleteBtn.style.cssText = 'border:1px solid var(--border-warm); border-radius:50%; width:25px; height:25px; padding:0; color:#a34b55; background:var(--bg-cream); font-size:16px; line-height:1;';
+ deleteBtn.addEventListener('click', ev => {
+ ev.stopPropagation();
+ const count = (state.knowledgeItems || []).filter(x => x.topic === topic).length;
+ const warning = count
+ ? `В разделе «${topic}» находится материалов: ${count}. Удалить раздел вместе со всеми этими материалами?`
+ : `Удалить пустой раздел «${topic}»?`;
+ if (!confirm(warning)) return;
+ state.knowledgeTopics = (state.knowledgeTopics || []).filter(x => x !== topic);
+ state.knowledgeItems = (state.knowledgeItems || []).filter(x => x.topic !== topic);
+ if (selectedKnowledgeTopicFilter === topic) selectedKnowledgeTopicFilter = 'Все';
+ saveState();
+ renderKnowledgeView();
+ });
+ group.appendChild(deleteBtn);
+ }
+ chipsWrap.appendChild(group);
  });
  }
 
@@ -7814,18 +8014,6 @@ renderActualMealsWidget();
  inp.value = '';
  });
 
- document.getElementById('weekPlanForm').addEventListener('submit', e => {
- e.preventDefault();
- const day = document.getElementById('weekDaySelect').value;
- const inp = document.getElementById('weekPlanInput');
- const clean = inp.value.trim();
- if (!clean) return;
- state.weekPlans.push({ id: 'wp' + Date.now(), day, text: clean, done: false });
- saveState();
- renderTasksViews();
- inp.value = '';
- });
-
  document.getElementById('monthPlanForm').addEventListener('submit', e => {
  e.preventDefault();
  const dateInp = document.getElementById('monthPlanDate');
@@ -8022,6 +8210,22 @@ renderActualMealsWidget();
  });
 
  // Knowledge & Insights
+ document.getElementById('knowledgeAddTopicBtn')?.addEventListener('click', () => {
+ const entered = prompt('Название нового раздела:');
+ if (entered === null) return;
+ const topic = entered.trim();
+ if (!topic) { showToast('Введите название раздела'); return; }
+ const topics = getAllKnowledgeTopics();
+ if (topics.some(x => x.toLowerCase() === topic.toLowerCase())) {
+ showToast('Такой раздел уже существует');
+ return;
+ }
+ state.knowledgeTopics = [...(state.knowledgeTopics || []), topic];
+ selectedKnowledgeTopicFilter = topic;
+ saveState();
+ renderKnowledgeView();
+ showToast(`Раздел «${topic}» добавлен`);
+ });
  document.getElementById('knowledgeSearchInput')?.addEventListener('input', renderKnowledgeView);
  document.getElementById('knowledgeTypeFilter')?.addEventListener('change', renderKnowledgeView);
 
@@ -10074,6 +10278,7 @@ function bindActualMealsEvents() {
 
  /* ==================== INITIALIZATION ==================== */
  document.addEventListener('DOMContentLoaded', async () => {
+ applyDailyRollover();
  bindAllEvents();
  bindMonthlyHabitsEvents();
  renderMonthlyHabitMatrix();
@@ -10115,16 +10320,19 @@ function bindActualMealsEvents() {
  // Cloud sync on load & visibility return
  if (cloudConfig.autoSync && cloudConfig.url && cloudConfig.apiKey && cloudConfig.cabinetKey) {
  await pullFromSupabase(true);
+ applyDailyRollover();
  } else {
  setSyncBadge('offline', '⚠️ Офлайн / не настроено');
  }
 
  document.addEventListener('visibilitychange', () => {
- if (document.visibilityState === 'visible' && cloudConfig.autoSync) {
-  if (navigator.onLine) pullFromSupabase(true);
-  else setSyncBadge('offline', '⚠️ Нет интернета · данные сохранены локально');
+ if (document.visibilityState === 'visible') {
+  applyDailyRollover();
+  if (cloudConfig.autoSync && navigator.onLine) pullFromSupabase(true);
+  else if (cloudConfig.autoSync) setSyncBadge('offline', '⚠️ Нет интернета · данные сохранены локально');
  }
  });
+ setInterval(() => applyDailyRollover(), 60000);
 
  window.addEventListener('offline', () => {
   setSyncBadge('offline', '⚠️ Нет интернета · данные сохранены локально');
@@ -10136,25 +10344,8 @@ function bindActualMealsEvents() {
   pullFromSupabase(true);
  });
 
- window.addEventListener('beforeunload', () => {
- if (cloudConfig.autoSync && cloudConfig.url && cloudConfig.apiKey && cloudConfig.cabinetKey) {
- clearTimeout(pushDebounceTimer);
- const endpoint = `${cloudConfig.url}/rest/v1/life_cabinet_sync?on_conflict=cabinet_key`;
- const cloudState = { ...state };
- delete cloudState.geminiApiKey;
- const body = JSON.stringify({
- cabinet_key: cloudConfig.cabinetKey,
- payload: cloudState,
- updated_at: new Date().toISOString()
- });
- fetch(endpoint, {
- method: 'POST',
- headers: getSupabaseHeaders({ Prefer: 'resolution=merge-duplicates' }),
- body,
- keepalive: true
- }).catch(() => {});
- }
- });
+ // Убрана дополнительная POST-запись при закрытии страницы:
+ // она могла завершиться позже и затереть более свежую облачную версию.
  });
  </script>
 
@@ -11390,7 +11581,8 @@ function getSupabaseAuthSession() {
         user_email: data.user?.email || emailInput.value.trim(),
       }));
       hideAuth();
-      if (typeof pullFromSupabase === 'function') pullFromSupabase(true);
+      if (typeof hasUnsyncedLocalChanges !== 'undefined' && hasUnsyncedLocalChanges && typeof pushToSupabase === 'function') pushToSupabase(false);
+      else if (typeof pullFromSupabase === 'function') pullFromSupabase(true);
     } catch (err) {
       showAuth(err.message || 'Ошибка входа');
     }
@@ -11836,34 +12028,12 @@ const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
 })();
 </script>
  <script>
-  function applyDayLifecycle(todayKey = getMoscowDateKey()) {
+  function finishDayOnce(dateKey = getLocalDateIso()) {
     state.completedDays = state.completedDays || {};
-
-    if (state.lastDayKey && state.lastDayKey !== todayKey) {
-      state.energy = null;
-      state.mood = null;
-      state.mainTask = { text: '', done: false };
-      (state.dayTiles || []).forEach(t => { t.done = false; });
-      (state.dayTrackers || []).forEach(tr => { tr.done = false; });
-      if (state.mealsPlan) {
-        state.mealsPlan.breakfast = '';
-        state.mealsPlan.lunch = '';
-        state.mealsPlan.dinner = '';
-      }
-    }
-
-    state.lastDayKey = todayKey;
-  }
-
-  function finishDayOnce(dateKey = getMoscowDateKey()) {
-    state.completedDays = state.completedDays || {};
-    if (state.completedDays[dateKey]) return false;
-
-    const earned = calculateDayPoints(dateKey);
-    state.completedDays[dateKey] = { points: earned, at: new Date().toISOString() };
+    if (state.completedDays[dateKey]?.pointsAwarded) return false;
+    const earned = typeof calculateDayPoints === 'function' ? calculateDayPoints(dateKey) : 0;
+    state.completedDays[dateKey] = { ...(state.completedDays[dateKey] || {}), points: earned, pointsAwarded: true, at: new Date().toISOString() };
     state.points = (Number(state.points) || 0) + earned;
-    state.lastModified = Date.now();
-
     saveState();
     renderAllViews();
     return true;
