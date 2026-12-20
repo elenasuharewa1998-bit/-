@@ -11553,25 +11553,32 @@ async function enablePushNotifications() {
     }
 
     const json = sub.toJSON();
-const apiUrl = (typeof cloudConfig !== 'undefined' && cloudConfig.url) ? cloudConfig.url.replace(/\/$/, '') : SUPABASE_URL;
-const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig.apiKey) ? cloudConfig.apiKey : SUPABASE_ANON_KEY;
-const cabinetKey = (typeof cloudConfig !== 'undefined' && cloudConfig.cabinetKey) ? cloudConfig.cabinetKey : getCabinetKey();
+    const apiUrl = (typeof cloudConfig !== 'undefined' && cloudConfig.url) ? cloudConfig.url.replace(/\/$/, '') : SUPABASE_URL;
+    const apiKey = (typeof cloudConfig !== 'undefined' && cloudConfig.apiKey) ? cloudConfig.apiKey : SUPABASE_ANON_KEY;
+    const cabinetKey = (typeof cloudConfig !== 'undefined' && cloudConfig.cabinetKey) ? cloudConfig.cabinetKey : getCabinetKey();
 
-const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'apikey': apiKey,
-    'Authorization': `Bearer ${apiKey}`,
-    'Prefer': 'resolution=merge-duplicates'
-  },
-  body: JSON.stringify({
-    endpoint: json.endpoint,
-    p256dh: json.keys.p256dh,
-    auth: json.keys.auth,
-    cabinet_key: cabinetKey
-  })
-});
+    let authToken = apiKey;
+    try {
+      const rawSession = localStorage.getItem('life_cabinet_supabase_session');
+      const session = rawSession ? JSON.parse(rawSession) : null;
+      if (session && session.access_token) authToken = session.access_token;
+    } catch (_) {}
+
+    const res = await fetch(`${apiUrl}/rest/v1/push_subscriptions?on_conflict=endpoint`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': apiKey,
+        'Authorization': `Bearer ${authToken}`,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        cabinet_key: cabinetKey
+      })
+    });
 
     if (!res.ok) {
       const errText = await res.text();
