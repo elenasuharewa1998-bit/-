@@ -12765,6 +12765,15 @@ function deleteSleepEntry(dateStr) {
     };
     window.pushToSupabase.__guarded = true;
   }
+
+  function installGuards() {
+    wrapPullFromSupabase();
+    wrapPushToSupabase();
+  }
+
+  installGuards();
+  document.addEventListener('DOMContentLoaded', installGuards);
+  window.addEventListener('load', installGuards, { once: true });
 })();
 </script>
 </body>
