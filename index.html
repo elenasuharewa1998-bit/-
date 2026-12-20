@@ -12774,6 +12774,46 @@ function deleteSleepEntry(dateStr) {
   installGuards();
   document.addEventListener('DOMContentLoaded', installGuards);
   window.addEventListener('load', installGuards, { once: true });
+ function syncStateRefs() {
+    if (typeof state === 'object' && state && window.state && state !== window.state) {
+      Object.assign(window.state, state);
+    }
+    const target = window.state || (typeof state === 'object' ? state : null);
+    if (target && !target.lastModified) {
+      target.lastModified = Date.now();
+    }
+    return target;
+  }
+
+  const origPullRef = window.pullFromSupabase;
+  if (typeof origPullRef === 'function' && !origPullRef.__anti18) {
+    window.pullFromSupabase = async function (...args) {
+      const before = syncStateRefs();
+      const beforeSnap = before ? JSON.parse(JSON.stringify(before)) : null;
+      const beforePoints = Number(beforeSnap?.points || 0);
+      const beforeTs = Number(beforeSnap?.lastModified || 0);
+
+      const res = await origPullRef.apply(this, args);
+
+      const after = window.state || (typeof state === 'object' ? state : null);
+      const afterPoints = Number(after?.points || 0);
+      const afterTs = Number(after?.lastModified || 0);
+
+      if (beforeSnap && beforePoints > afterPoints && afterTs <= beforeTs) {
+        Object.assign(after, beforeSnap, { lastModified: Math.max(Date.now(), beforeTs + 1) });
+        if (typeof state === 'object' && state && state !== after) {
+          Object.assign(state, after);
+        }
+        if (typeof window.saveState === 'function') window.saveState();
+        if (typeof window.pushToSupabase === 'function') {
+          try { await window.pushToSupabase(true); } catch (_) {}
+        }
+        if (typeof window.renderAllViews === 'function') window.renderAllViews();
+      }
+      return res;
+    };
+    window.pullFromSupabase.__anti18 = true;
+  }
 })();
 </script>
 </body>
