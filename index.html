@@ -12747,5 +12747,9 @@ function deleteSleepEntry(dateStr) {
   function wrapPushToSupabase() {
     if (typeof window.pushToSupabase !== 'function' || window.pushToSupabase.__guarded) return;
     const origPush = window
+           .pushToSupabase;
+  }
+})();
+</script>
 </body>
 </html>
