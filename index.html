@@ -4204,6 +4204,7 @@ function getSupabaseHeaders(extra = {}) {
  state = mergeWithDefaults(cloudRow.payload);
  state.lastModified = cloudUpdatedMs;
  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  window.state = state;
  renderAllViews();
  setSyncBadge('ok', `☁️ Синхронизировано (${formatTimeHHMM()})`);
  if (!silent) showToast('Загружены свежие данные из облака');
