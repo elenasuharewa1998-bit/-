@@ -4123,13 +4123,12 @@ function getSupabaseHeaders(extra = {}) {
  }
 
  async function writeStateToSupabase(silent = false) {
- const nowIso = new Date().toISOString();
- const response = await supabaseRestFetch('/rest/v1/life_cabinet_sync?on_conflict=cabinet_key', {
-  method: 'POST',
-  extraHeaders: {
-    Prefer: 'resolution=merge-duplicates,return=representation'
-  },
-
+ const nowMs = Date.now();
+ const nowIso = new Date(nowMs).toISOString();
+ state.lastModified = nowMs;
+ window.state = state;
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ ...
  body: JSON.stringify({
  cabinet_key: cloudConfig.cabinetKey,
  payload: state,
